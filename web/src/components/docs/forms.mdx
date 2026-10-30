@@ -1,0 +1,163 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+
+import * as FormStories from '../form/form.stories'
+
+<Meta title="Docs/Forms" />
+
+# Forms
+
+Forms are built with [TanStack Form](https://tanstack.com/form) and [Zod](https://zod.dev) validation via the `useAppForm` hook. Fields and form-level components are defined once in a shared form registry.
+
+<Canvas of={FormStories.Default} />
+
+## Setting up a form
+
+Create a form instance with `useAppForm`, define a Zod schema for validation, and wrap your UI with `form.AppForm`.
+
+```tsx
+import {z} from 'zod'
+import {useAppForm} from '#/components/form'
+
+const form = useAppForm({
+  defaultValues: {
+    name: '',
+    email: '',
+    password: '',
+  },
+  validators: {
+    onSubmit: z.object({
+      name: z.string().min(1, 'Name is required'),
+      email: z.string().email('Invalid email address'),
+      password: z.string().min(8, 'Password must be at least 8 characters'),
+    }),
+  },
+  onSubmit: ({value}) => {
+    // value is fully typed from the Zod schema
+    console.log(value)
+  },
+})
+```
+
+## Rendering fields
+
+Each field uses `form.AppField` with a render function. The field object provides a factory component (`field.TextField`) pre-configured with the field name, value, and error handling.
+
+<div className="border rounded bg-amber-100 border-amber-300 px-6">
+  Make sure to use the native HTML `form` with `noValidate`. Also, the `form.SubmitButton` **must be inside** of the
+  `Form` component, it's not enough for it to be inside `form.AppForm`.
+</div>
+
+```tsx
+function MyForm() {
+  const form = useAppForm(...)
+
+  return (
+    <form.AppForm>
+      <form
+        onSubmit={e => {
+          e.preventDefault()
+          void form.handleSubmit(e)
+        }}
+        noValidate
+        className="flex flex-col gap-y-4"
+      >
+        <form.AppField name="name">
+          {field => <field.TextField label="Your name" placeholder="Jack Sparrow" required />}
+        </form.AppField>
+
+        <form.AppField name="email">
+          {field => <field.TextField type="email" label="Email" placeholder="jack@blackpearl.ship" required />}
+        </form.AppField>
+
+        <form.AppField name="password">
+          {field => <field.TextField type="password" label="Password" required />}
+        </form.AppField>
+
+        <form.FormError />
+
+        <form.SubmitButton>Create Account</form.SubmitButton>
+      </form>
+    </form.AppForm>
+  )
+}
+```
+
+## Validation errors
+
+Zod errors are automatically mapped to their fields and displayed inline. Use `validateAllFields('submit')` within a `useEffect` or `setTimeout` to show errors without a submit attempt.
+
+<Canvas of={FormStories.WithValidationErrors} />
+
+## Form-level errors
+
+Use `useFormErrors().forwardErrorToForm` to surface server-side errors like duplicate emails or authentication failures. It puts the error into the form's `errorMap.onSubmit`, which `<form.FormError />` reads and displays.
+
+Never throw inside `onSubmit` — use `return forwardErrorToForm(formApi)(error)` instead.
+
+<Canvas of={FormStories.WithFormError} />
+
+```tsx
+import {useAppForm, useFormErrors} from '#/components/form'
+
+const {formElement, forwardErrorToForm} = useFormErrors()
+
+const form = useAppForm({
+  // ...
+  async onSubmit({value, formApi}) {
+    const {error} = await someApiCall(value)
+    if (error) {
+      return forwardErrorToForm(formApi)(error)
+    }
+  },
+})
+```
+
+## Horizontal layout
+
+Set `orientation="horizontal"` on individual fields for label-next-to-input layouts. This also works with `TextareaField`.
+
+<Canvas of={FormStories.HorizontalFields} />
+
+## Field components
+
+### TextField
+
+A single-line text input. Supports `type` (text, password, email, etc.), `placeholder`, `helpText`, `orientation`, and `required`.
+
+```tsx
+<form.AppField name="email">
+  {field => (
+    <field.TextField
+      type="email"
+      label="Email"
+      placeholder="jack@blackpearl.ship"
+      helpText="We'll never share your email."
+      required
+    />
+  )}
+</form.AppField>
+```
+
+### TextareaField
+
+A multi-line text area. Supports `rows`, `placeholder`, `helpText`, `orientation`, and `required`.
+
+```tsx
+<form.AppField name="bio">
+  {field => (
+    <field.TextareaField label="Bio" placeholder="Tell us about yourself..." orientation="horizontal" rows={4} />
+  )}
+</form.AppField>
+```
+
+### FormError
+
+Displays a form-level error (from `errorMap.onSubmit.form`). Place it at the bottom of the form, before or inside the footer.
+
+### SubmitButton
+
+A submit button wired to the form's submission state. It shows a spinner while submitting and accepts standard button props.
+
+```tsx
+<form.SubmitButton className="w-full">Create Account</form.SubmitButton>
+```

@@ -1,0 +1,36 @@
+:80 {
+	encode gzip zstd
+
+	handle /api/* {
+		reverse_proxy {$UPSTREAM}
+	}
+	handle /user-media/* {
+		reverse_proxy {$UPSTREAM}
+	}
+	handle_path /zero* {
+		reverse_proxy {$UPSTREAM_ZERO}
+	}
+
+	handle {
+		root * /var/www
+
+		route {
+			try_files {path} /index.html
+			header /index.html Cache-Control "public, max-age=0, must-revalidate"
+
+			# @js path *.js
+			# handle @js {
+			# 	replace {
+			# 		"%tolgee_url%" "{$TOLGEE_URL}"
+			# 		"%tolgee_apikey%" "{$TOLGEE_APIKEY}"
+			# 		"%tolgee_project_id%" "{$TOLGEE_PROJECT_ID}"
+			# 		"%tolgee_cdn_url%" "{$TOLGEE_CDN_URL}"
+			# 	}
+			# }
+		}
+
+		file_server {
+			hide .git .env .ssh
+		}
+	}
+}

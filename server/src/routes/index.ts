@@ -1,0 +1,21 @@
+import {sql} from 'drizzle-orm'
+
+import {db} from '../db/client'
+import {auth} from '../lib/auth'
+import {USER_MEDIA_PREFIX} from '../lib/constants'
+import {createHono} from '../lib/util/hono'
+import {importMembers} from './members/import.route'
+import {serveUserMedia} from './user-media/serve.route'
+import {uploadProfilePicture} from './users/upload-profile-picture.route'
+import {zeroRouter} from './zero/zero.routes'
+
+export const router = createHono()
+  .get('/health', async c => {
+    await db.execute(sql`select 1 + 1`)
+    return c.text('Healthy')
+  })
+  .all('/api/auth/*', c => auth.handler(c.req.raw))
+  .route('/api/zero', zeroRouter)
+  .route('/api/users/me/profile-picture', uploadProfilePicture)
+  .route('/api/members/import', importMembers)
+  .route(USER_MEDIA_PREFIX, serveUserMedia)

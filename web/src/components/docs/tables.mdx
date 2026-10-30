@@ -1,0 +1,81 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+
+import * as TableStories from '../ui/table.stories'
+
+<Meta title="Docs/Tables" />
+
+# Tables
+
+The `Table` component is a CSS-based (not `<table>` HTML) data display built with flexbox and ARIA roles. It supports headers, footers, captions, selected rows, and responsive overflow.
+
+<Canvas of={TableStories.Default} />
+
+## Basic table
+
+A table consists of `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, and `TableCell`. Wrap the whole thing in a container with `rounded-lg border` for the standard look.
+
+```tsx
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '#/components/ui/table'
+
+;<div className="w-full rounded-lg border">
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Name</TableHead>
+        <TableHead>Email</TableHead>
+        <TableHead className="text-right">Actions</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {items.map(item => (
+        <TableRow key={item.id}>
+          <TableCell className="font-medium">{item.name}</TableCell>
+          <TableCell>{item.email}</TableCell>
+          <TableCell className="text-right">
+            <Button size="sm" variant="ghost">
+              Edit
+            </Button>
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
+</div>
+```
+
+## Footer
+
+Use `TableFooter` to show summary rows like totals or averages. Cells within the footer span multiple columns by adjusting their `flex` value via Tailwind classes.
+
+<Canvas of={TableStories.WithFooter} />
+
+## Empty state
+
+When you have no data, render a single `TableRow` with a `TableCell` that spans the full width. Use `text-muted-foreground text-center` to style the empty message.
+
+<Canvas of={TableStories.Empty} />
+
+## Selected row
+
+Apply `data-state="selected"` on a `TableRow` to highlight it with the `bg-muted` background. This is useful for click-to-select patterns.
+
+<Canvas of={TableStories.SelectedRow} />
+
+## Many columns with overflow
+
+For wide tables, wrap the container in `overflow-x-auto` and set `min-w-` classes on `TableHead` cells to control the minimum column width. This enables horizontal scrolling when the viewport is too narrow.
+
+<Canvas of={TableStories.ManyColumns} />
+
+## Components
+
+| Component      | Role                  | Purpose                                              |
+| -------------- | --------------------- | ---------------------------------------------------- |
+| `Table`        | `role="table"`        | Root container for the table                         |
+| `TableHeader`  | `role="rowgroup"`     | Groups header rows                                   |
+| `TableBody`    | `role="rowgroup"`     | Groups body rows                                     |
+| `TableFooter`  | `role="rowgroup"`     | Groups footer rows (has `bg-muted/50 border-t`)      |
+| `TableRow`     | `role="row"`          | A single row with `hover:bg-muted/50`                |
+| `TableHead`    | `role="columnheader"` | Header cell — `font-medium` and `whitespace-nowrap`  |
+| `TableCell`    | `role="cell"`         | Body cell — `flex-1 min-w-0` for equal-width columns |
+| `TableCaption` | —                     | Descriptive text above the table                     |

@@ -1,0 +1,17 @@
+node_modules
+.turbo
+.github
+.vscode
+.zed
+.git
+.storage
+Dockerfile
+.oxfmtrc.json
+.oxlintrc.json
+compose.yaml
+dist
+.output
+.tanstack
+.env
+.env.example
+.pnpm-store

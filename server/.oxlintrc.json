@@ -1,0 +1,110 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../.oxlintrc.json"],
+  "jsPlugins": ["eslint-plugin-boundaries"],
+  "ignorePatterns": [],
+  "settings": {
+    "boundaries/elements": [
+      {
+        "type": "domain",
+        "pattern": "src/verticals/*",
+        "capture": ["domainName"],
+        "partialMatch": false
+      },
+      {
+        "type": "lib",
+        "pattern": "src/lib/**/*",
+        "partialMatch": false
+      },
+      {
+        "type": "zero",
+        "pattern": "src/zero/**/*",
+        "partialMatch": false
+      }
+    ],
+    "boundaries/files": [
+      {
+        "pattern": "src/verticals/*/index.ts",
+        "category": "public-api"
+      }
+    ]
+  },
+  "rules": {
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/verticals/*/index.ts"],
+            "allowImportNames": ["Users", "UserMedia", "Zero"],
+            "message": "Import the namespace (e.g. '{{importNames.[0]}}') rather than individual functions from this vertical's index.ts."
+          }
+        ]
+      }
+    ],
+    "boundaries/dependencies": [
+      "error",
+      {
+        "default": "allow",
+        "message": "Importing '{{ to.element.fileInternalPath }}' directly from vertical '{{ to.element.captured.domainName }}' is not allowed. Import from the vertical's index.ts instead.",
+        "policies": [
+          {
+            "from": {"element": {"type": "domain"}},
+            "disallow": {
+              "to": {
+                "element": {
+                  "captured": {"domainName": "!{{ from.element.captured.domainName }}"},
+                  "fileInternalPath": "!index.ts"
+                }
+              }
+            }
+          },
+          {
+            "from": {"element": {"isUnknown": true}},
+            "disallow": {
+              "to": {
+                "element": {
+                  "type": "domain",
+                  "fileInternalPath": "!index.ts"
+                }
+              }
+            }
+          },
+          {
+            "allow": {
+              "to": {"file": {"categories": "public-api"}}
+            }
+          },
+          {
+            "from": {"element": {"type": "lib"}},
+            "disallow": {
+              "to": {"element": {"type": "domain"}}
+            },
+            "message": "Files in lib/ cannot import from verticals/."
+          },
+          {
+            "from": {"element": {"type": "zero"}},
+            "disallow": {
+              "to": {"element": {"type": "domain"}}
+            },
+            "message": "Files in zero/ cannot import from verticals/."
+          },
+          {
+            "from": {"element": {"type": "zero"}},
+            "disallow": {
+              "to": {"element": {"type": "lib"}}
+            },
+            "message": "Files in zero/ cannot import from lib/."
+          },
+          {
+            "from": {"element": {"type": "zero"}},
+            "disallow": {
+              "to": {"element": {"isUnknown": true}}
+            },
+            "message": "Files in zero/ cannot import from outside zero/."
+          }
+        ]
+      }
+    ]
+  }
+}

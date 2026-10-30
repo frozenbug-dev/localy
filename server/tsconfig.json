@@ -1,0 +1,37 @@
+{
+  "include": ["**/*.ts"],
+  "exclude": [
+    "test",
+    "dist",
+    "rolldown.config.ts",
+    "vitest.config.ts",
+    "vitest.unit.config.ts",
+    "openworkflow.config.ts"
+  ],
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "preserve",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+
+    "outDir": "./dist",
+    "rootDir": "./src",
+
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "allowJs": true,
+    "verbatimModuleSyntax": true,
+
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+
+    /* Linting */
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  }
+}

@@ -1,0 +1,217 @@
+import {sso} from '@better-auth/sso'
+import slugify from '@sindresorhus/slugify'
+import {betterAuth} from 'better-auth'
+import {drizzleAdapter} from 'better-auth/adapters/drizzle'
+import {createAuthMiddleware, APIError} from 'better-auth/api'
+import {admin, deviceAuthorization, openAPI, username, organization, emailOTP, multiSession} from 'better-auth/plugins'
+import {eq} from 'drizzle-orm'
+
+import {db} from '../db/client'
+import * as schema from '../db/schema'
+import {organization as organizationTable} from '../db/tables/auth'
+import {ENV} from '../env'
+import {sendEmail} from './email-sender'
+import {ChangeEmailTemplate} from './email-templates/change-email'
+import {ConfirmEmailTemplate} from './email-templates/confirm-email'
+import {DeleteAccountTemplate} from './email-templates/delete-account'
+import {OrganizationInvitationTemplate} from './email-templates/organization-invitation'
+import {hash, verify} from './password'
+
+export const auth = betterAuth({
+  appName: ENV.APP_NAME,
+  baseURL: ENV.PUBLIC_URL,
+  secret: ENV.AUTH.SECRET,
+
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema: {
+      ...schema,
+    },
+  }),
+
+  trustedOrigins: async request => {
+    const origins = [ENV.PUBLIC_URL, ...ENV.ALLOWED_ORIGINS]
+
+    if (request?.url.includes('/sso/register')) {
+      return ['*']
+    }
+
+    return origins
+  },
+
+  plugins: [
+    username({
+      minUsernameLength: 3,
+      maxUsernameLength: 64,
+      usernameNormalization: username => slugify(username),
+    }),
+    admin(),
+    emailOTP({
+      overrideDefaultEmailVerification: true,
+      sendVerificationOnSignUp: true,
+      changeEmail: {
+        enabled: true,
+      },
+      storeOTP: 'hashed',
+      async sendVerificationOTP({email, otp, type}) {
+        await sendEmail({
+          to: email,
+          subject:
+            type === 'sign-in'
+              ? 'Sign in to your account'
+              : type === 'email-verification'
+                ? 'Verify your email address'
+                : 'Reset your password',
+          template: ConfirmEmailTemplate({email, otp, type}),
+        })
+      },
+    }),
+    openAPI({
+      disableDefaultReference: true,
+    }),
+    deviceAuthorization({
+      schema: {},
+    }),
+    organization({
+      teams: {
+        enabled: true,
+      },
+      async sendInvitationEmail({email, organization, inviter, invitation}) {
+        await sendEmail({
+          to: email,
+          subject: `${inviter.user.name || inviter.user.email} invited you to join ${organization.name}`,
+          template: OrganizationInvitationTemplate({
+            email,
+            organizationName: organization.name,
+            inviterName: inviter.user.name || inviter.user.email,
+            url: `${ENV.PUBLIC_URL}/start?invite=${invitation.id}`,
+          }),
+        })
+      },
+    }),
+    sso({
+      domainVerification: {
+        enabled: true,
+        tokenPrefix: `${ENV.APP_NAME}_token`,
+      },
+    }),
+    multiSession(),
+  ],
+
+  account: {
+    encryptOAuthTokens: true,
+  },
+
+  user: {
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailConfirmation: async ({user, newEmail, url}) => {
+        await sendEmail({
+          to: newEmail,
+          subject: 'Confirm your email change',
+          template: ChangeEmailTemplate({
+            userName: user.name || user.email,
+            newEmail,
+            url,
+          }),
+        })
+      },
+    },
+    deleteUser: {
+      enabled: true,
+      sendDeleteAccountVerification: async ({user, url}) => {
+        await sendEmail({
+          to: user.email,
+          subject: 'Confirm account deletion',
+          template: DeleteAccountTemplate({
+            userName: user.name || user.email,
+            url,
+          }),
+        })
+      },
+    },
+  },
+
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 256,
+    requireEmailVerification: true,
+    password: {
+      hash,
+      verify,
+    },
+  },
+
+  socialProviders: {
+    google: {
+      enabled: !!ENV.SOCIAL_PROVIDERS.GOOGLE.CLIENT_ID,
+      clientId: ENV.SOCIAL_PROVIDERS.GOOGLE.CLIENT_ID!,
+      clientSecret: ENV.SOCIAL_PROVIDERS.GOOGLE.CLIENT_SECRET!,
+      accessType: 'offline',
+      display: 'page',
+      prompt: 'login',
+    },
+  },
+
+  session: {
+    expiresIn: 60 * 60 * 24 * 31, // 31 days
+    updateAge: 60 * 60 * 24, // 1 day (every 1 day the session expiration is updated)
+  },
+
+  advanced: {
+    cookiePrefix: ENV.APP_NAME,
+    ipAddress: {
+      ipv6Subnet: 64, // Rate limit by /64 subnet instead of individual addresses
+    },
+    database: {
+      generateId: false,
+    },
+  },
+
+  logger: {level: 'error'},
+
+  rateLimit: {
+    enabled: ENV.NODE_ENV === 'production',
+    window: 60,
+    max: 100,
+    // TODO: we might want to use redis/valkey to store rate limit info
+    // https://www.better-auth.com/docs/concepts/rate-limit#storage
+  },
+
+  experimental: {
+    joins: true,
+  },
+
+  hooks: {
+    before: createAuthMiddleware(async ctx => {
+      if (ctx.path !== '/sso/register') return
+
+      const providerId = ctx.body?.providerId
+      const organizationId = ctx.body?.organizationId
+
+      if (!organizationId) {
+        throw new APIError('BAD_REQUEST', {
+          message: 'Organization ID is required when registering an SSO provider.',
+        })
+      }
+
+      const [org] = await db
+        .select({slug: organizationTable.slug})
+        .from(organizationTable)
+        .where(eq(organizationTable.id, organizationId as string))
+
+      if (!org) {
+        throw new APIError('BAD_REQUEST', {
+          message: 'Organization not found.',
+        })
+      }
+
+      if (providerId !== org.slug) {
+        throw new APIError('BAD_REQUEST', {
+          message: `Provider ID must match the workspace slug: ${org.slug}`,
+        })
+      }
+    }),
+  },
+})

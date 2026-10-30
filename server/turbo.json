@@ -1,0 +1,19 @@
+{
+  "extends": ["//"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "dev": {
+      "persistent": true,
+      "cache": false,
+      "with": ["worker", "scheduler"]
+    },
+    "worker": {
+      "persistent": true,
+      "cache": false
+    },
+    "scheduler": {
+      "persistent": true,
+      "cache": false
+    }
+  }
+}

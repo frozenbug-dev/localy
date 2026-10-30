@@ -1,0 +1,89 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+
+import * as DialogStories from '../ui/dialog.stories'
+
+<Meta title="Docs/Dialogs" />
+
+# Dialogs
+
+Dialogs are managed imperatively through the `createOverlay` hook. This pattern replaces the declarative trigger-based approach, giving you full control over **when** a dialog opens and **what it returns** when closed.
+
+<Canvas of={DialogStories.Default} />
+
+## Defining a dialog
+
+Create your dialog component and register it with `createOverlay`. The component receives `CreateOverlayProps` plus any custom props you define. Use `setReturnValue` to resolve the promise returned by `open()`.
+
+```tsx
+import {createOverlay, type CreateOverlayProps} from '#/hooks/use-overlay.tsx'
+import {Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from '#/components/ui/dialog.tsx'
+
+function ConfirmDialog({
+  open,
+  onOpenChange,
+  onExitComplete,
+  setReturnValue,
+  title,
+  message,
+}: CreateOverlayProps & {title: string; message: string}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} onExitComplete={onExitComplete}>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{message}</DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <Button
+          onPress={() => {
+            setReturnValue?.(false)
+            onOpenChange?.({open: false})
+          }}
+        >
+          Cancel
+        </Button>
+        <Button
+          onPress={() => {
+            setReturnValue?.(true)
+            onOpenChange?.({open: false})
+          }}
+        >
+          Confirm
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  )
+}
+
+export const confirmDialog = createOverlay(ConfirmDialog)
+```
+
+## Rendering the viewport
+
+Mount the `Viewport` component **once** at the root of your application. It renders every active dialog and manages their lifecycle.
+
+```tsx
+function App() {
+  return (
+    <>
+      <YourRouter />
+      <confirmDialog.Viewport />
+    </>
+  )
+}
+```
+
+## Opening a dialog
+
+Call `open()` to show a dialog. The returned promise resolves with the value passed to `setReturnValue`.
+
+```tsx
+async function handleDelete() {
+  const confirmed = await confirmDialog.open('delete-1', {
+    title: 'Delete account',
+    message: 'This action cannot be undone.',
+  })
+  if (confirmed) {
+    // perform the deletion
+  }
+}
+```

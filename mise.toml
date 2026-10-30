@@ -1,0 +1,12 @@
+[tools]
+github-cli = "latest"
+node = "26"
+pnpm = "11"
+
+[tasks.up]
+description = 'Start the development server'
+run = ['docker compose up -d', 'pnpm dev']
+
+[tasks.init]
+description = 'Initializes the repository after which you can run `mise up`'
+run = ['cp web/.env.example web/.env', 'pnpm install', 'docker compose up -d', 'pnpm db:migrate']

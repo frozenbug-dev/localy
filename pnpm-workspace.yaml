@@ -1,0 +1,37 @@
+injectWorkspacePackages: true
+packages:
+  - web
+  - server
+
+publicHoistPattern:
+  - '@storybook/*'
+
+allowBuilds:
+  '@evilmartians/lefthook': true
+  '@parcel/watcher': true
+  '@rocicorp/zero-sqlite3': true
+  '@swc/core': true
+  cpu-features: true
+  esbuild: true
+  msw: true
+  protobufjs: true
+  sharp: true
+  ssh2: true
+
+catalog:
+  '@hey-api/openapi-ts': 0.0.0-next-20260728215008
+  '@rocicorp/zero': 1.8.0
+  '@types/node': 26.1.2
+  '@types/react': 19.2.18
+  '@types/react-dom': 19.2.4
+  '@vitest/browser-playwright': 4.1.10
+  better-auth: 1.6.26
+  '@better-auth/sso': 1.6.26
+  drizzle-zero: 0.20.0
+  playwright: ^1.62.1
+  react: 19.2.8
+  react-dom: 19.2.8
+  tsx: 4.23.9
+  typescript: 7.0.2
+  uuidv7: 1.2.1
+  zod: 4.4.3

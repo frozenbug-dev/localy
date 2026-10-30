@@ -1,0 +1,23 @@
+{
+  "extends": ["//"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "dev": {
+      "persistent": true,
+      "cache": false,
+      "with": ["zero", "storybook", "sdk:generate"]
+    },
+    "zero": {
+      "persistent": true,
+      "cache": false
+    },
+    "storybook": {
+      "persistent": true,
+      "cache": false
+    },
+    "sdk:generate": {
+      "persistent": true,
+      "cache": false
+    }
+  }
+}

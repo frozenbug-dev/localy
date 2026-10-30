@@ -1,0 +1,33 @@
+{
+  "name": "skeleton",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "db:generate": "pnpm --filter server run db:generate",
+    "db:migrate": "pnpm --filter server run db:migrate",
+    "zero:generate": "pnpm --filter server run zero:generate",
+    "email:create": "pnpm --filter server run email:create",
+    "workers:dashboard": "pnpm --filter server exec openworkflow dashboard --port 3500"
+  },
+  "devDependencies": {
+    "@evilmartians/lefthook": "^2.1.10",
+    "@vitest/browser-playwright": "catalog:",
+    "eslint-plugin-boundaries": "^7.1.0",
+    "knip": "^6.32.0",
+    "oxfmt": "^0.62.0",
+    "oxlint": "^1.77.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "playwright": "catalog:",
+    "turbo": "^2.10.8",
+    "typescript": "catalog:",
+    "vitest": "^4.1.10"
+  },
+  "packageManager": "pnpm@11.18.0"
+}
