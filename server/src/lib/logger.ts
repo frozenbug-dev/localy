@@ -5,7 +5,7 @@ import type {EvlogVariables} from 'evlog/hono'
 import {tryGetContext} from 'hono/context-storage'
 
 initLogger({
-  env: {service: 'skeleton'},
+  env: {service: 'localy'},
 })
 
 const logStorage = new AsyncLocalStorage<AuditableLogger>()

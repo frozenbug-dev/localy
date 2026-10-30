@@ -1,4 +1,4 @@
-# Skeleton
+# Localy
 
 To get started developing in this codebase, you need the following prerequisites:
 
@@ -31,4 +31,4 @@ To inspect all available commands, you have 2 utilities: `mise run` for mise-rel
 
 ## Code style and guidance
 
-Follow the explanations in [AGENTS.md](./AGENTS.md), [`docs/`](./docs/) and [UI docs](./web/src/components/docs/) for code styles and guidelines for you or for LLM agents.
+Follow the explanations in [AGENTS.md](./AGENTS.md), [`.agents/docs/`](./.agents/docs/) and [UI docs](./web/src/components/docs/) for code styles and guidelines for you or for LLM agents.

@@ -1,4 +1,4 @@
-# Skeleton Agent Guidance
+# Localy Agent Guidance
 
 The general rule in this codebase is that code should be simple, self-documenting (small functions with clear names, no shorthands in variables, etc.), logic should not repeat in different places in the codebase, etc. Prefer searching for a utility somewhere else that fits the bill and reuse it, unless updating it would make it harder to reuse.
 
@@ -16,15 +16,15 @@ Always run `pnpm fmt`, `pnpm lint` and `pnpm typecheck` after work.
 
 For detailed guidance on specific topics, refer to:
 
-- [Code Style](docs/code-style.md) — naming conventions, factory functions, comments, file organization, error classes
-- [Creating Components](docs/creating-components.md) — `ui/` vs `blocks/`, tailwind-variants, polymorphic `render={}`, storybook, animation, form components
-- [General Frontend Guidance](docs/general-frontend-guidance.md) — TanStack Query, Zero client, overlays, forms, query params
-- [Creating API Routes](docs/creating-api-routes.md) — Hono + OpenAPI, domain-driven structure, errors, auth, Scalar, Drizzle
-- [DB Schema Management](docs/db-schema-management.md) — Drizzle tables, relations, migrations, drizzle-zero bridge
-- [Realtime Support with Zero](docs/realtime-with-zero.md) — Zero schema, mutators, queries, assertions, client setup
-- [Background Jobs](docs/background-jobs.md) — OpenWorkflow, defining workflows in `workflows/`, workers, dashboard
-- [Cron Jobs](docs/cronjobs.md) — cron scheduling in `cron/`, starting workflows from cron, logging
-- [File Storage](docs/file-storage.md) — Flystorage adapter pattern, writing/reading files, directory auto-creation
+- [Code Style](.agents/docs/code-style.md) — naming conventions, factory functions, comments, file organization, error classes
+- [Creating Components](.agents/docs/creating-components.md) — `ui/` vs `blocks/`, tailwind-variants, polymorphic `render={}`, storybook, animation, form components
+- [General Frontend Guidance](.agents/docs/general-frontend-guidance.md) — TanStack Query, Zero client, overlays, forms, query params
+- [Creating API Routes](.agents/docs/creating-api-routes.md) — Hono + OpenAPI, domain-driven structure, errors, auth, Scalar, Drizzle
+- [DB Schema Management](.agents/docs/db-schema-management.md) — Drizzle tables, relations, migrations, drizzle-zero bridge
+- [Realtime Support with Zero](.agents/docs/realtime-with-zero.md) — Zero schema, mutators, queries, assertions, client setup
+- [Background Jobs](.agents/docs/background-jobs.md) — OpenWorkflow, defining workflows in `workflows/`, workers, dashboard
+- [Cron Jobs](.agents/docs/cronjobs.md) — cron scheduling in `cron/`, starting workflows from cron, logging
+- [File Storage](.agents/docs/file-storage.md) — Flystorage adapter pattern, writing/reading files, directory auto-creation
 - [UI Patterns](web/src/components/docs/) — Storybook MDX docs for dialogs, forms, and tables
 
 ## Ensuring Best Outcomes

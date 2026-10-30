@@ -125,7 +125,7 @@ Use `defineErrorCatalog` from `evlog` to declare structured error responses:
 // server/src/lib/errors/catalog.ts
 import {defineErrorCatalog} from 'evlog'
 
-export const errors = defineErrorCatalog('skeleton', {
+export const errors = defineErrorCatalog('localy', {
   INTERNAL_ERROR: {status: 500, message: 'An unexpected error occurred.'},
   FORBIDDEN: {status: 403, message: 'You do not have permission.'},
   UNAUTHORIZED: {status: 401, message: 'You need to log in.'},
@@ -160,7 +160,7 @@ export function registerOpenAPI(app: OpenAPIHono) {
     in: 'cookie',
     name: 'session',
   })
-  app.doc31('/api/openapi.json', {info: {title: 'Skeleton API', version: '1.0.0'}})
+  app.doc31('/api/openapi.json', {info: {title: 'Localy API', version: '1.0.0'}})
   app.get('/api/openapi', Scalar({url: '/api/openapi.json'}))
 }
 ```

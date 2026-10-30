@@ -8,23 +8,23 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as WorkspaceRouteRouteImport } from './routes/$workspace/route'
-import { Route as AdminRouteRouteImport } from './routes/admin/route'
-import { Route as AuthRouteRouteImport } from './routes/auth/route'
-import { Route as NewRouteImport } from './routes/new'
-import { Route as StartRouteImport } from './routes/start'
-import { Route as WorkspaceIndexRouteImport } from './routes/$workspace/index'
-import { Route as WorkspaceSettingsRouteRouteImport } from './routes/$workspace/settings/route'
-import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AuthIndexRouteImport } from './routes/auth/index'
-import { Route as AuthRegisterRouteImport } from './routes/auth/register'
-import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
-import { Route as WorkspaceSettingsIndexRouteImport } from './routes/$workspace/settings/index'
-import { Route as WorkspaceSettingsMembersRouteImport } from './routes/$workspace/settings/members'
-import { Route as WorkspaceSettingsProfileRouteImport } from './routes/$workspace/settings/profile'
-import { Route as WorkspaceSettingsSsoRouteImport } from './routes/$workspace/settings/sso'
+import {Route as WorkspaceIndexRouteImport} from './routes/$workspace/index'
+import {Route as WorkspaceRouteRouteImport} from './routes/$workspace/route'
+import {Route as WorkspaceSettingsIndexRouteImport} from './routes/$workspace/settings/index'
+import {Route as WorkspaceSettingsMembersRouteImport} from './routes/$workspace/settings/members'
+import {Route as WorkspaceSettingsProfileRouteImport} from './routes/$workspace/settings/profile'
+import {Route as WorkspaceSettingsRouteRouteImport} from './routes/$workspace/settings/route'
+import {Route as WorkspaceSettingsSsoRouteImport} from './routes/$workspace/settings/sso'
+import {Route as rootRouteImport} from './routes/__root'
+import {Route as AdminIndexRouteImport} from './routes/admin/index'
+import {Route as AdminRouteRouteImport} from './routes/admin/route'
+import {Route as AuthIndexRouteImport} from './routes/auth/index'
+import {Route as AuthRegisterRouteImport} from './routes/auth/register'
+import {Route as AuthRouteRouteImport} from './routes/auth/route'
+import {Route as AuthVerifyRouteImport} from './routes/auth/verify'
+import {Route as IndexRouteImport} from './routes/index'
+import {Route as NewRouteImport} from './routes/new'
+import {Route as StartRouteImport} from './routes/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -91,18 +91,16 @@ const WorkspaceSettingsIndexRoute = WorkspaceSettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WorkspaceSettingsRouteRoute,
 } as any)
-const WorkspaceSettingsMembersRoute =
-  WorkspaceSettingsMembersRouteImport.update({
-    id: '/members',
-    path: '/members',
-    getParentRoute: () => WorkspaceSettingsRouteRoute,
-  } as any)
-const WorkspaceSettingsProfileRoute =
-  WorkspaceSettingsProfileRouteImport.update({
-    id: '/profile',
-    path: '/profile',
-    getParentRoute: () => WorkspaceSettingsRouteRoute,
-  } as any)
+const WorkspaceSettingsMembersRoute = WorkspaceSettingsMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => WorkspaceSettingsRouteRoute,
+} as any)
+const WorkspaceSettingsProfileRoute = WorkspaceSettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => WorkspaceSettingsRouteRoute,
+} as any)
 const WorkspaceSettingsSsoRoute = WorkspaceSettingsSsoRouteImport.update({
   id: '/sso',
   path: '/sso',
@@ -346,18 +344,16 @@ interface WorkspaceSettingsRouteRouteChildren {
   WorkspaceSettingsIndexRoute: typeof WorkspaceSettingsIndexRoute
 }
 
-const WorkspaceSettingsRouteRouteChildren: WorkspaceSettingsRouteRouteChildren =
-  {
-    WorkspaceSettingsMembersRoute: WorkspaceSettingsMembersRoute,
-    WorkspaceSettingsProfileRoute: WorkspaceSettingsProfileRoute,
-    WorkspaceSettingsSsoRoute: WorkspaceSettingsSsoRoute,
-    WorkspaceSettingsIndexRoute: WorkspaceSettingsIndexRoute,
-  }
+const WorkspaceSettingsRouteRouteChildren: WorkspaceSettingsRouteRouteChildren = {
+  WorkspaceSettingsMembersRoute: WorkspaceSettingsMembersRoute,
+  WorkspaceSettingsProfileRoute: WorkspaceSettingsProfileRoute,
+  WorkspaceSettingsSsoRoute: WorkspaceSettingsSsoRoute,
+  WorkspaceSettingsIndexRoute: WorkspaceSettingsIndexRoute,
+}
 
-const WorkspaceSettingsRouteRouteWithChildren =
-  WorkspaceSettingsRouteRoute._addFileChildren(
-    WorkspaceSettingsRouteRouteChildren,
-  )
+const WorkspaceSettingsRouteRouteWithChildren = WorkspaceSettingsRouteRoute._addFileChildren(
+  WorkspaceSettingsRouteRouteChildren
+)
 
 interface WorkspaceRouteRouteChildren {
   WorkspaceSettingsRouteRoute: typeof WorkspaceSettingsRouteRouteWithChildren
@@ -369,9 +365,7 @@ const WorkspaceRouteRouteChildren: WorkspaceRouteRouteChildren = {
   WorkspaceIndexRoute: WorkspaceIndexRoute,
 }
 
-const WorkspaceRouteRouteWithChildren = WorkspaceRouteRoute._addFileChildren(
-  WorkspaceRouteRouteChildren,
-)
+const WorkspaceRouteRouteWithChildren = WorkspaceRouteRoute._addFileChildren(WorkspaceRouteRouteChildren)
 
 interface AdminRouteRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
@@ -381,9 +375,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
 }
 
-const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
-  AdminRouteRouteChildren,
-)
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(AdminRouteRouteChildren)
 
 interface AuthRouteRouteChildren {
   AuthRegisterRoute: typeof AuthRegisterRoute
@@ -397,9 +389,7 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
 }
 
-const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
-  AuthRouteRouteChildren,
-)
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(AuthRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -409,6 +399,4 @@ const rootRouteChildren: RootRouteChildren = {
   NewRoute: NewRoute,
   StartRoute: StartRoute,
 }
-export const routeTree = rootRouteImport
-  ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()

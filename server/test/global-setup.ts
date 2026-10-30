@@ -2,9 +2,9 @@ import {PostgreSqlContainer} from '@testcontainers/postgresql'
 
 export default async function setup() {
   const container = await new PostgreSqlContainer('postgres:18-alpine')
-    .withDatabase('skeleton')
-    .withUsername('skeleton')
-    .withPassword('skeleton')
+    .withDatabase('localy')
+    .withUsername('localy')
+    .withPassword('localy')
     .start()
 
   const url = `postgresql://${container.getUsername()}:${container.getPassword()}@${container.getHost()}:${container.getPort()}/${container.getDatabase()}`

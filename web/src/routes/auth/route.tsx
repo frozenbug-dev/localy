@@ -31,7 +31,7 @@ export const Route = createFileRoute('/auth')({
 function RouteComponent() {
   return (
     <div className="flex min-h-svh w-full flex-col items-center justify-center">
-      <h1 className="mb-16 text-2xl font-bold">Skeleton</h1>
+      <h1 className="mb-16 text-2xl font-bold">Localy</h1>
 
       <main className="w-full max-w-md">
         <Outlet />

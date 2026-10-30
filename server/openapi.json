@@ -10,7 +10,7 @@
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "skeleton.session_token"
+        "name": "localy.session_token"
       }
     },
     "schemas": {},

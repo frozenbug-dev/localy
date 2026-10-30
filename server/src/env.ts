@@ -12,7 +12,7 @@ export const ENV = defineEnvironment($ => ({
   HOST: $('HOST', Host('127.0.0.1')),
   PORT: $('PORT', Port(4000)),
 
-  APP_NAME: $('APP_NAME', z.string().default('skeleton')),
+  APP_NAME: $('APP_NAME', z.string().default('localy')),
 
   NODE_ENV: $('NODE_ENV', z.enum(['development', 'production', 'test']).default('development')),
 

@@ -223,8 +223,8 @@ function DomainVerification({
     )
   }
 
-  const dnsHost = `_skeleton_token-${workspace}.${domain}`
-  const dnsValue = `_skeleton_token-${workspace}=${verificationToken}`
+  const dnsHost = `_localy_token-${workspace}.${domain}`
+  const dnsValue = `_localy_token-${workspace}=${verificationToken}`
 
   return (
     <SettingsCard

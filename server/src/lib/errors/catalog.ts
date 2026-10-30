@@ -1,6 +1,6 @@
 import {defineErrorCatalog} from 'evlog'
 
-export const errors = defineErrorCatalog('skeleton', {
+export const errors = defineErrorCatalog('localy', {
   INTERNAL_ERROR: {
     status: 500,
     message: 'An unknown error occurred on our server. Please try again later or contact our team.',
@@ -37,6 +37,6 @@ export const errors = defineErrorCatalog('skeleton', {
 
 declare module 'evlog' {
   interface RegisteredErrorCatalogs {
-    skeleton: typeof errors
+    localy: typeof errors
   }
 }

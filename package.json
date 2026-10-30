@@ -1,5 +1,5 @@
 {
-  "name": "skeleton",
+  "name": "localy",
   "version": "1.0.0",
   "scripts": {
     "dev": "turbo dev",

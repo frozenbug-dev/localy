@@ -9,7 +9,7 @@ export function ZeroProvider({children}: PropsWithChildren) {
 
   const props = useMemo(() => {
     return {
-      storageKey: 'skeleton',
+      storageKey: 'localy',
       cacheURL: new URL('/zero', location.origin).toString(),
       userID: session.user.id,
       schema,
