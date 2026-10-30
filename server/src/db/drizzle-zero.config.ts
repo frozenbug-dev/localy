@@ -12,6 +12,12 @@ export default drizzleZeroConfig(drizzleSchema, {
   tables: {
     user: true,
     member: true,
+    project: true,
+    projectMember: true,
+    language: true,
+    namespace: true,
+    translationKey: true,
+    translation: true,
   },
 
   // https://github.com/0xcadams/drizzle-zero?tab=readme-ov-file#many-to-many-relationships

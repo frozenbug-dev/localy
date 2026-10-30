@@ -1,0 +1,150 @@
+import type {RowKey} from '@rocicorp/zero-virtual/react'
+import {AnimatePresence, motion, useReducedMotion} from 'motion/react'
+import {useRef, useState, type KeyboardEvent, type PropsWithChildren} from 'react'
+import type {Language, TranslationKey} from 'server/zero/schema'
+import {cn} from 'tailwind-variants'
+import {uuidv7} from 'uuidv7'
+
+import {Textarea} from '#/components/ui/textarea'
+import {useZero} from '#/lib/zero/use-zero'
+
+import {cellInputClassName, floatingEditorClassName} from './grid-cell-styles'
+import {gridCellAttributes} from './use-grid-keyboard-navigation'
+
+interface TranslationCellProps {
+  translationKey: TranslationKey
+  language: Language
+  readOnly: boolean
+  rowKey: RowKey
+  column: number
+}
+
+export function TranslationCell({translationKey, language, readOnly, rowKey, column}: TranslationCellProps) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [cellHeight, setCellHeight] = useState(0)
+  const cellRef = useRef<HTMLDivElement>(null)
+  const translation = translationKey.translations.find(item => item.languageId === language.id)
+
+  function startEditing() {
+    if (readOnly) return
+    setCellHeight(cellRef.current?.offsetHeight ?? 0)
+    setIsEditing(true)
+  }
+
+  function stopEditing() {
+    setIsEditing(false)
+    requestAnimationFrame(() => cellRef.current?.focus())
+  }
+
+  function onCellKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Enter' || event.target !== event.currentTarget) return
+    event.preventDefault()
+    startEditing()
+  }
+
+  return (
+    <div
+      ref={cellRef}
+      {...gridCellAttributes(rowKey, column)}
+      aria-readonly={readOnly}
+      onClick={startEditing}
+      onKeyDown={onCellKeyDown}
+      className="focus-visible:ring-ring/50 relative min-w-0 cursor-text border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+    >
+      {translation ? (
+        <p className="line-clamp-3 break-words whitespace-pre-wrap">{translation.value}</p>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      )}
+      <AnimatePresence>
+        {isEditing && (
+          <FloatingEditor cellHeight={cellHeight}>
+            <TranslationEditor
+              translationKey={translationKey}
+              language={language}
+              initialValue={translation?.value ?? ''}
+              translationId={translation?.id}
+              onDone={stopEditing}
+            />
+          </FloatingEditor>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** Morphs from the cell's size to the editor's content height (and back when it closes). */
+function FloatingEditor({cellHeight, children}: PropsWithChildren<{cellHeight: number}>) {
+  const prefersReducedMotion = useReducedMotion()
+  const collapsed = {height: cellHeight, boxShadow: '0 8px 24px rgb(0 0 0 / 0)'}
+  const expanded = {height: 'auto', boxShadow: '0 8px 24px rgb(0 0 0 / 0.12)'}
+
+  return (
+    <motion.div
+      className={floatingEditorClassName}
+      initial={collapsed}
+      animate={expanded}
+      exit={collapsed}
+      transition={prefersReducedMotion ? {duration: 0} : {type: 'spring', bounce: 0, duration: 0.22}}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+interface TranslationEditorProps {
+  translationKey: TranslationKey
+  language: Language
+  initialValue: string
+  translationId: string | undefined
+  onDone: () => void
+}
+
+function TranslationEditor({translationKey, language, initialValue, translationId, onDone}: TranslationEditorProps) {
+  const {mutators, attemptMutation} = useZero()
+  const [draft, setDraft] = useState(initialValue)
+  const isFinished = useRef(false)
+
+  function save() {
+    if (isFinished.current) return
+    isFinished.current = true
+
+    if (draft !== initialValue) {
+      void attemptMutation(
+        mutators.translations.set({
+          id: translationId ?? uuidv7(),
+          keyId: translationKey.id,
+          languageId: language.id,
+          value: draft,
+        }),
+        async () => undefined
+      )
+    }
+    onDone()
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    event.stopPropagation()
+    if (event.key === 'Escape') {
+      isFinished.current = true
+      onDone()
+    }
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault()
+      save()
+    }
+  }
+
+  return (
+    <Textarea
+      autoFocus
+      aria-label={`${translationKey.name} in ${language.name}`}
+      value={draft}
+      onChange={event => setDraft(event.target.value)}
+      onKeyDown={onKeyDown}
+      onBlur={save}
+      onClick={event => event.stopPropagation()}
+      className={cn(cellInputClassName, 'scrollbar-none max-h-80 overflow-y-auto')}
+    />
+  )
+}

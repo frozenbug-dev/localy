@@ -20,14 +20,14 @@ allowBuilds:
 
 catalog:
   '@hey-api/openapi-ts': 0.0.0-next-20260728215008
-  '@rocicorp/zero': 1.8.0
+  '@rocicorp/zero': 1.11.3
   '@types/node': 26.1.2
   '@types/react': 19.2.18
   '@types/react-dom': 19.2.4
   '@vitest/browser-playwright': 4.1.10
   better-auth: 1.6.26
   '@better-auth/sso': 1.6.26
-  drizzle-zero: 0.20.0
+  drizzle-zero: 0.21.0
   playwright: ^1.62.1
   react: 19.2.8
   react-dom: 19.2.8

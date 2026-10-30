@@ -1,30 +1,24 @@
-import {
-  Cancel01Icon,
-  Link01Icon,
-  Mail01Icon,
-  MailSend01Icon,
-  MoreHorizontalCircle01Icon,
-  UserMultiple02Icon,
-} from '@hugeicons/core-free-icons'
+import {Cancel01Icon, Link01Icon, Mail01Icon, MailSend01Icon, UserMultiple02Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {
   rowAttributes,
   useHistoryScrollState,
   useZeroVirtualizer,
   type GetPageQueryOptions,
-  type GetQueryReturnType,
+  type GetSingleQueryOptions,
 } from '@rocicorp/zero-virtual/react'
-import {useRouteContext} from '@tanstack/react-router'
 import {useCallback, useRef, type CSSProperties} from 'react'
 import {queries, type MemberStart} from 'server/zero/queries'
 import type {Member} from 'server/zero/schema'
 
+import {RowActionsMenu} from '#/components/blocks/row-actions-menu'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
 import {Button} from '#/components/ui/button'
-import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from '#/components/ui/dropdown-menu'
+import {DropdownMenuItem} from '#/components/ui/dropdown-menu'
 import {useCancelInvitation, useResendInvitation, copyInvitationLink} from '#/lib/api/members'
 import {useOrganizationInvitations} from '#/lib/api/workspaces'
+import {useIsWorkspaceAdmin} from '#/lib/auth/use-is-workspace-admin'
 
 import {importMembersDialog} from './import-members-dialog'
 
@@ -39,7 +33,7 @@ function toStartRow(member: Member): MemberStart {
 const ROW_HEIGHT = 48
 
 function getQueryOptions(settled: boolean) {
-  return {ttl: settled ? '5m' : 'none'} as const
+  return {ttl: settled ? '5m' : '10s'} as const
 }
 
 const listContextParams = {
@@ -48,11 +42,10 @@ const listContextParams = {
 }
 
 export function MembersList() {
-  const {session} = useRouteContext({from: '/$workspace'})
   const parentRef = useRef<HTMLDivElement>(null)
   const [scrollState, onScrollStateChange] = useHistoryScrollState<MemberStart>()
 
-  const canImport = session.organization.role === 'owner' || session.organization.role === 'admin'
+  const canImport = useIsWorkspaceAdmin()
 
   const {items, spaceBefore, spaceAfter, rowsEmpty, complete} = useZeroVirtualizer({
     listContextParams,
@@ -61,21 +54,22 @@ export function MembersList() {
     getRowKey,
     toStartRow,
     getPageQuery: useCallback(
-      ({limit, start, dir}: GetPageQueryOptions<MemberStart>) => ({
+      ({limit, start, dir, settled}: GetPageQueryOptions<MemberStart>) => ({
         query: queries.memberQueries.listMembers({
           limit,
-          start: start ?? undefined,
+          start,
           dir,
           sortField: listContextParams.sortField,
           sortDirection: listContextParams.sortDirection,
-        }) as unknown as GetQueryReturnType<Member>,
-        options: getQueryOptions(false),
+        }),
+        options: getQueryOptions(settled),
       }),
       []
     ),
     getSingleQuery: useCallback(
-      ({id}) => ({
-        query: queries.memberQueries.getMember({id}) as unknown as GetQueryReturnType<Member | undefined>,
+      ({id, settled}: GetSingleQueryOptions) => ({
+        query: queries.memberQueries.getMember({id}),
+        options: getQueryOptions(settled),
       }),
       []
     ),
@@ -194,32 +188,20 @@ function InvitationRow({
         <div className="text-muted-foreground truncate">Pending invitation</div>
       </div>
       <RoleBadge role={invitation.role} />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <button
-              type="button"
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
-            >
-              <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} className="size-4" />
-            </button>
-          }
-        />
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem disabled={isResending} onClick={onResend}>
-            <HugeiconsIcon icon={MailSend01Icon} />
-            Resend invite
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onCopy}>
-            <HugeiconsIcon icon={Link01Icon} />
-            Copy invite link
-          </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" disabled={isCancelling} onClick={onCancel}>
-            <HugeiconsIcon icon={Cancel01Icon} />
-            Cancel invite
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <RowActionsMenu label={`Actions for ${invitation.email}`}>
+        <DropdownMenuItem disabled={isResending} onClick={onResend}>
+          <HugeiconsIcon icon={MailSend01Icon} />
+          Resend invite
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onCopy}>
+          <HugeiconsIcon icon={Link01Icon} />
+          Copy invite link
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" disabled={isCancelling} onClick={onCancel}>
+          <HugeiconsIcon icon={Cancel01Icon} />
+          Cancel invite
+        </DropdownMenuItem>
+      </RowActionsMenu>
     </div>
   )
 }

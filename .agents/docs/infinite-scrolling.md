@@ -4,7 +4,7 @@ As we use Zero for loading and mutating data in real-time, it also makes sense t
 
 ## Overview
 
-We use `@rocicorp/zero-virtual` (v0.6+) to combine Zero's reactive queries with bidirectional virtualized rendering. The virtualizer manages which rows are currently visible and loads additional pages as the user scrolls, without rendering off-screen rows.
+We use `@rocicorp/zero-virtual` (v0.7+) to combine Zero's reactive queries with bidirectional virtualized rendering. The virtualizer manages which rows are currently visible and loads additional pages as the user scrolls, without rendering off-screen rows.
 
 The reference implementation is in `web/src/components/features/members/members-list.tsx`. Follow its structure when building new infinite lists.
 
@@ -16,7 +16,7 @@ Zero uses **keyset pagination** via `.start(cursor, {inclusive: false})`. Unlike
 
 The cursor (`start` in our params) is an object containing **the sort key values of the row after which to continue**. A Zero query serving infinite scrolling must:
 
-1. Accept a `start` cursor parameter (typed as `TStartRow`)
+1. Accept a nullable `start` cursor parameter (typed as `TStartRow | null`; the virtualizer passes `null` when starting from the top)
 2. Accept a `limit` for page size
 3. Accept a `dir` for forward/backward direction
 4. Always sort by `id` as a **secondary tiebreaker** after the primary sort field
@@ -32,7 +32,7 @@ export type MemberStart = z.infer<typeof MemberStart>
 
 export const ListMembersParams = z.object({
   limit: z.number().min(1).max(100).optional(),
-  start: MemberStart.optional(),
+  start: MemberStart.nullish(),
   dir: z.enum(['forward', 'backward']).default('forward'),
   sortField: z.enum(['createdAt', 'role']).default('createdAt'),
   sortDirection: z.enum(['asc', 'desc']).default('desc'),
@@ -99,7 +99,7 @@ import {
   useHistoryScrollState,
   useZeroVirtualizer,
   type GetPageQueryOptions,
-  type GetQueryReturnType,
+  type GetSingleQueryOptions,
 } from '@rocicorp/zero-virtual/react'
 ```
 
@@ -116,7 +116,7 @@ function toStartRow(row: RowType): StartRowType {
   return {id: row.id, createdAt: row.createdAt!}
 }
 
-const ROW_HEIGHT = 48
+const ESTIMATED_ROW_HEIGHT = 48
 
 const listContextParams = {
   sortField: 'createdAt' as const,
@@ -126,7 +126,7 @@ const listContextParams = {
 
 - **`getRowKey`** — returns a stable unique key for each row (typically `row.id`). Used internally for item identity.
 - **`toStartRow`** — maps a full row to the minimal cursor object needed for pagination. Must include all sort fields plus `id`.
-- **`ROW_HEIGHT`** — fixed pixel height for every row. The virtualizer needs this to calculate which items are visible.
+- **`ESTIMATED_ROW_HEIGHT`** — the estimated height of a row. Rows are measured once rendered, so heights may vary (e.g. wrapping text or an inline editor); the estimate only sizes rows that haven't been rendered yet.
 - **`listContextParams`** — identifies the current sort/filter context. **Must be referentially stable** (module constant or `useMemo`). A new identity triggers a full reset of the virtualizer's anchor and scroll position. Never use an inline object literal.
 
 ### Hook Setup
@@ -139,25 +139,26 @@ function MyList() {
   const {items, spaceBefore, spaceAfter, rowsEmpty, complete} = useZeroVirtualizer({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
-    estimateSize: useCallback(() => ROW_HEIGHT, []),
+    estimateSize: useCallback(() => ESTIMATED_ROW_HEIGHT, []),
     getRowKey,
     toStartRow,
     getPageQuery: useCallback(
-      ({limit, start, dir}: GetPageQueryOptions<StartRowType>) => ({
+      ({limit, start, dir, settled}: GetPageQueryOptions<StartRowType>) => ({
         query: queries.myQuery.listRows({
           limit,
-          start: start ?? undefined,
+          start,
           dir,
           sortField: listContextParams.sortField,
           sortDirection: listContextParams.sortDirection,
-        }) as unknown as GetQueryReturnType<RowType>,
-        options: {ttl: 'none'},
+        }),
+        options: {ttl: settled ? '5m' : '10s'},
       }),
       []
     ),
     getSingleQuery: useCallback(
-      ({id}) => ({
-        query: queries.myQuery.getRow({id}) as unknown as GetQueryReturnType<RowType | undefined>,
+      ({id, settled}: GetSingleQueryOptions) => ({
+        query: queries.myQuery.getRow({id}),
+        options: {ttl: settled ? '5m' : '10s'},
       }),
       []
     ),
@@ -169,9 +170,9 @@ function MyList() {
 
 Key points:
 
-- Always wrap callbacks in `useCallback` with an empty dependency array.
-- The `query` field requires `as unknown as GetQueryReturnType<T>` due to a variance strictness difference between TypeScript 7 and `@rocicorp/zero`'s `defineQuery` return types. This is harmless at runtime.
-- `start: start ?? undefined` converts `null` (which the virtualizer passes when starting from the beginning) to `undefined` (which the query param schema expects).
+- Always wrap callbacks in `useCallback`. Use an empty dependency array, or `[listContextParams]` when the query arguments come from it (e.g. filters from search params).
+- `settled` is `true` once the list has been idle for `settleTime` (2s by default). Use a short TTL while scrolling and a longer one when settled.
+- No casts are needed on `query` since v0.7 — `defineQuery` results are accepted as-is.
 - `useHistoryScrollState<T>()` persists scroll position in the browser's Navigation API `history.state`, so back/forward navigation restores the user's position in the list.
 
 ### Rendering
@@ -224,15 +225,23 @@ The virtualizer automatically manages `overflow-anchor` on the scroll container 
 - `rowsEmpty` — `true` when the query returned zero rows (list is genuinely empty). Combine with `complete` before showing "No items"
 - Display approximate counts while loading: `!complete ? '~N members' : 'N members'`
 
+## Other Capabilities (v0.7)
+
+- **Dynamic row heights** — rows are measured, so they can wrap text or expand into an inline editor. Keep `estimateSize` close to the typical height.
+- **`count`** — pass the exact total for a stable scrollbar. Zero has no count aggregate, so only do this when the total is cheap to get; otherwise show an approximate count (`~N items`) like the members list.
+- **`scrollToItem(id, {align})`** — brings a row into view, loading its page if needed. Combine with `firstVisibleItem()` / `lastVisibleItem()` for keyboard navigation (see `use-grid-keyboard-navigation.ts`). Set `scroll-padding-top` on the scroll container when it has a sticky header.
+- **`onSettled`** — fires when scrolling stops; useful for deferred side effects such as syncing state to the URL.
+- **Multiple lists on a page** — pass a distinct key to `useHistoryScrollState('myList')`.
+
 ## Avoid HTML Tables
 
 Do not use `<table>`, `<thead>`, `<tbody>`, `<tr>`, or `<td>` elements inside a virtualized list. The virtualizer renders rows in normal document flow and uses `rowAttributes(index, key)` to stamp data attributes on each row for scroll anchoring. HTML table elements have rigid implicit layout structures (rows must be children of `tbody`, table cells have auto-sizing behavior) that conflict with virtual scrolling and fixed row heights.
 
-Use `<div>` elements styled to look like table rows instead. Each row should have a fixed height matching the `estimateSize` value.
+Use `<div>` elements styled to look like table rows instead (CSS grid works well for multi-column rows, see the translations grid).
 
 ## Reference Implementation
 
-The canonical example is the members list:
+The canonical examples are the members list (fixed-height rows) and the translations grid (`web/src/components/features/translations/translations-grid.tsx`: dynamic heights, filters in `listContextParams`, keyboard navigation). The members list:
 
 - **Route:** `web/src/routes/$workspace/settings/members.tsx` — thin route file that imports the component and wraps it in layout
 - **Component:** `web/src/components/features/members/members-list.tsx` — self-contained component with all virtualizer logic, rendering, and sub-components

@@ -97,15 +97,21 @@ export function MultiPillCombobox<T extends object>(props: MultiProps<T>) {
 
   return (
     <Combobox multiple value={props.value} onValueChange={value => props.onChange(value as T[])}>
-      <ComboboxTrigger render={<div className="flex flex-wrap items-center gap-x-1 gap-y-0.5" tabIndex={-1} />}>
+      <ComboboxTrigger
+        render={
+          <button
+            type="button"
+            className="hover:bg-muted focus-visible:ring-ring/30 flex h-7 flex-wrap items-center gap-x-1 rounded-md px-1.5 text-sm transition-colors outline-none focus-visible:ring-2"
+          />
+        }
+      >
+        {props.value.length === 0 && <span className="text-muted-foreground">{props.placeholder ?? 'Select…'}</span>}
         {props.value.map(item => (
-          <Button rounded variant="ghost" type="button">
+          <span key={item[props.idKey] as string | number} className="bg-muted rounded-full px-2 py-0.5">
             {props.label({option: item})}
-          </Button>
+          </span>
         ))}
-        <Button rounded variant="ghost" type="button" size="icon-sm">
-          <ChevronDown className="text-muted-foreground size-4" />
-        </Button>
+        <ChevronDown className="text-muted-foreground size-4" />
       </ComboboxTrigger>
 
       <ComboboxContent className="min-w-40">

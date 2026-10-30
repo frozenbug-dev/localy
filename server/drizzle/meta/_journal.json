@@ -15,6 +15,13 @@
       "when": 1785434067226,
       "tag": "0001_old_sue_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793364328389,
+      "tag": "0002_free_outlaw_kid",
+      "breakpoints": true
     }
   ]
 }

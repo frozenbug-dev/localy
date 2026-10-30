@@ -71,6 +71,14 @@ export const assets = {
 }
 ```
 
+### Generate IDs on the Client
+
+Mutators run twice: optimistically on the client, then authoritatively on the server. IDs generated inside the mutator (`crypto.randomUUID()`) would differ between the two runs, so the optimistic row would be replaced by a different one. Generate IDs where the mutation is called (`uuidv7()` from `uuidv7`) and pass them as arguments:
+
+```ts
+await attemptMutation(mutators.namespaces.create({id: uuidv7(), projectId, name}), async () => true)
+```
+
 ### Authorization Assertions
 
 Use the assertion utilities to guard mutators. They throw typed `ZeroError` instances that the framework handles:

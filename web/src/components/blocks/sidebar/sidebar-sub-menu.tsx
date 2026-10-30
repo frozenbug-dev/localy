@@ -1,13 +1,13 @@
 import type {IconSvgElement} from '@hugeicons/react'
 import {HugeiconsIcon} from '@hugeicons/react'
-import {Link} from '@tanstack/react-router'
+import {Link, type LinkOptions} from '@tanstack/react-router'
 
 import {SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem} from '#/components/ui/sidebar.tsx'
 
-interface SidebarSubMenuItem {
+export interface SidebarSubMenuItem {
   key: string
   title: string
-  to: string
+  link: LinkOptions
   icon?: IconSvgElement
 }
 
@@ -21,7 +21,7 @@ export function SidebarSubMenu({items, className}: SidebarSubMenuProps) {
     <SidebarMenuSub className={className}>
       {items.map(item => (
         <SidebarMenuSubItem key={item.key}>
-          <SidebarMenuSubButton render={<Link to={item.to} />}>
+          <SidebarMenuSubButton render={<Link {...item.link} activeProps={{'data-active': true}} />}>
             {item.icon && <HugeiconsIcon icon={item.icon} size={12} strokeWidth={2} />}
             {item.title}
           </SidebarMenuSubButton>

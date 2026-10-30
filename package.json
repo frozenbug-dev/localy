@@ -12,6 +12,7 @@
     "fmt:check": "oxfmt --check",
     "db:generate": "pnpm --filter server run db:generate",
     "db:migrate": "pnpm --filter server run db:migrate",
+    "db:seed:translations": "pnpm --filter server run db:seed:translations",
     "zero:generate": "pnpm --filter server run zero:generate",
     "email:create": "pnpm --filter server run email:create",
     "workers:dashboard": "pnpm --filter server exec openworkflow dashboard --port 3500"

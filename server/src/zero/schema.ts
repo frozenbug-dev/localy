@@ -39,3 +39,37 @@ export {type MemberRow, type UserRow}
 export interface Member extends MemberRow {
   user?: UserRow
 }
+
+export type {
+  Language,
+  Namespace,
+  Project,
+  ProjectMember as ProjectMemberRow,
+  Translation,
+  TranslationKey as TranslationKeyRow,
+} from './schema.gen'
+export {hasProjectRole, projectRoles, type ProjectRole} from '../db/tables/project-roles'
+
+import type {
+  Language as LanguageRow,
+  Namespace as NamespaceRow,
+  Project as ProjectRow,
+  ProjectMember as ProjectMemberBaseRow,
+  Translation as TranslationRow,
+  TranslationKey as TranslationKeyBaseRow,
+} from './schema.gen'
+
+export interface ProjectMember extends ProjectMemberBaseRow {
+  user?: UserRow
+}
+
+export interface ProjectWithRelations extends ProjectRow {
+  languages: readonly LanguageRow[]
+  namespaces: readonly NamespaceRow[]
+  members: readonly ProjectMemberBaseRow[]
+}
+
+export interface TranslationKey extends TranslationKeyBaseRow {
+  namespace?: NamespaceRow
+  translations: readonly TranslationRow[]
+}

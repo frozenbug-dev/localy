@@ -9,6 +9,8 @@ import {SidebarMenu, SidebarMenuButton, SidebarMenuItem} from '#/components/ui/s
 interface SidebarCollapsibleProps {
   title: string
   defaultOpen?: boolean
+  /** Makes the collapsible controlled; pair with `onOpenChange`. */
+  open?: boolean
   leading?: ReactNode
   onOpenChange?: (open: boolean) => void
   className?: string
@@ -18,13 +20,14 @@ interface SidebarCollapsibleProps {
 export function SidebarCollapsible({
   title,
   defaultOpen,
+  open,
   leading,
   onOpenChange,
   className,
   children,
 }: SidebarCollapsibleProps) {
   return (
-    <Collapsible defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+    <Collapsible defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
       <SidebarMenu>
         <SidebarMenuItem>
           <CollapsibleTrigger render={<SidebarMenuButton className={cn('font-medium', className)} />}>

@@ -1,22 +1,24 @@
 import type {IconSvgElement} from '@hugeicons/react'
 import {HugeiconsIcon} from '@hugeicons/react'
-import {Link} from '@tanstack/react-router'
+import {Link, type LinkOptions} from '@tanstack/react-router'
 import {cn} from 'tailwind-variants'
 
 import {SidebarMenuButton, SidebarMenuItem} from '#/components/ui/sidebar.tsx'
 
 interface SidebarNavItemProps {
-  to: string
+  link: LinkOptions
   title: string
   icon?: IconSvgElement
-  isActive?: boolean
   className?: string
 }
 
-export function SidebarNavItem({to, title, icon, isActive, className}: SidebarNavItemProps) {
+export function SidebarNavItem({link, title, icon, className}: SidebarNavItemProps) {
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton render={<Link to={to} />} isActive={isActive} className={cn('font-medium', className)}>
+      <SidebarMenuButton
+        render={<Link {...link} activeProps={{'data-active': true}} />}
+        className={cn('font-medium', className)}
+      >
         {icon && <HugeiconsIcon icon={icon} strokeWidth={2} className="size-4" />}
         {title}
       </SidebarMenuButton>

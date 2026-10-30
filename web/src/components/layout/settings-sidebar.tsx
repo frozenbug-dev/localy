@@ -38,15 +38,15 @@ export function SettingsSidebar({...props}: React.ComponentProps<typeof Sidebar>
         <SidebarGroup>
           <SidebarGroupLabel>Account</SidebarGroupLabel>
           <SidebarMenu>
-            <SidebarNavItem to={`/${workspace}/settings/profile`} title="Profile" />
+            <SidebarNavItem link={{to: '/$workspace/settings/profile', params: {workspace}}} title="Profile" />
           </SidebarMenu>
         </SidebarGroup>
 
         <SidebarGroup>
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarMenu>
-            <SidebarNavItem to={`/${workspace}/settings/members`} title="Members" />
-            <SidebarNavItem to={`/${workspace}/settings/sso`} title="SSO" />
+            <SidebarNavItem link={{to: '/$workspace/settings/members', params: {workspace}}} title="Members" />
+            <SidebarNavItem link={{to: '/$workspace/settings/sso', params: {workspace}}} title="SSO" />
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

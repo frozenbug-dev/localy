@@ -31,6 +31,7 @@
     "db:generate": "NODE_OPTIONS='--import tsx' drizzle-kit generate --config src/db/drizzle.config.ts",
     "db:migrate": "NODE_OPTIONS='--import tsx' drizzle-kit migrate --config src/db/drizzle.config.ts",
     "db:studio": "NODE_OPTIONS='--import tsx' drizzle-kit studi --config src/db/drizzle.config.tso",
+    "db:seed:translations": "node --import tsx src/db/seeds/translations.seed.ts",
     "zero:generate": "drizzle-zero generate -s src/db/schema.ts -o src/zero/schema.gen.ts -c src/db/drizzle-zero.config.ts --force && oxfmt",
     "email:create": "email create --out ./src/lib/email-templates",
     "worker": "node --import tsx src/cli.ts worker",

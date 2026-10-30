@@ -12,7 +12,7 @@ export type MemberStart = z.infer<typeof MemberStart>
 
 export const ListMembersParams = z.object({
   limit: z.number().min(1).max(100).optional(),
-  start: MemberStart.optional(),
+  start: MemberStart.nullish(),
   dir: z.enum(['forward', 'backward']).default('forward'),
   sortField: z.enum(['createdAt', 'role']).default('createdAt'),
   sortDirection: z.enum(['asc', 'desc']).default('desc'),

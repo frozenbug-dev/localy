@@ -1,0 +1,70 @@
+import {defineMutator} from '@rocicorp/zero'
+import * as z from 'zod'
+
+import {assertIsOrganizationAdmin, assertIsUser} from '../util/assertions'
+import {assertProjectRole} from '../util/project-access'
+import {LanguageCode, LanguageName} from './language.mutators'
+
+export const ProjectSlug = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes.')
+
+const ProjectCreateSchema = z.object({
+  id: z.uuid(),
+  name: z.string().trim().min(1).max(120),
+  slug: ProjectSlug,
+  description: z.string().trim().max(500).nullish(),
+  creatorMemberId: z.uuid(),
+  baseLanguage: z.object({id: z.uuid(), code: LanguageCode, name: LanguageName}),
+})
+
+const ProjectUpdateSchema = z.object({
+  id: z.uuid(),
+  name: z.string().trim().min(1).max(120).optional(),
+  slug: ProjectSlug.optional(),
+  description: z.string().trim().max(500).nullish(),
+})
+
+export const projects = {
+  create: defineMutator(ProjectCreateSchema, async ({ctx, tx, args}) => {
+    assertIsOrganizationAdmin(ctx)
+    const organizationId = ctx.organization.id
+
+    await tx.mutate.project.insert({
+      id: args.id,
+      organizationId,
+      name: args.name,
+      slug: args.slug,
+      description: args.description ?? null,
+    })
+    await tx.mutate.projectMember.insert({
+      id: args.creatorMemberId,
+      organizationId,
+      projectId: args.id,
+      userId: ctx.user.id,
+      role: 'maintainer',
+    })
+    await tx.mutate.language.insert({
+      id: args.baseLanguage.id,
+      organizationId,
+      projectId: args.id,
+      code: args.baseLanguage.code,
+      name: args.baseLanguage.name,
+      isBase: true,
+    })
+  }),
+
+  update: defineMutator(ProjectUpdateSchema, async ({ctx, tx, args}) => {
+    assertIsUser(ctx)
+    await assertProjectRole({tx, ctx, projectId: args.id, required: 'maintainer'})
+    await tx.mutate.project.update({...args, updatedAt: Date.now()})
+  }),
+
+  delete: defineMutator(z.object({id: z.uuid()}), async ({ctx, tx, args}) => {
+    assertIsUser(ctx)
+    await assertProjectRole({tx, ctx, projectId: args.id, required: 'maintainer'})
+    await tx.mutate.project.delete({id: args.id})
+  }),
+}

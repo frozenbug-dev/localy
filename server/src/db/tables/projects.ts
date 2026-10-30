@@ -1,0 +1,192 @@
+import {relations} from 'drizzle-orm'
+import {boolean, index, pgTable, text, unique, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
+
+import {organization, user} from './auth'
+import type {ProjectRole} from './project-roles'
+import {timestamps, uuidv7} from './util'
+
+export const project = pgTable(
+  'project',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    description: text('description'),
+    ...timestamps(),
+  },
+  table => [uniqueIndex('project_organizationId_slug_idx').on(table.organizationId, table.slug)]
+)
+
+export const projectMember = pgTable(
+  'project_member',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => project.id, {onDelete: 'cascade'}),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, {onDelete: 'cascade'}),
+    role: text('role').$type<ProjectRole>().notNull(),
+    ...timestamps(),
+  },
+  table => [
+    uniqueIndex('projectMember_projectId_userId_idx').on(table.projectId, table.userId),
+    index('projectMember_userId_idx').on(table.userId),
+  ]
+)
+
+export const language = pgTable(
+  'language',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => project.id, {onDelete: 'cascade'}),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    isBase: boolean('is_base').default(false).notNull(),
+    ...timestamps(),
+  },
+  table => [uniqueIndex('language_projectId_code_idx').on(table.projectId, table.code)]
+)
+
+export const namespace = pgTable(
+  'namespace',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => project.id, {onDelete: 'cascade'}),
+    name: text('name').notNull(),
+    ...timestamps(),
+  },
+  table => [uniqueIndex('namespace_projectId_name_idx').on(table.projectId, table.name)]
+)
+
+export const translationKey = pgTable(
+  'translation_key',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => project.id, {onDelete: 'cascade'}),
+    // Deleting a namespace moves its keys to the default namespace instead of deleting translations.
+    namespaceId: uuid('namespace_id').references(() => namespace.id, {onDelete: 'set null'}),
+    name: text('name').notNull(),
+    description: text('description'),
+    ...timestamps(),
+  },
+  table => [
+    unique('translationKey_projectId_namespaceId_name_unique')
+      .on(table.projectId, table.namespaceId, table.name)
+      .nullsNotDistinct(),
+    index('translationKey_projectId_name_idx').on(table.projectId, table.name),
+    index('translationKey_namespaceId_idx').on(table.namespaceId),
+  ]
+)
+
+export const translation = pgTable(
+  'translation',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => project.id, {onDelete: 'cascade'}),
+    keyId: uuid('key_id')
+      .notNull()
+      .references(() => translationKey.id, {onDelete: 'cascade'}),
+    languageId: uuid('language_id')
+      .notNull()
+      .references(() => language.id, {onDelete: 'cascade'}),
+    value: text('value').notNull(),
+    ...timestamps(),
+  },
+  table => [
+    uniqueIndex('translation_keyId_languageId_idx').on(table.keyId, table.languageId),
+    index('translation_projectId_languageId_idx').on(table.projectId, table.languageId),
+  ]
+)
+
+export const projectRelations = relations(project, ({one, many}) => ({
+  organization: one(organization, {
+    fields: [project.organizationId],
+    references: [organization.id],
+  }),
+  members: many(projectMember),
+  languages: many(language),
+  namespaces: many(namespace),
+  keys: many(translationKey),
+}))
+
+export const projectMemberRelations = relations(projectMember, ({one}) => ({
+  project: one(project, {
+    fields: [projectMember.projectId],
+    references: [project.id],
+  }),
+  user: one(user, {
+    fields: [projectMember.userId],
+    references: [user.id],
+  }),
+}))
+
+export const languageRelations = relations(language, ({one, many}) => ({
+  project: one(project, {
+    fields: [language.projectId],
+    references: [project.id],
+  }),
+  translations: many(translation),
+}))
+
+export const namespaceRelations = relations(namespace, ({one, many}) => ({
+  project: one(project, {
+    fields: [namespace.projectId],
+    references: [project.id],
+  }),
+  keys: many(translationKey),
+}))
+
+export const translationKeyRelations = relations(translationKey, ({one, many}) => ({
+  project: one(project, {
+    fields: [translationKey.projectId],
+    references: [project.id],
+  }),
+  namespace: one(namespace, {
+    fields: [translationKey.namespaceId],
+    references: [namespace.id],
+  }),
+  translations: many(translation),
+}))
+
+export const translationRelations = relations(translation, ({one}) => ({
+  project: one(project, {
+    fields: [translation.projectId],
+    references: [project.id],
+  }),
+  key: one(translationKey, {
+    fields: [translation.keyId],
+    references: [translationKey.id],
+  }),
+  language: one(language, {
+    fields: [translation.languageId],
+    references: [language.id],
+  }),
+}))

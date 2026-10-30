@@ -1,9 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router'
 
-export const Route = createFileRoute('/$workspace/')({
-  component: RouteComponent,
-})
+import {ProjectsOverview} from '#/components/features/projects/projects-overview'
 
-function RouteComponent() {
-  return <div>Hello "/$workspace/"!</div>
-}
+export const Route = createFileRoute('/$workspace/')({
+  component: ProjectsOverview,
+})

@@ -2,7 +2,13 @@
   "include": ["nsExports"],
   "workspaces": {
     "server": {
-      "entry": ["src/**/*.cron.ts", "src/**/*.job.ts", "src/db/drizzle-zero.config.ts", "src/db/drizzle.config.ts"],
+      "entry": [
+        "src/**/*.cron.ts",
+        "src/**/*.job.ts",
+        "src/db/drizzle-zero.config.ts",
+        "src/db/drizzle.config.ts",
+        "src/db/seeds/*.seed.ts"
+      ],
       "project": "**/*.ts"
     },
     "web": {
