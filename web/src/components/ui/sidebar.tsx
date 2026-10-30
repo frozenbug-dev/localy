@@ -433,12 +433,12 @@ function SidebarGroupAction({
       {
         className: cn(
           [
-            'absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center',
+            // Centered on the 24px group label below the group's 4px top padding; 28px tap target.
+            'absolute top-0.5 right-2.5 flex size-7 items-center justify-center',
             'text-sidebar-foreground ring-sidebar-ring rounded-md p-0 outline-hidden',
-            'transition-transform group-data-[collapsible=icon]:hidden',
-            'after:absolute after:-inset-2',
+            'transition-colors group-data-[collapsible=icon]:hidden',
             'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-            'focus-visible:ring-2 md:after:hidden',
+            'focus-visible:ring-2',
             '[&>svg]:size-4 [&>svg]:shrink-0',
           ],
           className

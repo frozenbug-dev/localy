@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from '@storybook/tanstack-react'
 import {CheckCircle, Circle, CircleDashed, CircleDot, XCircle} from 'lucide-react'
 import * as React from 'react'
 
-import {PillCombobox, MultiPillCombobox} from './combobox'
+import {PillCombobox} from './combobox'
 
 const meta = {
   title: 'Blocks/Combobox',
@@ -57,43 +57,6 @@ export const WithStatuses: Story = {
           searchBy={args.searchBy}
           idKey={args.idKey}
           label={args.label}
-        />
-      </div>
-    )
-  },
-}
-
-export const WithStatusesMulti: StoryObj<typeof MultiPillCombobox<Status>> = {
-  args: {
-    value: [statuses[0]],
-    onChange: () => {},
-    options: statuses,
-    searchBy: ['label'],
-    idKey: 'id',
-    placeholder: 'Select statuses...',
-    label: ({option}) => {
-      const Icon = option.icon
-      return (
-        <>
-          <Icon className="size-4" />
-          {option.label}
-        </>
-      )
-    },
-  },
-  render: args => {
-    const [selected, setSelected] = React.useState<Status[]>([...args.value])
-
-    return (
-      <div className="w-80">
-        <MultiPillCombobox
-          value={selected}
-          onChange={setSelected}
-          options={args.options}
-          searchBy={args.searchBy}
-          idKey={args.idKey}
-          label={args.label}
-          placeholder={args.placeholder}
         />
       </div>
     )

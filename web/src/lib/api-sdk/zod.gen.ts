@@ -38,3 +38,21 @@ export const zImportMembersResponse = z.object({
     })
   ),
 })
+
+/**
+ * Multipart form with image file
+ */
+export const zUploadProjectLogoBody = z.object({
+  file: z.string().optional(),
+})
+
+export const zUploadProjectLogoPath = z.object({
+  projectId: z.uuid(),
+})
+
+/**
+ * Logo uploaded; the project row syncs to clients through Zero
+ */
+export const zUploadProjectLogoResponse = z.object({
+  logo: z.string(),
+})

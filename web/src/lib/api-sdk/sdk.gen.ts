@@ -14,6 +14,8 @@ import type {
   ImportMembersResponses,
   UploadProfilePictureData,
   UploadProfilePictureResponses,
+  UploadProjectLogoData,
+  UploadProjectLogoResponses,
 } from './types.gen'
 
 export type Options<
@@ -63,5 +65,21 @@ export const importMembers = <ThrowOnError extends boolean = false>(
     headers: {
       'Content-Type': null,
       ...options?.headers,
+    },
+  })
+
+/**
+ * Upload project logo
+ */
+export const uploadProjectLogo = <ThrowOnError extends boolean = false>(
+  options: Options<UploadProjectLogoData, ThrowOnError>
+): RequestResult<UploadProjectLogoResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<UploadProjectLogoResponses, unknown, ThrowOnError>({
+    ...formDataBodySerializer,
+    url: '/api/projects/{projectId}/logo',
+    ...options,
+    headers: {
+      'Content-Type': null,
+      ...options.headers,
     },
   })

@@ -2,6 +2,7 @@ import {createFileRoute, Outlet, useRouterState} from '@tanstack/react-router'
 import type {UserAuthContext} from 'server/zero/schema'
 
 import {createProjectDialog} from '#/components/features/projects/create-project-dialog'
+import {HeaderActionsProvider} from '#/components/layout/header-actions.tsx'
 import {WorkspaceNavbar} from '#/components/layout/workspace-navbar.tsx'
 import {WorkspaceSidebar} from '#/components/layout/workspace-sidebar.tsx'
 import {SidebarInset, SidebarProvider} from '#/components/ui/sidebar.tsx'
@@ -33,11 +34,13 @@ function WorkspaceContent() {
         <SidebarProvider>
           <WorkspaceSidebar />
           <SidebarInset>
-            <WorkspaceNavbar />
+            <HeaderActionsProvider>
+              <WorkspaceNavbar />
 
-            <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <Outlet />
-            </main>
+              <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <Outlet />
+              </main>
+            </HeaderActionsProvider>
             <createProjectDialog.Viewport />
           </SidebarInset>
         </SidebarProvider>

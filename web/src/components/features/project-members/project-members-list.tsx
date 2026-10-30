@@ -9,10 +9,11 @@ import {ResourceItem, ResourceItemEnd, ResourceItemName} from '#/components/bloc
 import {ResourceList} from '#/components/blocks/resource-list/resource-list'
 import {ShortDate} from '#/components/blocks/short-date'
 import {UserAvatar} from '#/components/blocks/user-avatar'
-import {PageToolbar} from '#/components/layout/page-toolbar'
+import {HeaderActions} from '#/components/layout/header-actions'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
 import {Button} from '#/components/ui/button'
+import {Skeleton} from '#/components/ui/skeleton'
 import {pluralize} from '#/lib/utils'
 import {useZero} from '#/lib/zero/use-zero'
 
@@ -28,39 +29,35 @@ export function ProjectMembersList() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PageToolbar
-        title="Members"
-        actions={
-          canManage && (
-            <Button
-              size="sm"
-              onPress={() =>
-                void addProjectMemberDialog.open('add-project-member', {
-                  existingUserIds: members.map(member => member.userId),
-                })
-              }
-            >
-              <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-              Add member
-            </Button>
-          )
-        }
-      />
+      {canManage && (
+        <HeaderActions>
+          <Button
+            size="sm"
+            onPress={() =>
+              void addProjectMemberDialog.open('add-project-member', {
+                existingUserIds: members.map(member => member.userId),
+              })
+            }
+          >
+            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+            Add member
+          </Button>
+        </HeaderActions>
+      )}
 
       <ResourceList<ProjectMember>
         label="Project members"
         items={members}
         getId={getMemberId}
         actions={canManage ? actions : []}
-        footer={
-          <p className="text-muted-foreground px-5 py-2 text-xs">
-            Workspace owners and admins can manage every project.
-          </p>
-        }
         renderItem={member => (
           <ResourceItem key={member.id} id={member.id}>
             <UserAvatar user={member.user} size="default" />
-            <ResourceItemName title={member.user?.name ?? 'Unknown user'} description={member.user?.email} />
+            <ResourceItemName
+              // The membership can sync a moment before its user row; a user can't be missing otherwise.
+              title={member.user?.name ?? <Skeleton className="h-4 w-32" />}
+              description={member.user?.email}
+            />
             <ResourceItemEnd>
               <Badge variant="outline">{projectRoleLabels[member.role]}</Badge>
               <ShortDate value={member.createdAt} />

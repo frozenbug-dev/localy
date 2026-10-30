@@ -61,7 +61,7 @@ export function ProjectsOverview() {
         }
         renderItem={project => (
           <ResourceItem key={project.id} id={project.id}>
-            <ProjectAvatar name={project.name} size="default" />
+            <ProjectAvatar project={project} size="default" />
             <ResourceItemName title={project.name} description={project.slug} />
             <ResourceItemEnd>
               <ProjectProgress

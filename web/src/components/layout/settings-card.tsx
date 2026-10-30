@@ -1,21 +1,26 @@
 import type {ReactNode} from 'react'
+import {cn} from 'tailwind-variants'
 
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '#/components/ui/card'
+import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from '#/components/ui/card'
 
 interface SettingsCardProps {
   title: string
   description?: string
+  /** Actions row under the content, e.g. a form's submit button. */
+  footer?: ReactNode
+  variant?: 'default' | 'destructive'
   children: ReactNode
 }
 
-export function SettingsCard({title, description, children}: SettingsCardProps) {
+export function SettingsCard({title, description, footer, variant = 'default', children}: SettingsCardProps) {
   return (
-    <Card>
+    <Card className={cn(variant === 'destructive' && 'ring-destructive/30')}>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className={cn(variant === 'destructive' && 'text-destructive')}>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>{children}</CardContent>
+      {footer && <CardFooter className="justify-end gap-2 border-t">{footer}</CardFooter>}
     </Card>
   )
 }

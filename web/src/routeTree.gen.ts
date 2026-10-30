@@ -29,6 +29,7 @@ import { Route as WorkspaceSettingsSsoRouteImport } from './routes/$workspace/se
 import { Route as WorkspaceProjectsProjectIndexRouteImport } from './routes/$workspace/projects/$project/index'
 import { Route as WorkspaceProjectsProjectMembersRouteImport } from './routes/$workspace/projects/$project/members'
 import { Route as WorkspaceProjectsProjectNamespacesRouteImport } from './routes/$workspace/projects/$project/namespaces'
+import { Route as WorkspaceProjectsProjectSettingsRouteImport } from './routes/$workspace/projects/$project/settings'
 import { Route as WorkspaceProjectsProjectTranslationsRouteImport } from './routes/$workspace/projects/$project/translations'
 
 const IndexRoute = IndexRouteImport.update({
@@ -137,6 +138,12 @@ const WorkspaceProjectsProjectNamespacesRoute =
     path: '/namespaces',
     getParentRoute: () => WorkspaceProjectsProjectRouteRoute,
   } as any)
+const WorkspaceProjectsProjectSettingsRoute =
+  WorkspaceProjectsProjectSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => WorkspaceProjectsProjectRouteRoute,
+  } as any)
 const WorkspaceProjectsProjectTranslationsRoute =
   WorkspaceProjectsProjectTranslationsRouteImport.update({
     id: '/translations',
@@ -164,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/': typeof WorkspaceSettingsIndexRoute
   '/$workspace/projects/$project/members': typeof WorkspaceProjectsProjectMembersRoute
   '/$workspace/projects/$project/namespaces': typeof WorkspaceProjectsProjectNamespacesRoute
+  '/$workspace/projects/$project/settings': typeof WorkspaceProjectsProjectSettingsRoute
   '/$workspace/projects/$project/translations': typeof WorkspaceProjectsProjectTranslationsRoute
   '/$workspace/projects/$project/': typeof WorkspaceProjectsProjectIndexRoute
 }
@@ -182,6 +190,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings': typeof WorkspaceSettingsIndexRoute
   '/$workspace/projects/$project/members': typeof WorkspaceProjectsProjectMembersRoute
   '/$workspace/projects/$project/namespaces': typeof WorkspaceProjectsProjectNamespacesRoute
+  '/$workspace/projects/$project/settings': typeof WorkspaceProjectsProjectSettingsRoute
   '/$workspace/projects/$project/translations': typeof WorkspaceProjectsProjectTranslationsRoute
   '/$workspace/projects/$project': typeof WorkspaceProjectsProjectIndexRoute
 }
@@ -206,6 +215,7 @@ export interface FileRoutesById {
   '/$workspace/settings/': typeof WorkspaceSettingsIndexRoute
   '/$workspace/projects/$project/members': typeof WorkspaceProjectsProjectMembersRoute
   '/$workspace/projects/$project/namespaces': typeof WorkspaceProjectsProjectNamespacesRoute
+  '/$workspace/projects/$project/settings': typeof WorkspaceProjectsProjectSettingsRoute
   '/$workspace/projects/$project/translations': typeof WorkspaceProjectsProjectTranslationsRoute
   '/$workspace/projects/$project/': typeof WorkspaceProjectsProjectIndexRoute
 }
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/'
     | '/$workspace/projects/$project/members'
     | '/$workspace/projects/$project/namespaces'
+    | '/$workspace/projects/$project/settings'
     | '/$workspace/projects/$project/translations'
     | '/$workspace/projects/$project/'
   fileRoutesByTo: FileRoutesByTo
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings'
     | '/$workspace/projects/$project/members'
     | '/$workspace/projects/$project/namespaces'
+    | '/$workspace/projects/$project/settings'
     | '/$workspace/projects/$project/translations'
     | '/$workspace/projects/$project'
   id:
@@ -272,6 +284,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/'
     | '/$workspace/projects/$project/members'
     | '/$workspace/projects/$project/namespaces'
+    | '/$workspace/projects/$project/settings'
     | '/$workspace/projects/$project/translations'
     | '/$workspace/projects/$project/'
   fileRoutesById: FileRoutesById
@@ -427,6 +440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceProjectsProjectNamespacesRouteImport
       parentRoute: typeof WorkspaceProjectsProjectRouteRoute
     }
+    '/$workspace/projects/$project/settings': {
+      id: '/$workspace/projects/$project/settings'
+      path: '/settings'
+      fullPath: '/$workspace/projects/$project/settings'
+      preLoaderRoute: typeof WorkspaceProjectsProjectSettingsRouteImport
+      parentRoute: typeof WorkspaceProjectsProjectRouteRoute
+    }
     '/$workspace/projects/$project/translations': {
       id: '/$workspace/projects/$project/translations'
       path: '/translations'
@@ -460,6 +480,7 @@ const WorkspaceSettingsRouteRouteWithChildren =
 interface WorkspaceProjectsProjectRouteRouteChildren {
   WorkspaceProjectsProjectMembersRoute: typeof WorkspaceProjectsProjectMembersRoute
   WorkspaceProjectsProjectNamespacesRoute: typeof WorkspaceProjectsProjectNamespacesRoute
+  WorkspaceProjectsProjectSettingsRoute: typeof WorkspaceProjectsProjectSettingsRoute
   WorkspaceProjectsProjectTranslationsRoute: typeof WorkspaceProjectsProjectTranslationsRoute
   WorkspaceProjectsProjectIndexRoute: typeof WorkspaceProjectsProjectIndexRoute
 }
@@ -469,6 +490,8 @@ const WorkspaceProjectsProjectRouteRouteChildren: WorkspaceProjectsProjectRouteR
     WorkspaceProjectsProjectMembersRoute: WorkspaceProjectsProjectMembersRoute,
     WorkspaceProjectsProjectNamespacesRoute:
       WorkspaceProjectsProjectNamespacesRoute,
+    WorkspaceProjectsProjectSettingsRoute:
+      WorkspaceProjectsProjectSettingsRoute,
     WorkspaceProjectsProjectTranslationsRoute:
       WorkspaceProjectsProjectTranslationsRoute,
     WorkspaceProjectsProjectIndexRoute: WorkspaceProjectsProjectIndexRoute,

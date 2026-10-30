@@ -26,6 +26,11 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
+      // Uploaded images (profile pictures, project logos) are served by the API server.
+      '/user-media': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
       '/zero': {
         target: 'http://localhost:4848',
         changeOrigin: true,

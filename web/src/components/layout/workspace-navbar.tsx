@@ -1,3 +1,4 @@
+import {HeaderActionsSlot} from '#/components/layout/header-actions.tsx'
 import {WorkspaceBreadcrumbs} from '#/components/layout/workspace-breadcrumbs.tsx'
 import {Separator} from '#/components/ui/separator.tsx'
 import {SidebarTrigger} from '#/components/ui/sidebar.tsx'
@@ -10,6 +11,7 @@ export function WorkspaceNavbar() {
         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
       </div>
       <WorkspaceBreadcrumbs />
+      <HeaderActionsSlot />
     </header>
   )
 }

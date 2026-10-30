@@ -2,12 +2,14 @@
 
 import type {DefaultError, UseMutationOptions} from '@tanstack/react-query'
 
-import {importMembers, type Options, uploadProfilePicture} from '../sdk.gen'
+import {importMembers, type Options, uploadProfilePicture, uploadProjectLogo} from '../sdk.gen'
 import type {
   ImportMembersData,
   ImportMembersResponse,
   UploadProfilePictureData,
   UploadProfilePictureResponse,
+  UploadProjectLogoData,
+  UploadProjectLogoResponse,
 } from '../types.gen'
 
 /**
@@ -42,6 +44,25 @@ export const importMembersMutation = (
   const mutationOptions: UseMutationOptions<ImportMembersResponse, DefaultError, Options<ImportMembersData>> = {
     mutationFn: async fnOptions => {
       const {data} = await importMembers({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Upload project logo
+ */
+export const uploadProjectLogoMutation = (
+  options?: Partial<Options<UploadProjectLogoData>>
+): UseMutationOptions<UploadProjectLogoResponse, DefaultError, Options<UploadProjectLogoData>> => {
+  const mutationOptions: UseMutationOptions<UploadProjectLogoResponse, DefaultError, Options<UploadProjectLogoData>> = {
+    mutationFn: async fnOptions => {
+      const {data} = await uploadProjectLogo({
         ...options,
         ...fnOptions,
         throwOnError: true,

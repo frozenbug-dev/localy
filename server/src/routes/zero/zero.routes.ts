@@ -1,18 +1,14 @@
 import type {OpenAPIHono} from '@hono/zod-openapi'
 import {mustGetMutator, mustGetQuery} from '@rocicorp/zero'
 import {handleMutateRequest, handleQueryRequest} from '@rocicorp/zero/server'
-import {zeroDrizzle} from '@rocicorp/zero/server/adapters/drizzle'
 import {DrizzleQueryError} from 'drizzle-orm'
 
-import {db} from '../../db/client'
 import {errors} from '../../lib/errors/catalog'
 import {withAuthentication} from '../../lib/middlewares/auth.middleware'
 import {createHono} from '../../lib/util/hono'
 import {Zero} from '../../verticals/zero'
 import {queries} from '../../zero/queries'
 import {schema} from '../../zero/schema'
-
-const dbProvider = zeroDrizzle(schema, db)
 
 export const zeroRouter = createHono()
   .use(withAuthentication())
@@ -34,7 +30,7 @@ export const zeroRouter = createHono()
     const auth = c.get('auth')
 
     const result = await handleMutateRequest({
-      dbProvider,
+      dbProvider: Zero.zeroDatabase,
       handler: async transact => {
         // eslint-disable-next-line max-params -- Zero transact callback requires (tx, name, args)
         return await transact(async (tx, name, args) => {

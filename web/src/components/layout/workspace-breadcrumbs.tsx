@@ -15,6 +15,7 @@ const projectPageTitles: Record<string, string> = {
   '/$workspace/projects/$project/translations': 'Translations',
   '/$workspace/projects/$project/namespaces': 'Namespaces',
   '/$workspace/projects/$project/members': 'Members',
+  '/$workspace/projects/$project/settings': 'Settings',
 }
 
 export function WorkspaceBreadcrumbs() {

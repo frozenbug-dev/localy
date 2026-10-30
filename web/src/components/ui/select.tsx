@@ -3,6 +3,7 @@
 import {CheckIcon, ChevronDownIcon, SearchIcon} from 'lucide-react'
 import * as React from 'react'
 import {
+  Autocomplete,
   Button as ButtonPrimitive,
   composeRenderProps,
   Header as HeaderPrimitive,
@@ -19,6 +20,7 @@ import {
   type SearchFieldProps,
   type SelectProps,
   type SelectValueProps,
+  useFilter,
 } from 'react-aria-components'
 import {cn, tv, type VariantProps} from 'tailwind-variants'
 
@@ -176,17 +178,53 @@ function SelectList<T extends object>({className, ...props}: ListBoxProps<T>) {
   return <ListBoxPrimitive data-slot="select-list" className={cn(list(), className)} {...props} />
 }
 
-function SelectInput({className, ...props}: SearchFieldProps) {
+function SelectInput({className, placeholder, ...props}: SearchFieldProps & {placeholder?: string}) {
   const {inputWrapper} = selectStyles()
   return (
     <SearchField {...props} autoFocus data-slot="select-input-wrapper" className={cn(inputWrapper(), className)}>
       <InputGroup>
-        <InputGroupInput data-slot="select-input" className="[&::-webkit-search-cancel-button]:hidden" />
+        <InputGroupInput
+          data-slot="select-input"
+          placeholder={placeholder}
+          className="[&::-webkit-search-cancel-button]:hidden"
+        />
         <InputGroupAddon>
           <SearchIcon className="size-4 shrink-0 opacity-50" />
         </InputGroupAddon>
       </InputGroup>
     </SearchField>
+  )
+}
+
+/**
+ * Popover content with a search field that filters the items as you type (react-aria Autocomplete).
+ * Use instead of `SelectContent` for long lists; works with single and multiple selection.
+ */
+function SelectSearchContent({
+  className,
+  children,
+  searchPlaceholder = 'Search…',
+  emptyLabel = 'No matches',
+  placement = 'bottom start',
+  ...props
+}: Omit<React.ComponentProps<typeof PopoverPrimitive>, 'className' | 'children'> & {
+  className?: string
+  children?: React.ReactNode
+  searchPlaceholder?: string
+  emptyLabel?: string
+}) {
+  const {contains} = useFilter({sensitivity: 'base'})
+  return (
+    <SelectPopover className={className} placement={placement} {...props}>
+      <Autocomplete filter={contains}>
+        <SelectInput aria-label={searchPlaceholder} placeholder={searchPlaceholder} />
+        <SelectList
+          renderEmptyState={() => <div className="text-muted-foreground py-2 text-center text-sm">{emptyLabel}</div>}
+        >
+          {children}
+        </SelectList>
+      </Autocomplete>
+    </SelectPopover>
   )
 }
 
@@ -239,6 +277,7 @@ export {
   SelectContent,
   SelectGroup,
   SelectInput,
+  SelectSearchContent,
   SelectItem,
   SelectLabel,
   SelectList,

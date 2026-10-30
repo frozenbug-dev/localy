@@ -5,6 +5,7 @@ import {auth} from '../lib/auth'
 import {USER_MEDIA_PREFIX} from '../lib/constants'
 import {createHono} from '../lib/util/hono'
 import {importMembers} from './members/import.route'
+import {uploadProjectLogo} from './projects/upload-logo.route'
 import {serveUserMedia} from './user-media/serve.route'
 import {uploadProfilePicture} from './users/upload-profile-picture.route'
 import {zeroRouter} from './zero/zero.routes'
@@ -18,4 +19,5 @@ export const router = createHono()
   .route('/api/zero', zeroRouter)
   .route('/api/users/me/profile-picture', uploadProfilePicture)
   .route('/api/members/import', importMembers)
+  .route('/api/projects', uploadProjectLogo)
   .route(USER_MEDIA_PREFIX, serveUserMedia)

@@ -62,3 +62,31 @@ export type ImportMembersResponses = {
 }
 
 export type ImportMembersResponse = ImportMembersResponses[keyof ImportMembersResponses]
+
+export type UploadProjectLogoData = {
+  /**
+   * Multipart form with image file
+   */
+  body?: {
+    /**
+     * Logo image file (max 5 MB)
+     */
+    file?: Blob | File
+  }
+  path: {
+    projectId: string
+  }
+  query?: never
+  url: '/api/projects/{projectId}/logo'
+}
+
+export type UploadProjectLogoResponses = {
+  /**
+   * Logo uploaded; the project row syncs to clients through Zero
+   */
+  200: {
+    logo: string
+  }
+}
+
+export type UploadProjectLogoResponse = UploadProjectLogoResponses[keyof UploadProjectLogoResponses]

@@ -1,4 +1,4 @@
-import {FolderLibraryIcon, TranslateIcon, UserGroupIcon} from '@hugeicons/core-free-icons'
+import {FolderLibraryIcon, Settings02Icon, TranslateIcon, UserGroupIcon} from '@hugeicons/core-free-icons'
 import {useQuery} from '@rocicorp/zero/react'
 import {useParams} from '@tanstack/react-router'
 import {useState} from 'react'
@@ -22,7 +22,7 @@ export function ProjectsMenu() {
     <SidebarCollapsible
       key={project.id}
       title={project.name}
-      leading={<ProjectAvatar name={project.name} />}
+      leading={<ProjectAvatar project={project} />}
       open={isExpanded(project.slug)}
       onOpenChange={open => setExpanded(project.slug, open)}
     >
@@ -74,6 +74,12 @@ function projectMenuItems(workspace: string, project: Project): SidebarSubMenuIt
       title: 'Members',
       icon: UserGroupIcon,
       link: {to: '/$workspace/projects/$project/members', params},
+    },
+    {
+      key: 'settings',
+      title: 'Settings',
+      icon: Settings02Icon,
+      link: {to: '/$workspace/projects/$project/settings', params},
     },
   ]
 }

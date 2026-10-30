@@ -2,6 +2,7 @@ import {relations} from 'drizzle-orm'
 import {boolean, index, integer, pgTable, text, unique, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
 
 import {member, organization, user} from './auth'
+import {DEFAULT_PROJECT_COLOR, type ProjectColor} from './project-appearance'
 import type {ProjectRole} from './project-roles'
 import {timestamps, uuidv7} from './util'
 
@@ -15,6 +16,9 @@ export const project = pgTable(
     name: text('name').notNull(),
     slug: text('slug').notNull(),
     description: text('description'),
+    color: text('color').$type<ProjectColor>().default(DEFAULT_PROJECT_COLOR).notNull(),
+    /** Public URL of the uploaded logo (see the projects vertical); null shows the colored initials. */
+    logo: text('logo'),
     ownerMemberId: uuid('owner_member_id').references(() => member.id, {onDelete: 'set null'}),
     // Maintained by database triggers (see the project_counters migration) so lists can show
     // translation progress without loading every key and translation; Zero has no count aggregate.

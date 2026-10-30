@@ -124,6 +124,59 @@
           }
         }
       }
+    },
+    "/api/projects/{projectId}/logo": {
+      "post": {
+        "summary": "Upload project logo",
+        "operationId": "uploadProjectLogo",
+        "tags": ["Projects"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Multipart form with image file",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Logo image file (max 5 MB)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logo uploaded; the project row syncs to clients through Zero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "logo": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["logo"]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {}

@@ -20,8 +20,6 @@ interface ResourceListProps<Item> {
   onActivate?: (item: Item) => void
   /** Static rows rendered before the items (not selectable). */
   leadingRows?: ReactNode
-  /** Rendered after the items, inside the scroll area. */
-  footer?: ReactNode
   empty?: ReactNode
   className?: string
 }
@@ -38,7 +36,6 @@ export function ResourceList<Item>({
   actions = [],
   onActivate,
   leadingRows,
-  footer,
   empty,
   className,
 }: ResourceListProps<Item>) {
@@ -103,7 +100,6 @@ export function ResourceList<Item>({
           ) : (
             rows
           )}
-          {footer}
         </div>
         <ResourceActionBar
           selection={selection}

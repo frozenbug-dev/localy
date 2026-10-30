@@ -3,7 +3,9 @@ import {createFormHook} from '@tanstack/react-form'
 import {fieldContext, formContext} from './form-context'
 import {FormError} from './form-error'
 import {SelectField} from './select-field'
+import {SlugField} from './slug-field'
 import {SubmitButton} from './submit'
+import {SwatchField} from './swatch-field'
 import {TextField} from './text-field'
 import {TextareaField} from './textarea-field'
 
@@ -12,6 +14,8 @@ const {useAppForm, withForm, withFieldGroup} = createFormHook({
     TextField,
     TextareaField,
     SelectField,
+    SlugField,
+    SwatchField,
   },
   formComponents: {
     SubmitButton,
@@ -29,7 +33,9 @@ export {useFieldContext, useFormContext, useFormErrors} from './form-context'
 
 export {FormError} from './form-error'
 export {SelectField, type SelectFieldOption} from './select-field'
+export {SlugField} from './slug-field'
 export {SubmitButton} from './submit'
+export {SwatchField, type SwatchOption} from './swatch-field'
 export {TextField} from './text-field'
 export {TextareaField} from './textarea-field'
 export {FieldError} from './field-error'

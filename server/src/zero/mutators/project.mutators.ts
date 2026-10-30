@@ -1,6 +1,7 @@
 import {defineMutator} from '@rocicorp/zero'
 import * as z from 'zod'
 
+import {projectColors} from '../../db/tables/project-appearance'
 import {zql} from '../schema.gen'
 import {assertIsOrganizationAdmin, assertIsUser} from '../util/assertions'
 import {assertProjectRole} from '../util/project-access'
@@ -26,6 +27,9 @@ const ProjectUpdateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   slug: ProjectSlug.optional(),
   description: z.string().trim().max(500).nullish(),
+  color: z.enum(projectColors).optional(),
+  /** Logos are uploaded through the API; the mutator can only remove one. */
+  logo: z.null().optional(),
 })
 
 export const projects = {
