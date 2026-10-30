@@ -21,6 +21,8 @@ import {queries} from '#/lib/api/keys'
 import {useWorkspaces} from '#/lib/api/workspaces'
 import {authClient} from '#/lib/auth/client'
 
+import {ThemeMenu} from './theme-menu.tsx'
+
 function OrgSwitcher() {
   const {session} = useRouteContext({from: '/$workspace'})
   const {workspaces} = useWorkspaces()
@@ -132,6 +134,7 @@ export function SettingsMenu() {
             <HugeiconsIcon icon={AccountSetting01Icon} strokeWidth={2} className="size-4" />
             Settings
           </DropdownMenuItem>
+          <ThemeMenu />
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

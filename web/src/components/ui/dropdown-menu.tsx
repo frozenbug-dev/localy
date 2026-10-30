@@ -267,6 +267,7 @@ function DropdownMenuShortcut({className, ...props}: React.ComponentProps<'span'
 }
 
 export {
+  dropdownMenu as dropdownMenuStyles,
   DropdownMenu,
   DropdownMenuPortal,
   DropdownMenuTrigger,

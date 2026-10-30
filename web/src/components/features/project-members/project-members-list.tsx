@@ -1,24 +1,28 @@
-import {Add01Icon, Delete02Icon} from '@hugeicons/core-free-icons'
+import {Add01Icon, Delete02Icon, UserSwitchIcon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useQuery} from '@rocicorp/zero/react'
 import {queries} from 'server/zero/queries'
-import type {ProjectMember} from 'server/zero/schema'
+import {projectRoles, type ProjectMember} from 'server/zero/schema'
 
-import {RowActionsMenu} from '#/components/blocks/row-actions-menu'
+import type {ResourceAction} from '#/components/blocks/resource-list/resource-actions'
+import {ResourceItem, ResourceItemEnd, ResourceItemName} from '#/components/blocks/resource-list/resource-item'
+import {ResourceList} from '#/components/blocks/resource-list/resource-list'
+import {ShortDate} from '#/components/blocks/short-date'
+import {UserAvatar} from '#/components/blocks/user-avatar'
 import {PageToolbar} from '#/components/layout/page-toolbar'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
 import {Button} from '#/components/ui/button'
-import {DropdownMenuItem} from '#/components/ui/dropdown-menu'
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '#/components/ui/table'
+import {pluralize} from '#/lib/utils'
 import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from '../projects/current-project'
 import {addProjectMemberDialog} from './add-project-member-dialog'
-import {ProjectRoleSelect, projectRoleLabels} from './project-role-select'
+import {projectRoleLabels} from './project-role-options'
 
 export function ProjectMembersList() {
   const {project, can} = useCurrentProject()
+  const actions = useProjectMemberActions()
   const [members] = useQuery(queries.projectMemberQueries.listProjectMembers({projectId: project.id}))
   const canManage = can('maintainer')
 
@@ -43,71 +47,71 @@ export function ProjectMembersList() {
         }
       />
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="px-3">Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead className="max-w-40">Role</TableHead>
-            <TableHead className="max-w-12" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {members.map(member => (
-            <ProjectMemberRow key={member.id} member={member} canManage={canManage} />
-          ))}
-        </TableBody>
-      </Table>
-      <p className="text-muted-foreground px-3 py-2 text-xs">Workspace owners and admins can manage every project.</p>
+      <ResourceList<ProjectMember>
+        label="Project members"
+        items={members}
+        getId={getMemberId}
+        actions={canManage ? actions : []}
+        footer={
+          <p className="text-muted-foreground px-5 py-2 text-xs">
+            Workspace owners and admins can manage every project.
+          </p>
+        }
+        renderItem={member => (
+          <ResourceItem key={member.id} id={member.id}>
+            <UserAvatar user={member.user} size="default" />
+            <ResourceItemName title={member.user?.name ?? 'Unknown user'} description={member.user?.email} />
+            <ResourceItemEnd>
+              <Badge variant="outline">{projectRoleLabels[member.role]}</Badge>
+              <ShortDate value={member.createdAt} />
+            </ResourceItemEnd>
+          </ResourceItem>
+        )}
+      />
 
       <addProjectMemberDialog.Viewport />
     </div>
   )
 }
 
-function ProjectMemberRow({member, canManage}: {member: ProjectMember; canManage: boolean}) {
-  const {mutators, attemptMutation} = useZero()
-  const name = member.user?.name ?? 'Unknown user'
+function getMemberId(member: ProjectMember) {
+  return member.id
+}
 
-  async function removeMember() {
-    const result = await confirmDialog.open(`remove-project-member-${member.id}`, {
-      title: 'Remove member',
-      description: `Remove ${name} from this project?`,
+function useProjectMemberActions(): ResourceAction<ProjectMember>[] {
+  const {mutators, attemptMutation} = useZero()
+
+  async function changeRole(members: ProjectMember[], role: ProjectMember['role']) {
+    for (const member of members) {
+      await attemptMutation(mutators.projectMembers.changeRole({id: member.id, role}), async () => undefined)
+    }
+  }
+
+  async function removeMembers(members: ProjectMember[]) {
+    const result = await confirmDialog.open('remove-project-members', {
+      title: `Remove ${pluralize(members.length, 'member')}`,
+      description: `Remove ${members.map(member => member.user?.name ?? 'Unknown user').join(', ')} from this project?`,
       confirmLabel: 'Remove',
       variant: 'destructive',
     })
     if (result !== 'confirmed') return
 
-    await attemptMutation(mutators.projectMembers.remove({id: member.id}), async () => undefined)
+    for (const member of members) {
+      await attemptMutation(mutators.projectMembers.remove({id: member.id}), async () => undefined)
+    }
   }
 
-  return (
-    <TableRow className="h-10">
-      <TableCell className="px-3 font-medium">{name}</TableCell>
-      <TableCell className="text-muted-foreground">{member.user?.email}</TableCell>
-      <TableCell className="max-w-40">
-        {canManage ? (
-          <ProjectRoleSelect
-            label={`Role of ${name}`}
-            value={member.role}
-            onChange={role =>
-              void attemptMutation(mutators.projectMembers.changeRole({id: member.id, role}), async () => undefined)
-            }
-          />
-        ) : (
-          <Badge variant="outline">{projectRoleLabels[member.role]}</Badge>
-        )}
-      </TableCell>
-      <TableCell className="max-w-12 justify-end">
-        {canManage && (
-          <RowActionsMenu label={`Actions for ${name}`}>
-            <DropdownMenuItem variant="destructive" onClick={() => void removeMember()}>
-              <HugeiconsIcon icon={Delete02Icon} />
-              Remove
-            </DropdownMenuItem>
-          </RowActionsMenu>
-        )}
-      </TableCell>
-    </TableRow>
-  )
+  return [
+    {
+      key: 'change-role',
+      label: 'Change role',
+      icon: UserSwitchIcon,
+      actions: projectRoles.map(role => ({
+        key: role,
+        label: projectRoleLabels[role],
+        onSelect: members => changeRole(members, role),
+      })),
+    },
+    {key: 'remove', label: 'Remove from project', icon: Delete02Icon, variant: 'destructive', onSelect: removeMembers},
+  ]
 }

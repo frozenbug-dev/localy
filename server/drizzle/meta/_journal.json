@@ -22,6 +22,20 @@
       "when": 1793364328389,
       "tag": "0002_free_outlaw_kid",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793368175463,
+      "tag": "0003_dark_tinkerer",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793368205018,
+      "tag": "0004_project_counters",
+      "breakpoints": true
     }
   ]
 }

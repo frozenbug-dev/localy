@@ -8,7 +8,7 @@ export const editingCellClassName = 'bg-background flex flex-col focus-within:sh
  * shadow is animated inline and would overwrite a `ring` (also a box-shadow).
  */
 export const floatingEditorClassName =
-  'bg-background outline-border absolute inset-x-0 top-0 z-[15] flex min-h-full flex-col overflow-hidden outline'
+  'bg-popover outline-border absolute inset-x-0 top-0 z-[15] flex min-h-full flex-col overflow-hidden outline'
 
 /** Inputs that fill an editing cell, matching the padding and line height of displayed cell text. */
 export const cellInputClassName =

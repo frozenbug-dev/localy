@@ -10,7 +10,7 @@ import {createOverlay, type CreateOverlayProps} from '#/hooks/use-overlay.tsx'
 import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from '../projects/current-project'
-import {projectRoleOptions} from './project-role-select'
+import {projectRoleOptions} from './project-role-options'
 
 const AddMemberSchema = z.object({
   userId: z.string().min(1, 'Pick a workspace member.'),

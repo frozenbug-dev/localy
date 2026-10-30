@@ -37,8 +37,8 @@ if (!rootElement.innerHTML) {
     <StrictMode>
       <Suspense fallback={null}>
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider enableSystem>
-            <RouterProvider router={router} />{' '}
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            <RouterProvider router={router} />
           </ThemeProvider>
         </QueryClientProvider>
       </Suspense>

@@ -32,7 +32,7 @@ function CreateProjectDialog({open, onOpenChange, onExitComplete}: CreateOverlay
           id: uuidv7(),
           name: value.name,
           slug: value.slug,
-          creatorMemberId: uuidv7(),
+          creatorProjectMemberId: uuidv7(),
           baseLanguage: {id: uuidv7(), code: value.baseLanguageCode, name: value.baseLanguageName},
         }),
         async () => true

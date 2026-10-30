@@ -46,7 +46,7 @@ describe('projects', () => {
         id: projectId,
         name: 'Mobile app',
         slug: 'mobile-app',
-        creatorMemberId: randomUUID(),
+        creatorProjectMemberId: randomUUID(),
         baseLanguage: {id: baseLanguageId, code: 'en', name: 'English'},
       },
     })

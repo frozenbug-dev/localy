@@ -63,6 +63,10 @@ export interface ProjectMember extends ProjectMemberBaseRow {
   user?: UserRow
 }
 
+export interface ProjectListItem extends ProjectRow {
+  languages: readonly LanguageRow[]
+}
+
 export interface ProjectWithRelations extends ProjectRow {
   languages: readonly LanguageRow[]
   namespaces: readonly NamespaceRow[]

@@ -21,8 +21,8 @@ const buttonVariants = tv({
     variant: {
       default: ['border-primary-border bg-primary text-primary-foreground', 'hover:bg-primary/80'],
       outline: [
-        'border-input bg-white',
-        'hover:border-input-hover hover:text-foreground',
+        'border-input bg-background text-foreground dark:bg-input/30',
+        'hover:border-input-hover hover:text-foreground dark:hover:bg-input/50',
         'aria-expanded:bg-muted aria-expanded:text-foreground',
       ],
       secondary: [

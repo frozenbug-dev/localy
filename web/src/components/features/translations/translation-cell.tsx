@@ -1,5 +1,6 @@
 import type {RowKey} from '@rocicorp/zero-virtual/react'
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react'
+import {useTheme} from 'next-themes'
 import {useRef, useState, type KeyboardEvent, type PropsWithChildren} from 'react'
 import type {Language, TranslationKey} from 'server/zero/schema'
 import {cn} from 'tailwind-variants'
@@ -76,8 +77,11 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
 /** Morphs from the cell's size to the editor's content height (and back when it closes). */
 function FloatingEditor({cellHeight, children}: PropsWithChildren<{cellHeight: number}>) {
   const prefersReducedMotion = useReducedMotion()
+  const {resolvedTheme} = useTheme()
+  // Animated inline (so not a CSS variable); dark mode needs a much stronger shadow to read.
+  const shadowOpacity = resolvedTheme === 'dark' ? 0.6 : 0.12
   const collapsed = {height: cellHeight, boxShadow: '0 8px 24px rgb(0 0 0 / 0)'}
-  const expanded = {height: 'auto', boxShadow: '0 8px 24px rgb(0 0 0 / 0.12)'}
+  const expanded = {height: 'auto', boxShadow: `0 8px 24px rgb(0 0 0 / ${shadowOpacity})`}
 
   return (
     <motion.div

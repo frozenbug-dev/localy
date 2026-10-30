@@ -1,6 +1,7 @@
 import {defineMutator} from '@rocicorp/zero'
 import * as z from 'zod'
 
+import {zql} from '../schema.gen'
 import {assertIsOrganizationAdmin, assertIsUser} from '../util/assertions'
 import {assertProjectRole} from '../util/project-access'
 import {LanguageCode, LanguageName} from './language.mutators'
@@ -16,7 +17,7 @@ const ProjectCreateSchema = z.object({
   name: z.string().trim().min(1).max(120),
   slug: ProjectSlug,
   description: z.string().trim().max(500).nullish(),
-  creatorMemberId: z.uuid(),
+  creatorProjectMemberId: z.uuid(),
   baseLanguage: z.object({id: z.uuid(), code: LanguageCode, name: LanguageName}),
 })
 
@@ -31,6 +32,7 @@ export const projects = {
   create: defineMutator(ProjectCreateSchema, async ({ctx, tx, args}) => {
     assertIsOrganizationAdmin(ctx)
     const organizationId = ctx.organization.id
+    const creator = await tx.run(zql.member.where('organizationId', organizationId).where('userId', ctx.user.id).one())
 
     await tx.mutate.project.insert({
       id: args.id,
@@ -38,9 +40,11 @@ export const projects = {
       name: args.name,
       slug: args.slug,
       description: args.description ?? null,
+      // The client may not have the member row synced yet; the server run fills it in.
+      ownerMemberId: creator?.id ?? null,
     })
     await tx.mutate.projectMember.insert({
-      id: args.creatorMemberId,
+      id: args.creatorProjectMemberId,
       organizationId,
       projectId: args.id,
       userId: ctx.user.id,

@@ -1,5 +1,6 @@
 'use client'
 
+import {HotkeysProvider} from '@tanstack/react-hotkeys'
 import {XIcon} from 'lucide-react'
 import * as React from 'react'
 import {
@@ -115,7 +116,10 @@ function Dialog({
     <DialogOverlay isDismissable={isDismissable} isOpen={open} onOpenChange={handleOpenChange}>
       <ModalPrimitive data-slot="dialog-content" className={cn(content(), className)}>
         <DialogPrimitive data-slot="dialog" className="[display:inherit] gap-[inherit] outline-none">
-          {children}
+          {/* Suspends page hotkeys (e.g. list navigation) while the dialog is open. */}
+          <HotkeysProvider scope="dialog" exclusive>
+            {children}
+          </HotkeysProvider>
           {showCloseButton && (
             <DialogClose variant="ghost" className="absolute top-2 right-2" size="icon-sm">
               <XIcon />

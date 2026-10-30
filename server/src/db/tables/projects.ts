@@ -1,7 +1,7 @@
 import {relations} from 'drizzle-orm'
-import {boolean, index, pgTable, text, unique, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
+import {boolean, index, integer, pgTable, text, unique, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
 
-import {organization, user} from './auth'
+import {member, organization, user} from './auth'
 import type {ProjectRole} from './project-roles'
 import {timestamps, uuidv7} from './util'
 
@@ -15,6 +15,11 @@ export const project = pgTable(
     name: text('name').notNull(),
     slug: text('slug').notNull(),
     description: text('description'),
+    ownerMemberId: uuid('owner_member_id').references(() => member.id, {onDelete: 'set null'}),
+    // Maintained by database triggers (see the project_counters migration) so lists can show
+    // translation progress without loading every key and translation; Zero has no count aggregate.
+    keyCount: integer('key_count').default(0).notNull(),
+    translationCount: integer('translation_count').default(0).notNull(),
     ...timestamps(),
   },
   table => [uniqueIndex('project_organizationId_slug_idx').on(table.organizationId, table.slug)]
@@ -130,6 +135,10 @@ export const projectRelations = relations(project, ({one, many}) => ({
   organization: one(organization, {
     fields: [project.organizationId],
     references: [organization.id],
+  }),
+  owner: one(member, {
+    fields: [project.ownerMemberId],
+    references: [member.id],
   }),
   members: many(projectMember),
   languages: many(language),
