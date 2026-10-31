@@ -33,6 +33,10 @@ describe('localeOptions', () => {
     expect(codes).toEqual(expect.arrayContaining(['en', 'en-GB', 'en-US', 'pt-BR', 'zh-Hant-TW']))
   })
 
+  test('leaves out languages without a known name', () => {
+    expect(localeOptions.filter(locale => locale.name.startsWith(`${locale.code.split('-')[0]} (`))).toEqual([])
+  })
+
   test('only offers codes the server accepts', () => {
     expect(localeOptions.filter(locale => !serverLanguageCode.test(locale.code))).toEqual([])
   })

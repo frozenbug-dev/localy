@@ -12,6 +12,8 @@ export interface LocaleOption {
 
 // English names so the stored language name doesn't depend on who created it.
 const displayNames = new Intl.DisplayNames(['en'], {type: 'language'})
+// Same names, but undefined instead of the raw code when the browser doesn't know the language.
+const knownLanguageNames = new Intl.DisplayNames(['en'], {type: 'language', fallback: 'none'})
 
 /** Describes any valid BCP-47 tag (from the list or typed by hand); null when it isn't valid. */
 export function describeLocale(input: string): LocaleOption | null {
@@ -48,6 +50,8 @@ const defaultContentCodes = defaults.defaultContent.filter(code => modernCodes.h
 
 /** Locales with "modern" CLDR coverage plus their default-content variants (en, en-US, en-GB, pt-BR…), sorted by name. */
 export const localeOptions: LocaleOption[] = [...modernCodes, ...defaultContentCodes]
+  // Languages the browser can't name would show as "dsb (Germany)"; they can still be typed as codes.
+  .filter(code => knownLanguageNames.of(new Intl.Locale(code).language) !== undefined)
   .map(code => describeLocale(code))
   .filter(locale => locale !== null)
   .sort((first, second) => first.name.localeCompare(second.name))

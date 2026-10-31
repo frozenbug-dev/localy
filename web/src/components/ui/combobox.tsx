@@ -21,8 +21,6 @@ const comboboxStyles = tv({
       'absolute right-1 flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none',
       'hover:text-foreground data-disabled:opacity-50',
     ],
-    // The list inherits this max height (`max-h-[inherit]`) and scrolls.
-    popover: 'max-h-80',
     empty: 'py-2 text-center text-sm text-muted-foreground',
   },
 })
@@ -53,15 +51,22 @@ function ComboboxInput({
 function ComboboxContent<T extends object>({
   className,
   emptyLabel = 'No matches',
+  maxHeight = 224,
   ...props
 }: Omit<ListBoxProps<T>, 'className'> & {
   /** Classes for the popover, e.g. its width. */
   className?: string
   emptyLabel?: string
+  /**
+   * Upper limit for the popover; it shrinks further to the space available. React Aria sets the
+   * height inline, so a CSS class can't cap it. Short enough to open below inputs in a dialog,
+   * so filtering shrinks the list towards the input instead of moving it around above.
+   */
+  maxHeight?: number
 }) {
   const styles = comboboxStyles()
   return (
-    <SelectPopover className={cn(styles.popover(), className)}>
+    <SelectPopover className={className} maxHeight={maxHeight}>
       <SelectList renderEmptyState={() => <div className={styles.empty()}>{emptyLabel}</div>} {...props} />
     </SelectPopover>
   )
