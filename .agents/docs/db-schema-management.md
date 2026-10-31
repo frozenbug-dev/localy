@@ -10,8 +10,12 @@ server/src/db/
 ├── drizzle-zero.config.ts  # drizzle-zero bridge — which tables/relations Zero exposes
 ├── client.ts               # Drizzle client + runMigrations()
 ├── schema.ts               # Barrel re-export from tables/
+├── seeds/                # Dev data scripts (e.g. translations.seed.ts)
 └── tables/
     ├── auth.ts             # All auth-related tables + relations
+    ├── projects.ts         # Projects, languages, namespaces, keys, translations + relations
+    ├── project-roles.ts    # Plain constants shared with the browser (no drizzle imports)
+    ├── project-appearance.ts
     └── util.ts             # uuidv7() and timestamps() helpers
 
 server/src/zero/
@@ -38,24 +42,30 @@ Use the shared helpers from `tables/util.ts` instead of raw column builders. `uu
 ### Table Definition Example
 
 ```ts
-// server/src/db/tables/project.ts
-import {pgTable, text, uuid, index} from 'drizzle-orm/pg-core'
+// server/src/db/tables/projects.ts (trimmed)
+import {pgTable, text, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
+
+import {member, organization} from './auth'
 import {timestamps, uuidv7} from './util'
 
 export const project = pgTable(
   'project',
   {
     id: uuidv7('id').primaryKey(),
-    name: text('name').notNull(),
-    description: text('description'),
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organization.id, {onDelete: 'cascade'}),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    description: text('description'),
+    ownerMemberId: uuid('owner_member_id').references(() => member.id, {onDelete: 'set null'}),
     ...timestamps(),
   },
-  table => [index('project_organizationId_idx').on(table.organizationId)]
+  table => [uniqueIndex('project_organizationId_slug_idx').on(table.organizationId, table.slug)]
 )
 ```
+
+Values that the browser also needs (enums like project roles or colors) live in small modules without drizzle imports, e.g. `tables/project-roles.ts`, because Zero mutators and the web app import them.
 
 ### Casing Convention
 
@@ -87,7 +97,8 @@ export const projectRelations = relations(project, ({one, many}) => ({
     fields: [project.organizationId],
     references: [organization.id],
   }),
-  tasks: many(task),
+  languages: many(language),
+  namespaces: many(namespace),
 }))
 ```
 
@@ -229,29 +240,22 @@ This makes auth context type-safe in all mutators and queries — `ctx` is typed
 When inserting rows that reference other tables, include the foreign key value:
 
 ```ts
-export const assets = {
-  create: defineMutator(AssetCreateSchema, async ({ctx, tx, args}) => {
-    assertIsUser(ctx)
-    const assetId = crypto.randomUUID()
+// server/src/zero/mutators/project.mutators.ts (trimmed)
+export const projects = {
+  create: defineMutator(ProjectCreateSchema, async ({ctx, tx, args}) => {
+    assertIsOrganizationAdmin(ctx)
+    const organizationId = ctx.organization.id
 
-    await tx.mutate.asset.insert({
-      id: assetId,
-      name: args.name,
-      organizationId: ctx.organization.id,
-      createdBy: ctx.user.id,
+    // All ids come from the caller so the optimistic rows match the server's.
+    await tx.mutate.project.insert({id: args.id, organizationId, name: args.name, slug: args.slug})
+    await tx.mutate.projectMember.insert({
+      id: args.creatorProjectMemberId,
+      organizationId,
+      projectId: args.id,
+      userId: ctx.user.id,
+      role: 'maintainer',
     })
-
-    // Insert junction rows for many-to-many relations
-    if (args.tagIds.length) {
-      for (const tagId of args.tagIds) {
-        await tx.mutate.assetTag.insert({
-          id: crypto.randomUUID(),
-          assetId,
-          tagId,
-          organizationId: ctx.organization.id,
-        })
-      }
-    }
+    await tx.mutate.language.insert({...args.baseLanguage, organizationId, projectId: args.id, isBase: true})
   }),
 }
 ```
@@ -272,46 +276,34 @@ For a **soft** delete, add a `deletedAt` column and filter it out in queries ins
 On the client, use Zero's `related()` method to traverse relations in a single query:
 
 ```tsx
-function ProjectList() {
-  const {z} = useZero()
-  const projects = z.query.project
-    .where('organizationId', orgId)
-    .related('tasks', q => q.orderBy('createdAt', 'desc'))
-    .related('organization') // pulls in the parent org
-    .run()
+// Server: server/src/zero/queries/project.queries.ts
+listProjects: defineQuery(({ctx}) => {
+  assertIsUser(ctx)
+  return visibleProjects(ctx)
+    .orderBy('name', 'asc')
+    .related('languages', languages => languages.orderBy('isBase', 'desc').orderBy('code', 'asc'))
+}),
 
-  return (
-    <ul>
-      {projects.map(p => (
-        <li key={p.id}>
-          {p.name} ({p.organization.name}) — {p.tasks.length} tasks
-        </li>
-      ))}
-    </ul>
-  )
-}
+// Client: web/src/components/features/projects/projects-overview.tsx
+const [projects] = useQuery(queries.projectQueries.listProjects())
+projects.map(project => `${project.name} (${project.languages.length} languages)`)
 ```
 
 - `related()` works with `one` and `many` relations defined in Drizzle.
 - For `many` relations, you can chain `.where()`, `.orderBy()`, `.limit()` on the sub-query.
 - All relations from the Drizzle schema are available via the generated Zero schema — no extra config needed for simple relations.
 
-### On the Server (Queries)
+### Reading Inside Mutators
 
-Server-side Zero queries use the `zql` builder:
+Mutators can read with the same `zql` builder through `tx.run()` (it runs against local data on the client and Postgres on the server):
 
 ```ts
-const results = zql.project
-  .where('organizationId', ctx.organization.id)
-  .related('tasks', q => q.where('status', 'open'))
-  .orderBy('createdAt', 'desc')
-  .limit(50)
-  .run()
+const existing = await tx.run(zql.translation.where('keyId', args.keyId).where('languageId', args.languageId).one())
 ```
 
 ## Complete Workflow: Adding a Table with Relations
 
-Here's the end-to-end checklist for adding a new `tag` table linked to `asset` through a junction table:
+Here's the end-to-end checklist for a hypothetical feature, tagging translation keys: a new `tag` table linked to `translationKey` through a junction table. The files below are ones you'd create.
 
 ### 1. Define tables and relations
 
@@ -331,13 +323,13 @@ export const tag = pgTable(
   table => [index('tag_organizationId_idx').on(table.organizationId)]
 )
 
-export const assetTag = pgTable(
-  'asset_tag',
+export const keyTag = pgTable(
+  'key_tag',
   {
     id: uuidv7('id').primaryKey(),
-    assetId: uuid('asset_id')
+    keyId: uuid('key_id')
       .notNull()
-      .references(() => asset.id, {onDelete: 'cascade'}),
+      .references(() => translationKey.id, {onDelete: 'cascade'}),
     tagId: uuid('tag_id')
       .notNull()
       .references(() => tag.id, {onDelete: 'cascade'}),
@@ -347,9 +339,9 @@ export const assetTag = pgTable(
     ...timestamps(),
   },
   table => [
-    index('assetTag_assetId_idx').on(table.assetId),
-    index('assetTag_tagId_idx').on(table.tagId),
-    uniqueIndex('assetTag_assetId_tagId_idx').on(table.assetId, table.tagId),
+    index('keyTag_keyId_idx').on(table.keyId),
+    index('keyTag_tagId_idx').on(table.tagId),
+    uniqueIndex('keyTag_keyId_tagId_idx').on(table.keyId, table.tagId),
   ]
 )
 
@@ -359,16 +351,16 @@ export const tagRelations = relations(tag, ({one, many}) => ({
     fields: [tag.organizationId],
     references: [organization.id],
   }),
-  assetTags: many(assetTag),
+  keyTags: many(keyTag),
 }))
 
-export const assetTagRelations = relations(assetTag, ({one}) => ({
-  asset: one(asset, {
-    fields: [assetTag.assetId],
-    references: [asset.id],
+export const keyTagRelations = relations(keyTag, ({one}) => ({
+  key: one(translationKey, {
+    fields: [keyTag.keyId],
+    references: [translationKey.id],
   }),
   tag: one(tag, {
-    fields: [assetTag.tagId],
+    fields: [keyTag.tagId],
     references: [tag.id],
   }),
 }))
@@ -379,6 +371,7 @@ export const assetTagRelations = relations(assetTag, ({one}) => ({
 ```ts
 // server/src/db/schema.ts
 export * from './tables/auth'
+export * from './tables/projects'
 export * from './tables/tag'
 ```
 
@@ -397,21 +390,21 @@ pnpm db:migrate
 tables: {
   // ... existing tables
   tag: true,
-  assetTag: true,
+  keyTag: true,
 },
 manyToMany: {
-  // Traverse tags directly from asset without touching the junction table
-  assetTags: {
-    source: 'asset',
+  // Traverse tags directly from a key without touching the junction table
+  tags: {
+    source: 'translationKey',
     through: ['tagId'],
     target: 'tag',
-    via: 'assetTag',
+    via: 'keyTag',
   },
-  tagAssets: {
+  taggedKeys: {
     source: 'tag',
-    through: ['assetId'],
-    target: 'asset',
-    via: 'assetTag',
+    through: ['keyId'],
+    target: 'translationKey',
+    via: 'keyTag',
   },
 },
 ```
@@ -427,6 +420,7 @@ pnpm zero:generate
 ```ts
 // server/src/zero/mutators/tag.mutators.ts
 const TagCreateSchema = z.object({
+  id: z.uuid(), // generated by the caller, see "Generate IDs on the Client" in realtime-with-zero.md
   name: z.string().min(1),
   color: z.string().optional(),
 })
@@ -435,7 +429,7 @@ export const tags = {
   create: defineMutator(TagCreateSchema, async ({ctx, tx, args}) => {
     assertIsUser(ctx)
     await tx.mutate.tag.insert({
-      id: crypto.randomUUID(),
+      id: args.id,
       name: args.name,
       color: args.color ?? null,
       organizationId: ctx.organization.id,
@@ -448,17 +442,19 @@ export const tags = {
 
 ```ts
 // server/src/zero/mutators.ts
-export const mutators = defineMutators({assets, tags})
+export const mutators = defineMutators({
+  // ...existing groups
+  tags,
+})
 ```
 
 ### 8. Query on the client
 
 ```tsx
-const {z} = useZero()
-const assets = z.query.asset
-  .where('organizationId', orgId)
-  .related('assetTags', q => q.related('tag'))
-  .run()
+// server/src/zero/queries/translation-key.queries.ts: add `.related('tags')` to the key query
+// web: the tags arrive with each key
+const [key] = useQuery(queries.translationKeyQueries.getKey({id, languageIds}))
+key?.tags.map(tag => tag.name)
 ```
 
 ## Best Practices

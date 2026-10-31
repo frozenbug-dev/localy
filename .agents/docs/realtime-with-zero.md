@@ -42,34 +42,35 @@ Mutators handle data writes. Each mutator validates its input with Zod and perfo
 ### Defining Individual Mutators
 
 ```ts
-// server/src/zero/mutators/asset.mutators.ts
+// server/src/zero/mutators/namespace.mutators.ts (trimmed)
 import {defineMutator} from '@rocicorp/zero'
+import * as z from 'zod'
+
+import {zql} from '../schema.gen'
 import {assertIsUser} from '../util/assertions'
+import {assertProjectRole} from '../util/project-access'
+import {orNotFound} from '../util/rows'
 
-const AssetCreateSchema = z.object({
-  name: z.string().min(1).max(255),
-  type: z.enum(['image', 'document', 'video']),
-})
+const NamespaceCreateSchema = z.object({id: z.uuid(), projectId: z.uuid(), name: NamespaceName})
 
-export const assets = {
-  create: defineMutator(AssetCreateSchema, async ({ctx, tx, args}) => {
+export const namespaces = {
+  create: defineMutator(NamespaceCreateSchema, async ({ctx, tx, args}) => {
     assertIsUser(ctx)
-    const id = crypto.randomUUID()
-    await tx.mutate.asset.insert({
-      id,
-      name: args.name,
-      type: args.type,
-      organizationId: ctx.organization.id,
-      createdAt: Date.now(),
-    })
+    await assertProjectRole({tx, ctx, projectId: args.projectId, required: 'maintainer'})
+    // The id comes from the caller (see "Generate IDs on the Client" below).
+    await tx.mutate.namespace.insert({...args, organizationId: ctx.organization.id})
   }),
 
-  delete: defineMutator(z.object({id: z.string()}), async ({ctx, tx, args}) => {
+  delete: defineMutator(z.object({id: z.uuid()}), async ({ctx, tx, args}) => {
     assertIsUser(ctx)
-    await tx.mutate.asset.delete({id: args.id})
+    const namespace = orNotFound(await tx.run(zql.namespace.where('id', args.id).one()), 'Namespace')
+    await assertProjectRole({tx, ctx, projectId: namespace.projectId, required: 'maintainer'})
+    await tx.mutate.namespace.delete({id: args.id})
   }),
 }
 ```
+
+Register each domain object in `server/src/zero/mutators.ts` with `defineMutators({..., namespaces})`.
 
 ### Generate IDs on the Client
 
@@ -101,7 +102,7 @@ export function assertIsOrganizationAdmin(ctx: AuthContext): asserts ctx is User
 
 ### Server Mutators (Override Layer)
 
-Server mutators allow overriding client mutators with server-specific logic (e.g. side effects like sending emails, logging, or calling external services):
+Server mutators allow overriding client mutators with server-specific logic (e.g. side effects like sending emails, logging, or calling external services). None are overridden yet (`defineMutators(mutators, {})`); this is how one would look:
 
 ```ts
 // server/src/verticals/zero/server-mutators.ts
@@ -109,16 +110,14 @@ import {defineMutators} from '@rocicorp/zero'
 import {mutators as clientMutators} from '../../zero/mutators'
 
 export const serverMutators = defineMutators(clientMutators, {
-  // Override asset.create with server-only logic
-  assets: {
-    create: defineMutator(AssetCreateSchema, async ({ctx, tx, args}) => {
-      assertIsUser(ctx)
+  // Example: notify someone when they're added to a project
+  projectMembers: {
+    add: defineMutator(MemberAddSchema, async ({ctx, tx, args}) => {
+      // Run the shared logic (permission checks + insert) first
+      await clientMutators.projectMembers.add.fn({ctx, tx, args})
 
-      // Call the original client mutator logic
-      await clientMutators.assets.create({ctx, tx, args})
-
-      // Then run server-specific logic to send notification
-      await emailSender.send(ctx.user.email, 'Asset created', `Created: ${args.name}`)
+      // Then the server-only side effect
+      await emailSender.send(/* ... */)
     }),
   },
 })
@@ -141,60 +140,71 @@ await provideZeroTransaction(tx, async () => {
 // In someService:
 function doWork() {
   const tx = useZeroTransaction() // Gets the tx from AsyncLocalStorage
-  await tx.mutate.asset.insert({...})
+  await tx.mutate.namespace.insert({...})
 }
 ```
+
+API routes that need Zero's permission helpers or writes can run their own server transaction with `zeroDatabase` from `server/src/verticals/zero/zero-database.ts` (see `server/src/verticals/projects/upload-logo.ts`).
 
 ## Server: Queries
 
-Queries handle data reads. They use Zod for parameter validation and a cursor-based pagination pattern:
+Queries handle data reads. They validate their parameters with Zod, check access, and return a ZQL query that Zero keeps in sync:
 
 ```ts
-// server/src/zero/queries/asset.queries.ts
-import {z} from 'zod'
-import {zql} from '../schema'
+// server/src/zero/queries/namespace.queries.ts
+import {defineQuery} from '@rocicorp/zero'
+import * as z from 'zod'
 
-const ListAssetsParams = z.object({
-  cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(50),
-})
+import {zql} from '../schema.gen'
+import {assertIsUser} from '../util/assertions'
+import {visibleProjectFilter} from '../util/project-access'
 
-export const assetQueries = {
-  list: defineQuery(ListAssetsParams, async ({args: {cursor, limit}, ctx}) => {
+export const namespaceQueries = {
+  listNamespaces: defineQuery(z.object({projectId: z.uuid()}), ({args, ctx}) => {
     assertIsUser(ctx)
-    let query = zql.asset.where('organizationId', ctx.organization.id).orderBy('createdAt', 'desc').limit(limit)
 
-    if (cursor) query = zql.asset.where('createdAt', '<', cursor).orderBy('createdAt', 'desc').limit(limit)
-
-    return query.run()
+    // Return the query itself (no `.run()`): Zero syncs it and keeps it live.
+    return zql.namespace
+      .where('projectId', args.projectId)
+      .where('organizationId', ctx.organization.id)
+      .whereExists('project', visibleProjectFilter(ctx))
+      .orderBy('name', 'asc')
+      .related('keys')
   }),
 }
 ```
+
+Register query groups in `server/src/zero/queries.ts` with `defineQueries({..., namespaceQueries})`. For paginated lists, see [Infinite Scrolling](./infinite-scrolling.md).
 
 ## Client: Provider & Hook
 
 On the client, wrap the app with `ZeroProvider` and use the `useZero` hook to interact with Zero:
 
 ```tsx
-// App root
-;<ZeroProvider>
-  <App />
-</ZeroProvider>
+// web/src/lib/zero/provider.tsx wraps the workspace routes in <ZeroProvider>.
 
-// In any component
-function AssetList() {
-  const {z, attemptMutation} = useZero()
-  const assets = z.query.asset.where('organizationId', orgId).run()
+// In any component below it (see web/src/components/features/namespaces/namespaces-list.tsx)
+import {useQuery} from '@rocicorp/zero/react'
+import {queries} from 'server/zero/queries'
 
-  const handleDelete = async (id: string) => {
-    await attemptMutation(z.mutate.asset.delete({id}), m => m.commit())
-  }
+import {useZero} from '#/lib/zero/use-zero'
+
+function NamespaceList({projectId}: {projectId: string}) {
+  const {mutators, attemptMutation} = useZero()
+  const [namespaces, result] = useQuery(queries.namespaceQueries.listNamespaces({projectId}))
+
+  if (namespaces.length === 0 && result.type === 'unknown') return <Spinner />
 
   return (
     <ul>
-      {assets.map(asset => (
-        <li key={asset.id}>
-          {asset.name} <Button onClick={() => handleDelete(asset.id)}>Delete</Button>
+      {namespaces.map(namespace => (
+        <li key={namespace.id}>
+          {namespace.name}
+          <Button
+            onPress={() => void attemptMutation(mutators.namespaces.delete({id: namespace.id}), async () => undefined)}
+          >
+            Delete
+          </Button>
         </li>
       ))}
     </ul>
@@ -204,37 +214,28 @@ function AssetList() {
 
 ### `attemptMutation` Pattern
 
-Always wrap client-side mutations in `attemptMutation`. It catches server-side errors (validation, authorization) and surfaces them to the caller while still allowing the client to access the optimistic result if successful:
+Always wrap client-side mutations in `attemptMutation` (`web/src/lib/zero/use-zero.ts`). The change applies optimistically right away; `attemptMutation` waits for the server, shows a toast and returns `undefined` if the server rejects it (validation, authorization), and otherwise returns whatever the callback returns:
 
 ```ts
-const {attemptMutation} = useZero()
+const {mutators, attemptMutation} = useZero()
 
-// Optimistic insert
-const result = await attemptMutation(z.mutate.asset.create({name: 'logo.png', type: 'image'}), async clientMutation => {
-  // Optimistic result is immediately available on clientMutation
-  const {optimistic} = clientMutation
-  // Commit waits for server confirmation
-  await clientMutation.commit()
-  return optimistic
-})
+const saved = await attemptMutation(mutators.namespaces.create({id: uuidv7(), projectId, name}), async () => true)
+if (saved) onOpenChange({open: false}) // only close the dialog once the server accepted it
+
+// Fire-and-forget (e.g. inline edits): don't await, the optimistic update is already on screen.
+void attemptMutation(mutators.translations.set({id: uuidv7(), keyId, languageId, value}), async () => undefined)
 ```
 
 ## Error Types
 
-Zero errors are typed — catch them to provide specific user feedback:
+Mutators and queries throw the typed errors from `server/src/zero/util/errors.ts` (`ZeroUnauthorized`, `ZeroForbidden`, the generic `ZeroError`) and `ZeroNotFound` from `server/src/zero/util/rows.ts`:
 
 ```ts
-import {ZeroUnauthorized, ZeroForbidden, ZeroError} from '@/lib/zero/errors'
+import {ZeroError} from '../util/errors'
+import {orNotFound} from '../util/rows'
 
-try {
-  await attemptMutation(...)
-} catch (err) {
-  if (err instanceof ZeroUnauthorized) {
-    // Redirect to login
-  } else if (err instanceof ZeroForbidden) {
-    // Show permission denied message
-  } else if (err instanceof ZeroError) {
-    // Generic Zero error
-  }
-}
+const membership = orNotFound(await tx.run(zql.projectMember.where('id', args.id).one()), 'Project member')
+if (otherMaintainers.length === 0) throw new ZeroError('A project needs at least one maintainer.')
 ```
+
+On the client you don't catch them yourself: `attemptMutation` shows the error's message in a toast and returns `undefined`, so write messages that make sense to the user.

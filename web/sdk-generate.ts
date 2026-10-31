@@ -9,7 +9,7 @@ await createClient({
     path: 'src/lib/api-sdk',
   },
   logs: {level: 'silent'},
-  plugins: ['zod', '@tanstack/react-query', '@hey-api/client-fetch'],
+  plugins: ['@hey-api/client-fetch'],
 })
 
 execSync('oxfmt')

@@ -1,5 +1,14 @@
 {
-  "include": ["nsExports"],
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "rules": {
+    "exports": "off",
+    "types": "off",
+    "nsExports": "off",
+    "nsTypes": "off",
+    "enumMembers": "off",
+    "duplicates": "off"
+  },
+  "ignoreDependencies": ["@evilmartians/lefthook"],
   "workspaces": {
     "server": {
       "entry": [
@@ -7,13 +16,18 @@
         "src/**/*.job.ts",
         "src/db/drizzle-zero.config.ts",
         "src/db/drizzle.config.ts",
-        "src/db/seeds/*.seed.ts"
+        "src/db/seeds/*.seed.ts",
+        "openworkflow.config.ts",
+        "test/helpers/*.ts"
       ],
-      "project": "**/*.ts"
+      "project": "**/*.ts",
+      "ignoreDependencies": ["@flystorage/stream-mime-type"]
     },
     "web": {
-      "entry": ["src/env.ts"],
-      "project": "**/*.{ts,tsx,mdx,css}"
+      "entry": ["src/env.ts", "vitest.storybook.config.ts"],
+      "project": "**/*.{ts,tsx,mdx,css}",
+      "ignoreFiles": ["src/components/ui/**"],
+      "ignoreDependencies": ["@chromatic-com/storybook", "@storybook/addon-onboarding"]
     }
   }
 }
