@@ -26,11 +26,12 @@ import {
 import {Collapsible, CollapsibleContent, CollapsibleTrigger} from './collapsible'
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -78,11 +79,11 @@ export const Default: Story = {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink render={<a href="#" />}>Work</BreadcrumbLink>
+                <BreadcrumbLink render={props => <a {...props} href="#" />}>Work</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink render={<a href="#" />}>Project Alpha</BreadcrumbLink>
+                <BreadcrumbLink render={props => <a {...props} href="#" />}>Project Alpha</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
@@ -233,23 +234,31 @@ function WorkSection({
             >
               <Collapsible defaultOpen>
                 <CollapsibleTrigger
-                  render={<SidebarMenuButton className="font-medium" />}
-                  draggable
-                  onDragStart={e => handleDragStart(e, index)}
-                  onDragEnd={handleDragEnd}
+                  render={props => (
+                    <SidebarMenuButton
+                      {...props}
+                      className="font-medium"
+                      draggable
+                      onDragStart={e => handleDragStart(e, index)}
+                      onDragEnd={handleDragEnd}
+                    />
+                  )}
                 >
                   {project.title}
                   <HugeiconsIcon
                     icon={ArrowDown01Icon}
                     strokeWidth={2}
-                    className="text-muted-foreground size-3.5 shrink-0 transition-transform duration-150 group-data-[panel-open]:rotate-180"
+                    className="text-muted-foreground size-3.5 shrink-0 transition-transform duration-150 group-aria-expanded/menu-button:rotate-180"
                   />
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <SidebarMenuSub className="mx-0 border-l-0 px-1">
                     {project.items.map(nested => (
                       <SidebarMenuSubItem key={nested.title}>
-                        <SidebarMenuSubButton render={<a href={nested.url} />} isActive={nested.isActive}>
+                        <SidebarMenuSubButton
+                          render={props => <a {...props} href={nested.url} />}
+                          isActive={nested.isActive}
+                        >
                           {nested.title}
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
@@ -298,7 +307,7 @@ const mockAccounts = [
 function WorkspaceSwitcher() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<SidebarMenuButton className="h-auto! py-2!" />}>
+      <DropdownMenuTrigger render={props => <SidebarMenuButton {...props} className="h-auto! py-2!" />}>
         <img src="https://placehold.co/200x200.png" className="size-5 rounded-full" />
         <div className="flex flex-col gap-0.5 leading-none">
           <span className="font-medium">Webamboos</span>
@@ -316,14 +325,18 @@ function WorkspaceSwitcher() {
           <DropdownMenuSubTrigger>Switch Workspace</DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-52">
             {mockAccounts.map(account => (
-              <DropdownMenuGroup key={account.name}>
+              <DropdownMenuRadioGroup
+                key={account.name}
+                value={account.workspaces.find(workspace => workspace.active)?.name ?? ''}
+                onValueChange={() => {}}
+              >
                 <DropdownMenuLabel>{account.name}</DropdownMenuLabel>
                 {account.workspaces.map(workspace => (
-                  <DropdownMenuCheckboxItem key={workspace.name} checked={workspace.active}>
+                  <DropdownMenuRadioItem key={workspace.name} value={workspace.name}>
                     {workspace.name}
-                  </DropdownMenuCheckboxItem>
+                  </DropdownMenuRadioItem>
                 ))}
-              </DropdownMenuGroup>
+              </DropdownMenuRadioGroup>
             ))}
             <DropdownMenuSeparator />
             <DropdownMenuItem>
@@ -367,7 +380,7 @@ function AppSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
               <SidebarGroup key={section.title}>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton render={<a href={section.url} />} className="font-medium">
+                    <SidebarMenuButton render={props => <a {...props} href={section.url} />} className="font-medium">
                       <HugeiconsIcon icon={section.icon} strokeWidth={2} />
                       {section.title}
                     </SidebarMenuButton>
@@ -384,13 +397,13 @@ function AppSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
               <Collapsible defaultOpen>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <CollapsibleTrigger render={<SidebarMenuButton className="font-medium" />}>
+                    <CollapsibleTrigger render={props => <SidebarMenuButton {...props} className="font-medium" />}>
                       <HugeiconsIcon icon={section.icon} strokeWidth={2} />
                       {section.title}
                       <HugeiconsIcon
                         icon={ArrowDown01Icon}
                         strokeWidth={2}
-                        className="text-muted-foreground size-3.5 shrink-0 transition-transform duration-150 group-data-[panel-open]:rotate-180"
+                        className="text-muted-foreground size-3.5 shrink-0 transition-transform duration-150 group-aria-expanded/menu-button:rotate-180"
                       />
                     </CollapsibleTrigger>
                   </SidebarMenuItem>
@@ -413,7 +426,7 @@ function AppSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
                     <SidebarMenu>
                       {(section.items as {title: string; url: string}[]).map(item => (
                         <SidebarMenuItem key={item.title}>
-                          <SidebarMenuButton render={<a href={item.url} />} className="pl-6">
+                          <SidebarMenuButton render={props => <a {...props} href={item.url} />} className="pl-6">
                             {item.title}
                           </SidebarMenuButton>
                         </SidebarMenuItem>

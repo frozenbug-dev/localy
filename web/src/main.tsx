@@ -1,7 +1,8 @@
 import {QueryClientProvider} from '@tanstack/react-query'
-import {RouterProvider, createRouter} from '@tanstack/react-router'
+import {RouterProvider, createRouter, type NavigateOptions, type ToOptions} from '@tanstack/react-router'
 import {ThemeProvider} from 'next-themes'
 import {StrictMode, Suspense} from 'react'
+import {RouterProvider as AriaRouterProvider} from 'react-aria-components'
 import ReactDOM from 'react-dom/client'
 import {createActor} from 'xstate'
 
@@ -38,7 +39,12 @@ if (!rootElement.innerHTML) {
       <Suspense fallback={null}>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-            <RouterProvider router={router} />
+            <AriaRouterProvider
+              navigate={(to, options) => router.navigate({...options, to: to as ToOptions['to']})}
+              useHref={to => router.buildLocation({to: to as ToOptions['to']}).href}
+            >
+              <RouterProvider router={router} />
+            </AriaRouterProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </Suspense>
@@ -49,5 +55,13 @@ if (!rootElement.innerHTML) {
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
+  }
+}
+
+// Lets react-aria links (`<MenuItem href>`, `<Link href>`) navigate through TanStack Router.
+declare module 'react-aria-components' {
+  interface RouterConfig {
+    href: ToOptions['to'] | (string & {})
+    routerOptions: Omit<NavigateOptions, keyof ToOptions>
   }
 }

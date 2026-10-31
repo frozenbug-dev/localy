@@ -1,9 +1,9 @@
-import {mergeProps} from '@base-ui/react/merge-props'
-import {useRender} from '@base-ui/react/use-render'
 import * as React from 'react'
 import {tv, type ClassValue, type VariantProps} from 'tailwind-variants'
 
 import {Separator} from '#/components/ui/separator.tsx'
+
+import {renderElement, type PolymorphicProps} from './render-element'
 
 const itemStyles = tv({
   slots: {
@@ -108,22 +108,13 @@ function Item({
   size = 'default',
   render,
   ...props
-}: useRender.ComponentProps<'div'> & ItemVariants) {
+}: PolymorphicProps<'div'> & ItemVariants) {
   const {item} = itemStyles({variant, size})
-  return useRender({
-    defaultTagName: 'div',
-    props: mergeProps<'div'>(
-      {
-        className: item({className}),
-      },
-      props
-    ),
+  return renderElement({
+    tag: 'div',
+    props: {...props, className: item({className})},
     render,
-    state: {
-      slot: 'item',
-      variant,
-      size,
-    },
+    data: {slot: 'item', variant: variant ?? undefined, size: size ?? undefined},
   })
 }
 

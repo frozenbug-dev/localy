@@ -16,7 +16,7 @@ export function SidebarNavItem({link, title, icon, className}: SidebarNavItemPro
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        render={<Link {...link} activeProps={{'data-active': true}} />}
+        render={props => <Link {...props} {...link} activeProps={{'data-active': true}} />}
         className={cn('font-medium', className)}
       >
         {icon && <HugeiconsIcon icon={icon} strokeWidth={2} className="size-4" />}

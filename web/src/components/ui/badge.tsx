@@ -1,6 +1,6 @@
-import {mergeProps} from '@base-ui/react/merge-props'
-import {useRender} from '@base-ui/react/use-render'
 import {tv, type VariantProps} from 'tailwind-variants'
+
+import {renderElement, type PolymorphicProps} from './render-element'
 
 const badgeVariants = tv({
   base: [
@@ -47,20 +47,12 @@ function Badge({
   rounded = false,
   render,
   ...props
-}: useRender.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
-  return useRender({
-    defaultTagName: 'span',
-    props: mergeProps<'span'>(
-      {
-        className: badgeVariants({variant, rounded, className}),
-      },
-      props
-    ),
+}: PolymorphicProps<'span'> & VariantProps<typeof badgeVariants>) {
+  return renderElement({
+    tag: 'span',
+    props: {...props, className: badgeVariants({variant, rounded, className})},
     render,
-    state: {
-      slot: 'badge',
-      variant,
-    },
+    data: {slot: 'badge', variant: variant ?? undefined},
   })
 }
 

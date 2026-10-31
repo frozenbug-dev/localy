@@ -30,7 +30,9 @@ export function SidebarCollapsible({
     <Collapsible defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
       <SidebarMenu>
         <SidebarMenuItem>
-          <CollapsibleTrigger render={<SidebarMenuButton className={cn('font-medium', className)} />}>
+          <CollapsibleTrigger
+            render={props => <SidebarMenuButton {...props} className={cn('font-medium', className)} />}
+          >
             {leading}
             {title}
             <HugeiconsIcon

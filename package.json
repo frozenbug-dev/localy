@@ -18,17 +18,17 @@
     "workers:dashboard": "pnpm --filter server exec openworkflow dashboard --port 3500"
   },
   "devDependencies": {
-    "@evilmartians/lefthook": "^2.1.10",
+    "@evilmartians/lefthook": "^2.2.2",
     "@vitest/browser-playwright": "catalog:",
-    "eslint-plugin-boundaries": "^7.1.0",
-    "knip": "^6.32.0",
-    "oxfmt": "^0.62.0",
-    "oxlint": "^1.77.0",
-    "oxlint-tsgolint": "^7.0.2001",
+    "eslint-plugin-boundaries": "^7.4.0",
+    "knip": "^6.44.0",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.90.0",
+    "oxlint-tsgolint": "^7.0.2005",
     "playwright": "catalog:",
-    "turbo": "^2.10.8",
+    "turbo": "^2.11.10",
     "typescript": "catalog:",
-    "vitest": "^4.1.10"
+    "vitest": "^5.0.5"
   },
   "packageManager": "pnpm@11.18.0"
 }

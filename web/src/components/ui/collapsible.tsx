@@ -1,52 +1,53 @@
-import {Collapsible as CollapsiblePrimitive} from '@base-ui/react/collapsible'
-import {AnimatePresence, motion, type HTMLMotionProps} from 'motion/react'
-import {tv} from 'tailwind-variants'
+import {
+  Button as ButtonPrimitive,
+  composeRenderProps,
+  Disclosure,
+  DisclosurePanel,
+  type ButtonProps,
+  type DisclosurePanelProps,
+  type DisclosureProps,
+} from 'react-aria-components'
+import {cn} from 'tailwind-variants'
 
-const collapsible = tv({
-  slots: {
-    content: ['overflow-hidden'],
-  },
-})
-
-function Collapsible({...props}: CollapsiblePrimitive.Root.Props) {
-  return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />
+interface CollapsibleProps extends Omit<DisclosureProps, 'isExpanded' | 'defaultExpanded' | 'onExpandedChange'> {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
-function CollapsibleTrigger({...props}: CollapsiblePrimitive.Trigger.Props) {
-  return <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" {...props} />
-}
-
-function CollapsibleContent({
-  className,
-  children,
-  ...props
-}: Omit<CollapsiblePrimitive.Panel.Props, 'className' | 'children'> & {
-  className?: string
-  children?: React.ReactNode
-}) {
-  const {content} = collapsible()
+/** react-aria Disclosure with open/defaultOpen/onOpenChange names. */
+function Collapsible({open, defaultOpen, onOpenChange, ...props}: CollapsibleProps) {
   return (
-    <CollapsiblePrimitive.Panel
+    <Disclosure
+      data-slot="collapsible"
+      isExpanded={open}
+      defaultExpanded={defaultOpen}
+      onExpandedChange={onOpenChange}
+      {...props}
+    />
+  )
+}
+
+/** Toggles the collapsible; use `render` to render it as another button (e.g. a sidebar item). */
+function CollapsibleTrigger(props: ButtonProps) {
+  return <ButtonPrimitive slot="trigger" data-slot="collapsible-trigger" {...props} />
+}
+
+/** Animates its height with react-aria's `--disclosure-panel-height` variable. */
+function CollapsibleContent({className, ...props}: DisclosurePanelProps) {
+  return (
+    <DisclosurePanel
       data-slot="collapsible-content"
-      keepMounted
-      render={(panelProps, state) => (
-        <AnimatePresence initial={false}>
-          {state.open && (
-            <motion.div
-              {...(panelProps as HTMLMotionProps<'div'>)}
-              className={content({className})}
-              initial={{height: 0, opacity: 0}}
-              animate={{height: 'auto', opacity: 1}}
-              exit={{height: 0, opacity: 0}}
-              transition={{duration: 0.15, ease: [0.4, 0, 0.2, 1]}}
-            />
-          )}
-        </AnimatePresence>
+      className={composeRenderProps(
+        className,
+        className =>
+          cn(
+            'h-(--disclosure-panel-height) overflow-clip transition-[height] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none',
+            className
+          ) ?? ''
       )}
       {...props}
-    >
-      {children}
-    </CollapsiblePrimitive.Panel>
+    />
   )
 }
 

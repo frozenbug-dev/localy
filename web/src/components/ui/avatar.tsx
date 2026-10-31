@@ -1,4 +1,3 @@
-import {Avatar as AvatarPrimitive} from '@base-ui/react/avatar'
 import * as React from 'react'
 import {tv, type VariantProps} from 'tailwind-variants'
 
@@ -48,28 +47,67 @@ const avatarVariants = tv({
   },
 })
 
+type ImageStatus = 'loading' | 'loaded' | 'error'
+
+const AvatarImageContext = React.createContext<{
+  status: ImageStatus
+  setStatus: (status: ImageStatus) => void
+} | null>(null)
+
 function Avatar({
   className,
   size = 'default',
+  children,
   ...props
-}: Omit<AvatarPrimitive.Root.Props, 'className'> & VariantProps<typeof avatarVariants> & {className?: string}) {
+}: React.ComponentProps<'span'> & VariantProps<typeof avatarVariants>) {
   const {root} = avatarVariants({size})
-  return <AvatarPrimitive.Root data-slot="avatar" data-size={size} className={root({className})} {...props} />
+  const [status, setStatus] = React.useState<ImageStatus>('loading')
+
+  return (
+    <AvatarImageContext.Provider value={{status, setStatus}}>
+      <span data-slot="avatar" data-size={size} className={root({className})} {...props}>
+        {children}
+      </span>
+    </AvatarImageContext.Provider>
+  )
 }
 
-function AvatarImage({className, ...props}: Omit<AvatarPrimitive.Image.Props, 'className'> & {className?: string}) {
+/** Hidden until it has loaded, so the fallback shows while loading and when the image fails. */
+function AvatarImage({className, src, onLoad, onError, ...props}: React.ComponentProps<'img'>) {
   const {image} = avatarVariants()
-  return <AvatarPrimitive.Image data-slot="avatar-image" className={image({className})} {...props} />
+  const context = React.useContext(AvatarImageContext)
+
+  React.useEffect(() => {
+    context?.setStatus(src ? 'loading' : 'error')
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to a new source
+  }, [src])
+
+  if (!src || context?.status === 'error') return null
+
+  return (
+    <img
+      data-slot="avatar-image"
+      src={src}
+      className={image({className: [context?.status === 'loaded' ? undefined : 'hidden', className]})}
+      onLoad={event => {
+        context?.setStatus('loaded')
+        onLoad?.(event)
+      }}
+      onError={event => {
+        context?.setStatus('error')
+        onError?.(event)
+      }}
+      {...props}
+    />
+  )
 }
 
-function AvatarFallback({
-  className,
-  ...props
-}: Omit<AvatarPrimitive.Fallback.Props, 'className'> & {
-  className?: string
-}) {
+function AvatarFallback({className, ...props}: React.ComponentProps<'span'>) {
   const {fallback} = avatarVariants()
-  return <AvatarPrimitive.Fallback data-slot="avatar-fallback" className={fallback({className})} {...props} />
+  const context = React.useContext(AvatarImageContext)
+  if (context?.status === 'loaded') return null
+
+  return <span data-slot="avatar-fallback" className={fallback({className})} {...props} />
 }
 
 function AvatarBadge({className, ...props}: React.ComponentProps<'span'>) {

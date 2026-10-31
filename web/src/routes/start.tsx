@@ -95,23 +95,24 @@ function RouteComponent() {
                 <p>Invitations</p>
                 {invitations!.map(invitation => (
                   <Item
+                    key={invitation.id}
                     variant="outline"
                     size="sm"
                     className={invitation.id === invite ? 'border-primary' : undefined}
-                    render={
-                      <button onClick={() => acceptInvitation(invitation.id)}>
-                        <ItemMedia>
-                          <HugeiconsIcon icon={BriefcaseBusiness} className="size-5" />
-                        </ItemMedia>
-                        <ItemContent>
-                          <ItemTitle>{invitation.organizationName}</ItemTitle>
-                        </ItemContent>
-                        <ItemActions>
-                          <HugeiconsIcon icon={ChevronRight} className="size-4" />
-                        </ItemActions>
-                      </button>
-                    }
-                  />
+                    render={props => (
+                      <button {...props} type="button" onClick={() => acceptInvitation(invitation.id)} />
+                    )}
+                  >
+                    <ItemMedia>
+                      <HugeiconsIcon icon={BriefcaseBusiness} className="size-5" />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{invitation.organizationName}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                      <HugeiconsIcon icon={ChevronRight} className="size-4" />
+                    </ItemActions>
+                  </Item>
                 ))}
               </>
             )}
@@ -121,22 +122,21 @@ function RouteComponent() {
                 <p>My workspaces</p>
                 {workspaces!.map(workspace => (
                   <Item
+                    key={workspace.id}
                     variant="outline"
                     size="sm"
-                    render={
-                      <button onClick={() => setActive(workspace.id)}>
-                        <ItemMedia>
-                          <HugeiconsIcon icon={BriefcaseBusiness} className="size-5" />
-                        </ItemMedia>
-                        <ItemContent>
-                          <ItemTitle>{workspace.name}</ItemTitle>
-                        </ItemContent>
-                        <ItemActions>
-                          <HugeiconsIcon icon={ChevronRight} className="size-4" />
-                        </ItemActions>
-                      </button>
-                    }
-                  />
+                    render={props => <button {...props} type="button" onClick={() => setActive(workspace.id)} />}
+                  >
+                    <ItemMedia>
+                      <HugeiconsIcon icon={BriefcaseBusiness} className="size-5" />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{workspace.name}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                      <HugeiconsIcon icon={ChevronRight} className="size-4" />
+                    </ItemActions>
+                  </Item>
                 ))}
               </>
             )}

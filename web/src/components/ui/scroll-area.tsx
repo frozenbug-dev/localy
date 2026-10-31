@@ -1,38 +1,21 @@
-import {ScrollArea as ScrollAreaPrimitive} from '@base-ui/react/scroll-area'
+import type {ComponentProps} from 'react'
 
 import {cn} from '#/lib/utils.ts'
 
-function ScrollArea({className, children, ref, ...props}: ScrollAreaPrimitive.Root.Props) {
+/** Native scrolling with a thin, themed scrollbar (`scrollbar-thin` in styles.css); no JS needed. */
+function ScrollArea({className, children, ...props}: ComponentProps<'div'>) {
   return (
-    <ScrollAreaPrimitive.Root data-slot="scroll-area" className={cn('relative', className)} {...props}>
-      <ScrollAreaPrimitive.Viewport
-        ref={ref}
-        data-slot="scroll-area-viewport"
-        className="focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1"
-      >
-        {children}
-      </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
-      <ScrollAreaPrimitive.Corner />
-    </ScrollAreaPrimitive.Root>
-  )
-}
-
-function ScrollBar({className, orientation = 'vertical', ...props}: ScrollAreaPrimitive.Scrollbar.Props) {
-  return (
-    <ScrollAreaPrimitive.Scrollbar
-      data-slot="scroll-area-scrollbar"
-      data-orientation={orientation}
-      orientation={orientation}
+    <div
+      data-slot="scroll-area"
       className={cn(
-        'flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent',
+        'scrollbar-thin focus-visible:ring-ring/50 relative overflow-auto rounded-[inherit] outline-none focus-visible:ring-[3px]',
         className
       )}
       {...props}
     >
-      <ScrollAreaPrimitive.Thumb data-slot="scroll-area-thumb" className="bg-border relative flex-1 rounded-full" />
-    </ScrollAreaPrimitive.Scrollbar>
+      {children}
+    </div>
   )
 }
 
-export {ScrollArea, ScrollBar}
+export {ScrollArea}

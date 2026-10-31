@@ -1,10 +1,10 @@
-import {mergeProps} from '@base-ui/react/merge-props'
-import {useRender} from '@base-ui/react/use-render'
 import {ChevronRight, MoreHorizontalCircle01Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import * as React from 'react'
 
 import {cn} from '#/lib/utils.ts'
+
+import {renderElement, type PolymorphicProps} from './render-element'
 
 function Breadcrumb({className, ...props}: React.ComponentProps<'nav'>) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
@@ -27,19 +27,12 @@ function BreadcrumbItem({className, ...props}: React.ComponentProps<'li'>) {
   return <li data-slot="breadcrumb-item" className={cn('inline-flex items-center gap-1', className)} {...props} />
 }
 
-function BreadcrumbLink({className, render, ...props}: useRender.ComponentProps<'a'>) {
-  return useRender({
-    defaultTagName: 'a',
-    props: mergeProps<'a'>(
-      {
-        className: cn('hover:text-foreground transition-colors', className),
-      },
-      props
-    ),
+function BreadcrumbLink({className, render, ...props}: PolymorphicProps<'a'>) {
+  return renderElement({
+    tag: 'a',
+    props: {...props, className: cn('hover:text-foreground transition-colors', className)},
     render,
-    state: {
-      slot: 'breadcrumb-link',
-    },
+    data: {slot: 'breadcrumb-link'},
   })
 }
 

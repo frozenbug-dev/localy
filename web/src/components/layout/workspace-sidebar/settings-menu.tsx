@@ -1,15 +1,16 @@
 import {AccountSetting01Icon, Add01Icon, Login01Icon, Logout01Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useMutation, useQuery} from '@tanstack/react-query'
-import {Link, useRouteContext} from '@tanstack/react-router'
+import {useRouteContext} from '@tanstack/react-router'
 
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -55,42 +56,42 @@ function OrgSwitcher() {
       <DropdownMenuSubTrigger>Switch Workspace</DropdownMenuSubTrigger>
 
       <DropdownMenuSubContent className="w-52">
-        <DropdownMenuGroup>
+        <DropdownMenuRadioGroup
+          value={currentOrgId}
+          onValueChange={workspaceId => {
+            const workspace = workspaces?.find(candidate => candidate.id === workspaceId)
+            if (workspace && workspace.id !== currentOrgId) setActive({id: workspace.id, slug: workspace.slug})
+          }}
+        >
           <DropdownMenuLabel>{session.user.email}</DropdownMenuLabel>
-          {workspaces?.map(workspace => (
-            <DropdownMenuCheckboxItem
-              key={workspace.id}
-              checked={workspace.id === currentOrgId}
-              onCheckedChange={() => {
-                if (workspace.id !== currentOrgId) {
-                  setActive({id: workspace.id, slug: workspace.slug})
-                }
-              }}
-            >
+          {(workspaces ?? []).map(workspace => (
+            <DropdownMenuRadioItem key={workspace.id} value={workspace.id}>
               {workspace.name}
-            </DropdownMenuCheckboxItem>
+            </DropdownMenuRadioItem>
           ))}
-        </DropdownMenuGroup>
+        </DropdownMenuRadioGroup>
 
         {otherSessions && otherSessions.length > 0 ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Other sessions</DropdownMenuLabel>
-            {otherSessions.map(s => (
-              <DropdownMenuGroup key={s.session.id}>
-                <DropdownMenuLabel className="text-xs font-normal">{s.user.email}</DropdownMenuLabel>
-              </DropdownMenuGroup>
-            ))}
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Other sessions</DropdownMenuLabel>
+              {otherSessions.map(otherSession => (
+                <DropdownMenuItem key={otherSession.session.id} isDisabled>
+                  {otherSession.user.email}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
           </>
         ) : null}
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem render={<Link to="/new" />}>
+        <DropdownMenuItem href="/new">
           <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-4" />
           Create / Join Workspace
         </DropdownMenuItem>
 
-        <DropdownMenuItem render={<Link to="/auth" />}>
+        <DropdownMenuItem href="/auth">
           <HugeiconsIcon icon={Login01Icon} strokeWidth={2} className="size-4" />
           Login into another account
         </DropdownMenuItem>
@@ -118,7 +119,7 @@ export function SettingsMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<SidebarMenuButton className="h-auto! py-2!" />}>
+      <DropdownMenuTrigger render={props => <SidebarMenuButton {...props} className="h-auto! py-2!" />}>
         <img
           src={`https://ui-avatars.com/api/?name=${encodeURIComponent(session.organization.slug)}&background=random&size=200`}
           className="size-5 rounded-full"
@@ -130,7 +131,7 @@ export function SettingsMenu() {
 
       <DropdownMenuContent className="w-56" side="right" sideOffset={12} align="start">
         <DropdownMenuGroup>
-          <DropdownMenuItem render={<Link to="/$workspace/settings" params={{workspace: session.organization.slug}} />}>
+          <DropdownMenuItem href={`/${session.organization.slug}/settings`}>
             <HugeiconsIcon icon={AccountSetting01Icon} strokeWidth={2} className="size-4" />
             Settings
           </DropdownMenuItem>

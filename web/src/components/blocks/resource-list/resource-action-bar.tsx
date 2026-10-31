@@ -4,7 +4,7 @@ import {formatForDisplay} from '@tanstack/react-hotkeys'
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react'
 
 import {Button} from '#/components/ui/button'
-import {DropdownMenu, DropdownMenuContent, DropdownMenuTrigger} from '#/components/ui/dropdown-menu'
+import {DropdownMenu, DropdownMenuContent} from '#/components/ui/dropdown-menu'
 
 import {Hint} from '../hint'
 import {ResourceActionMenuItems, type ResourceAction} from './resource-actions'
@@ -72,10 +72,10 @@ function ActionBarContent<Item>({
 
       {actions.length > 0 && (
         <DropdownMenu onOpenChange={onMenuOpenChange}>
-          <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
+          <Button variant="outline" size="sm">
             Actions
             <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
-          </DropdownMenuTrigger>
+          </Button>
           <DropdownMenuContent side="top" align="end" sideOffset={8} className="w-auto min-w-44">
             <ResourceActionMenuItems actions={actions} items={selectedItems} showSelectionCount={false} />
           </DropdownMenuContent>

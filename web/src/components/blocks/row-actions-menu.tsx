@@ -14,17 +14,11 @@ export function RowActionsMenu({label, children}: RowActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={
-          <button
-            type="button"
-            aria-label={label}
-            onClick={event => event.stopPropagation()}
-            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/30 inline-flex size-7 shrink-0 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-2"
-          >
-            <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} className="size-4" />
-          </button>
-        }
-      />
+        aria-label={label}
+        className="text-muted-foreground data-hovered:bg-muted data-hovered:text-foreground data-focus-visible:ring-ring/30 inline-flex size-7 shrink-0 items-center justify-center rounded-sm transition-colors outline-none data-focus-visible:ring-2"
+      >
+        <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} className="size-4" />
+      </DropdownMenuTrigger>
       <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>
   )

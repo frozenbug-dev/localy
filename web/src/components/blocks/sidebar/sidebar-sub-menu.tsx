@@ -21,7 +21,9 @@ export function SidebarSubMenu({items, className}: SidebarSubMenuProps) {
     <SidebarMenuSub className={className}>
       {items.map(item => (
         <SidebarMenuSubItem key={item.key}>
-          <SidebarMenuSubButton render={<Link {...item.link} activeProps={{'data-active': true}} />}>
+          <SidebarMenuSubButton
+            render={props => <Link {...props} {...item.link} activeProps={{'data-active': true}} />}
+          >
             {item.icon && <HugeiconsIcon icon={item.icon} size={12} strokeWidth={2} />}
             {item.title}
           </SidebarMenuSubButton>

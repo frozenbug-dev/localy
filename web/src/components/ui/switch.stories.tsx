@@ -9,15 +9,18 @@ const meta = {
     layout: 'centered',
   },
   tags: ['autodocs'],
+  args: {
+    'aria-label': 'Example switch',
+  },
   argTypes: {
     size: {
       control: 'select',
       options: ['sm', 'default'],
     },
-    checked: {
+    isSelected: {
       control: 'boolean',
     },
-    disabled: {
+    isDisabled: {
       control: 'boolean',
     },
   },
@@ -28,33 +31,33 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   args: {
-    checked: false,
+    defaultSelected: false,
   },
 }
 
 export const Checked: Story = {
   args: {
-    checked: true,
+    defaultSelected: true,
   },
 }
 
 export const Small: Story = {
   args: {
     size: 'sm',
-    checked: true,
+    defaultSelected: true,
   },
 }
 
 export const Disabled: Story = {
   args: {
-    disabled: true,
-    checked: false,
+    isDisabled: true,
+    defaultSelected: false,
   },
 }
 
 export const DisabledChecked: Story = {
   args: {
-    disabled: true,
-    checked: true,
+    isDisabled: true,
+    defaultSelected: true,
   },
 }

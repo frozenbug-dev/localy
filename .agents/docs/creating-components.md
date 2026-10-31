@@ -117,37 +117,44 @@ Card.variants = card
 
 For one-off className merging without variants, use `cn` from `tailwind-variants`.
 
-## Polymorphic Components with `useRender`
+## Headless Library: react-aria
 
-For generic, non-semantic components where the caller may need a different root element (e.g. an `<a>` instead of `<button>`, or a router `<Link>`), use the `render` prop pattern via `@base-ui/react/use-render`:
+Interactive `ui/` components are built on [react-aria-components](https://react-spectrum.adobe.com/react-aria/components.html) only (menus, tooltips, dialogs, selects, disclosures, …). Style their states with react-aria's data attributes: `data-focused`, `data-focus-visible`, `data-selected`, `data-disabled`, `data-pressed`, `data-hovered`, `data-expanded`, `data-entering`/`data-exiting`, `data-placement`. Where react-aria has no component (avatar, context menu, scroll area), the `ui/` file builds a small one on plain elements or react-aria primitives instead of adding another library.
+
+React-aria links (`<MenuItem href>`, `<Link href>`) navigate through TanStack Router: `main.tsx` wraps the app in react-aria's `RouterProvider`.
+
+## Polymorphic Components with `render`
+
+For generic, non-semantic components where the caller may need a different root element (e.g. an `<a>` instead of `<button>`, or a router `<Link>`), use react-aria's `render` style: a function that receives the DOM props and returns the element. Our own components implement it with `renderElement` from `ui/render-element.ts`:
 
 ```tsx
-import {mergeProps} from '@base-ui/react/merge-props'
-import {useRender} from '@base-ui/react/use-render'
+import {renderElement, type PolymorphicProps} from './render-element'
 
 function Badge({
   className,
   variant = 'default',
   render,
   ...props
-}: useRender.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
-  return useRender({
-    defaultTagName: 'span',
-    props: mergeProps<'span'>({className: badgeVariants({variant, className})}, props),
+}: PolymorphicProps<'span'> & VariantProps<typeof badgeVariants>) {
+  return renderElement({
+    tag: 'span',
+    props: {...props, className: badgeVariants({variant, className})},
     render,
-    state: {slot: 'badge', variant},
+    data: {slot: 'badge', variant}, // becomes data-slot / data-variant
   })
 }
 ```
 
-The caller can now do:
+The caller spreads the props onto its element:
 
 ```tsx
-<Badge render={<Link to="/settings" />}>Settings</Badge>
-<Badge render={<a href="/docs" />}>Docs</Badge>
+<Badge render={props => <Link {...props} to="/settings" />}>Settings</Badge>
+<SidebarMenuButton render={props => <a {...props} href="/docs" />}>Docs</SidebarMenuButton>
 ```
 
-Components that use this pattern: Badge, Item, BreadcrumbLink, SidebarMenuButton, SidebarMenuSubButton. See the [polymorphic components guide](https://www.sethi.io/blog/polymorphic-components-one-component-many-forms) for the principles.
+React-aria components (e.g. `CollapsibleTrigger`, `DropdownMenuTrigger`) take the same shape natively: `render={props => <SidebarMenuButton {...props} />}`.
+
+Components that use this pattern: Badge, Item, BreadcrumbLink, SidebarMenuButton, SidebarMenuSubButton, SidebarMenuAction, SidebarGroupLabel, SidebarGroupAction.
 
 ## Animation & Interaction Styles
 
@@ -182,6 +189,7 @@ Pattern-level documentation covering multiple components (dialogs, forms, tables
 ```tsx
 // badge.stories.tsx
 import type {Meta, StoryObj} from '@storybook/react'
+
 import {Badge} from './badge'
 
 const meta: Meta<typeof Badge> = {
@@ -206,8 +214,8 @@ The `form/` directory contains special components that integrate with [TanStack 
 Use `useFieldContext` to get TanStack Form's field state, wrap with `ui/Field` components for consistent layout:
 
 ```tsx
-import {useFieldContext} from './index'
 import {Field, FieldLabel, FieldContent, FieldDescription, FieldError} from '../ui/field'
+import {useFieldContext} from './index'
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(({label, description, ...props}, ref) => {
   const field = useFieldContext<string>()

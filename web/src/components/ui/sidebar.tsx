@@ -1,7 +1,5 @@
 'use client'
 
-import {mergeProps} from '@base-ui/react/merge-props'
-import {useRender} from '@base-ui/react/use-render'
 import {SidebarLeftIcon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {motion} from 'motion/react'
@@ -10,6 +8,7 @@ import {tv, cn, type VariantProps} from 'tailwind-variants'
 
 import {Button} from '#/components/ui/button.tsx'
 import {Input} from '#/components/ui/input.tsx'
+import {renderElement, type PolymorphicProps} from '#/components/ui/render-element.ts'
 import {Separator} from '#/components/ui/separator.tsx'
 import {Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle} from '#/components/ui/sheet.tsx'
 import {Skeleton} from '#/components/ui/skeleton.tsx'
@@ -156,13 +155,14 @@ function Sidebar({
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent
           dir={dir}
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
+          showCloseButton={false}
+          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0"
           style={
             {
               '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
@@ -391,66 +391,48 @@ function SidebarGroup({className, ...props}: React.ComponentProps<'div'>) {
   )
 }
 
-function SidebarGroupLabel({
-  className,
-  render,
-  ...props
-}: useRender.ComponentProps<'div'> & React.ComponentProps<'div'>) {
-  return useRender({
-    defaultTagName: 'div',
-    props: mergeProps<'div'>(
-      {
-        className: cn(
-          [
-            'flex h-6 shrink-0 items-center rounded-md px-2 text-xs font-medium',
-            'text-sidebar-foreground/70 ring-sidebar-ring outline-hidden',
-            'transition-[margin,opacity] duration-200 ease-linear',
-            'group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0',
-            'focus-visible:ring-2',
-            '[&>svg]:size-4 [&>svg]:shrink-0',
-          ],
-          className
-        ),
-      },
-      props
-    ),
-    render,
-    state: {
-      slot: 'sidebar-group-label',
-      sidebar: 'group-label',
+function SidebarGroupLabel({className, render, ...props}: PolymorphicProps<'div'>) {
+  return renderElement({
+    tag: 'div',
+    props: {
+      ...props,
+      className: cn(
+        [
+          'flex h-6 shrink-0 items-center rounded-md px-2 text-xs font-medium',
+          'text-sidebar-foreground/70 ring-sidebar-ring outline-hidden',
+          'transition-[margin,opacity] duration-200 ease-linear',
+          'group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0',
+          'focus-visible:ring-2',
+          '[&>svg]:size-4 [&>svg]:shrink-0',
+        ],
+        className
+      ),
     },
+    render,
+    data: {slot: 'sidebar-group-label', sidebar: 'group-label'},
   })
 }
 
-function SidebarGroupAction({
-  className,
-  render,
-  ...props
-}: useRender.ComponentProps<'button'> & React.ComponentProps<'button'>) {
-  return useRender({
-    defaultTagName: 'button',
-    props: mergeProps<'button'>(
-      {
-        className: cn(
-          [
-            // Centered on the 24px group label below the group's 4px top padding; 28px tap target.
-            'absolute top-0.5 right-2.5 flex size-7 items-center justify-center',
-            'text-sidebar-foreground ring-sidebar-ring rounded-md p-0 outline-hidden',
-            'transition-colors group-data-[collapsible=icon]:hidden',
-            'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-            'focus-visible:ring-2',
-            '[&>svg]:size-4 [&>svg]:shrink-0',
-          ],
-          className
-        ),
-      },
-      props
-    ),
-    render,
-    state: {
-      slot: 'sidebar-group-action',
-      sidebar: 'group-action',
+function SidebarGroupAction({className, render, ...props}: PolymorphicProps<'button'>) {
+  return renderElement({
+    tag: 'button',
+    props: {
+      ...props,
+      className: cn(
+        [
+          // Centered on the 24px group label below the group's 4px top padding; 28px tap target.
+          'absolute top-0.5 right-2.5 flex size-7 items-center justify-center',
+          'text-sidebar-foreground ring-sidebar-ring rounded-md p-0 outline-hidden',
+          'transition-colors group-data-[collapsible=icon]:hidden',
+          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          'focus-visible:ring-2',
+          '[&>svg]:size-4 [&>svg]:shrink-0',
+        ],
+        className
+      ),
     },
+    render,
+    data: {slot: 'sidebar-group-action', sidebar: 'group-action'},
   })
 }
 
@@ -499,7 +481,7 @@ const sidebarMenuButton = tv({
     'active:bg-sidebar-accent active:text-sidebar-accent-foreground',
     'disabled:pointer-events-none disabled:opacity-50',
     'aria-disabled:pointer-events-none aria-disabled:opacity-50',
-    'data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground',
+    'aria-expanded:hover:bg-sidebar-accent aria-expanded:hover:text-sidebar-accent-foreground',
     'data-active:bg-sidebar-accent font-medium data-active:text-sidebar-accent-foreground',
     '[&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
   ],
@@ -525,42 +507,24 @@ function SidebarMenuButton({
   tooltip,
   className,
   ...props
-}: useRender.ComponentProps<'button'> &
-  React.ComponentProps<'button'> & {
-    isActive?: boolean
-    tooltip?: string | React.ComponentProps<typeof TooltipContent>
-  } & VariantProps<typeof sidebarMenuButton>) {
+}: PolymorphicProps<'button'> & {
+  isActive?: boolean
+  tooltip?: string | React.ComponentProps<typeof TooltipContent>
+} & VariantProps<typeof sidebarMenuButton>) {
   const {isMobile, state} = useSidebar()
-  const comp = useRender({
-    defaultTagName: 'button',
-    props: mergeProps<'button'>(
-      {
-        className: cn(sidebarMenuButton({variant}), className),
-      },
-      props
-    ),
-    render: !tooltip ? render : <TooltipTrigger render={render} />,
-    state: {
-      slot: 'sidebar-menu-button',
-      sidebar: 'menu-button',
-      active: isActive,
-    },
+  const button = renderElement({
+    tag: 'button',
+    props: {...props, className: cn(sidebarMenuButton({variant}), className)},
+    render,
+    data: {slot: 'sidebar-menu-button', sidebar: 'menu-button', active: isActive},
   })
+  if (!tooltip) return button
 
-  if (!tooltip) {
-    return comp
-  }
-
-  if (typeof tooltip === 'string') {
-    tooltip = {
-      children: tooltip,
-    }
-  }
-
+  const content = typeof tooltip === 'string' ? {children: tooltip} : tooltip
   return (
-    <Tooltip>
-      {comp}
-      <TooltipContent side="right" align="center" hidden={state !== 'collapsed' || isMobile} {...tooltip} />
+    <Tooltip isDisabled={state !== 'collapsed' || isMobile}>
+      <TooltipTrigger>{button}</TooltipTrigger>
+      <TooltipContent side="right" {...content} />
     </Tooltip>
   )
 }
@@ -570,41 +534,33 @@ function SidebarMenuAction({
   render,
   showOnHover = false,
   ...props
-}: useRender.ComponentProps<'button'> &
-  React.ComponentProps<'button'> & {
-    showOnHover?: boolean
-  }) {
-  return useRender({
-    defaultTagName: 'button',
-    props: mergeProps<'button'>(
-      {
-        className: cn(
-          [
-            'absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center',
-            'text-sidebar-foreground rounded-[calc(var(--radius-sm)-2px)] p-0',
-            'ring-sidebar-ring outline-hidden transition-transform',
-            'group-data-[collapsible=icon]:hidden',
-            'peer-hover/menu-button:text-sidebar-accent-foreground',
-            'after:absolute after:-inset-2',
-            'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-            'focus-visible:ring-2 md:after:hidden',
-            '[&>svg]:size-4 [&>svg]:shrink-0',
-          ],
-          showOnHover && [
-            'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100',
-            'peer-data-active/menu-button:text-sidebar-accent-foreground',
-            'aria-expanded:opacity-100 md:opacity-0',
-          ],
-          className
-        ),
-      },
-      props
-    ),
-    render,
-    state: {
-      slot: 'sidebar-menu-action',
-      sidebar: 'menu-action',
+}: PolymorphicProps<'button'> & {showOnHover?: boolean}) {
+  return renderElement({
+    tag: 'button',
+    props: {
+      ...props,
+      className: cn(
+        [
+          'absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center',
+          'text-sidebar-foreground rounded-[calc(var(--radius-sm)-2px)] p-0',
+          'ring-sidebar-ring outline-hidden transition-transform',
+          'group-data-[collapsible=icon]:hidden',
+          'peer-hover/menu-button:text-sidebar-accent-foreground',
+          'after:absolute after:-inset-2',
+          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          'focus-visible:ring-2 md:after:hidden',
+          '[&>svg]:size-4 [&>svg]:shrink-0',
+        ],
+        showOnHover && [
+          'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100',
+          'peer-data-active/menu-button:text-sidebar-accent-foreground',
+          'aria-expanded:opacity-100 md:opacity-0',
+        ],
+        className
+      ),
     },
+    render,
+    data: {slot: 'sidebar-menu-action', sidebar: 'menu-action'},
   })
 }
 
@@ -695,39 +651,30 @@ function SidebarMenuSubButton({
   isActive = false,
   className,
   ...props
-}: useRender.ComponentProps<'a'> &
-  React.ComponentProps<'a'> & {
-    isActive?: boolean
-  }) {
-  return useRender({
-    defaultTagName: 'a',
-    props: mergeProps<'a'>(
-      {
-        className: cn(
-          [
-            'flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden',
-            'text-sidebar-foreground rounded-md px-2 text-xs font-medium',
-            'ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden',
-            'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-            'focus-visible:ring-2',
-            'active:bg-sidebar-accent active:text-sidebar-accent-foreground',
-            'disabled:pointer-events-none disabled:opacity-50',
-            'aria-disabled:pointer-events-none aria-disabled:opacity-50',
-            'data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground',
-            '[&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
-            '[&>svg]:text-sidebar-accent-foreground',
-          ],
-          className
-        ),
-      },
-      props
-    ),
-    render,
-    state: {
-      slot: 'sidebar-menu-sub-button',
-      sidebar: 'menu-sub-button',
-      active: isActive,
+}: PolymorphicProps<'a'> & {isActive?: boolean}) {
+  return renderElement({
+    tag: 'a',
+    props: {
+      ...props,
+      className: cn(
+        [
+          'flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden',
+          'text-sidebar-foreground rounded-md px-2 text-xs font-medium',
+          'ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden',
+          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          'focus-visible:ring-2',
+          'active:bg-sidebar-accent active:text-sidebar-accent-foreground',
+          'disabled:pointer-events-none disabled:opacity-50',
+          'aria-disabled:pointer-events-none aria-disabled:opacity-50',
+          'data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground',
+          '[&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
+          '[&>svg]:text-sidebar-accent-foreground',
+        ],
+        className
+      ),
     },
+    render,
+    data: {slot: 'sidebar-menu-sub-button', sidebar: 'menu-sub-button', active: isActive},
   })
 }
 

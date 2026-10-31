@@ -1,8 +1,11 @@
-'use client'
-
-import {Radio as RadioPrimitive} from '@base-ui/react/radio'
-import {RadioGroup as RadioGroupPrimitive} from '@base-ui/react/radio-group'
 import {motion} from 'motion/react'
+import {
+  composeRenderProps,
+  Radio as RadioPrimitive,
+  RadioGroup as RadioGroupPrimitive,
+  type RadioGroupProps,
+  type RadioProps,
+} from 'react-aria-components'
 import {tv} from 'tailwind-variants'
 
 const radioGroupStyles = tv({
@@ -11,47 +14,55 @@ const radioGroupStyles = tv({
 
 const radioGroupItemStyles = tv({
   slots: {
-    root: [
-      'group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none',
-      'after:absolute after:-inset-x-3 after:-inset-y-2',
+    root: 'group/radio-group-item flex cursor-default items-center gap-2 text-sm data-disabled:opacity-50',
+    circle: [
+      'relative flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border border-input',
       'transition-colors duration-150',
-      'data-unchecked:hover:border-primary data-unchecked:hover:duration-0',
-      'data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:border-input',
-      'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
-      'aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary',
-      'dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
-      'data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground',
-      'dark:data-checked:bg-primary',
+      'group-hover/radio-group-item:not-group-data-selected/radio-group-item:border-primary group-hover/radio-group-item:duration-0',
+      'group-data-disabled/radio-group-item:cursor-not-allowed group-data-disabled/radio-group-item:hover:border-input',
+      'group-data-focus-visible/radio-group-item:border-ring group-data-focus-visible/radio-group-item:ring-3 group-data-focus-visible/radio-group-item:ring-ring/50',
+      'group-data-invalid/radio-group-item:border-destructive group-data-invalid/radio-group-item:ring-3 group-data-invalid/radio-group-item:ring-destructive/20',
+      'dark:bg-input/30',
+      'group-data-selected/radio-group-item:border-primary group-data-selected/radio-group-item:bg-primary',
     ],
-    indicator: 'flex size-4 items-center justify-center',
-    dot: 'absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground',
+    dot: 'size-2 rounded-full bg-primary-foreground',
   },
 })
 
-function RadioGroup({className, ...props}: Omit<RadioGroupPrimitive.Props, 'className'> & {className?: string}) {
-  return <RadioGroupPrimitive data-slot="radio-group" className={radioGroupStyles({className})} {...props} />
+function RadioGroup({className, ...props}: RadioGroupProps) {
+  return (
+    <RadioGroupPrimitive
+      data-slot="radio-group"
+      className={composeRenderProps(className, className => radioGroupStyles({className}))}
+      {...props}
+    />
+  )
 }
 
-function RadioGroupItem({className, ...props}: Omit<RadioPrimitive.Root.Props, 'className'> & {className?: string}) {
-  const {root, indicator, dot} = radioGroupItemStyles()
+/** A radio with its label as children (the whole row is clickable). */
+function RadioGroupItem({className, children, ...props}: RadioProps) {
+  const {root, circle, dot} = radioGroupItemStyles()
 
   return (
-    <RadioPrimitive.Root data-slot="radio-group-item" className={root({className})} {...props}>
-      <RadioPrimitive.Indicator
-        data-slot="radio-group-indicator"
-        className={indicator()}
-        keepMounted
-        render={(indicatorProps, state) => (
-          <motion.span
-            {...(indicatorProps as any)}
-            className={dot()}
-            initial={false}
-            animate={{scale: state.checked ? 1 : 0, opacity: state.checked ? 1 : 0}}
-            transition={{type: 'spring', stiffness: 350, damping: 25}}
-          />
-        )}
-      />
-    </RadioPrimitive.Root>
+    <RadioPrimitive
+      data-slot="radio-group-item"
+      className={composeRenderProps(className, className => root({className}))}
+      {...props}
+    >
+      {composeRenderProps(children, (children, {isSelected}) => (
+        <>
+          <span data-slot="radio-group-indicator" className={circle()}>
+            <motion.span
+              className={dot()}
+              initial={false}
+              animate={{scale: isSelected ? 1 : 0, opacity: isSelected ? 1 : 0}}
+              transition={{type: 'spring', stiffness: 350, damping: 25}}
+            />
+          </span>
+          {children}
+        </>
+      ))}
+    </RadioPrimitive>
   )
 }
 

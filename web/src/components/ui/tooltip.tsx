@@ -1,76 +1,82 @@
-'use client'
+import type {DOMAttributes, ReactElement, ReactNode} from 'react'
+import {
+  composeRenderProps,
+  Focusable,
+  OverlayArrow,
+  Tooltip as TooltipPrimitive,
+  TooltipTrigger as TooltipTriggerPrimitive,
+  type TooltipProps,
+  type TooltipTriggerComponentProps,
+} from 'react-aria-components'
+import {tv} from 'tailwind-variants'
 
-import {Tooltip as TooltipPrimitive} from '@base-ui/react/tooltip'
-import {tv, cn} from 'tailwind-variants'
+import {toPlacement, type Align, type Side} from './placement'
 
 const tooltip = tv({
   slots: {
     content: [
-      'z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5',
+      'z-50 inline-flex w-fit max-w-xs items-center gap-1.5',
       'rounded-md bg-foreground px-3 py-1.5 text-xs text-background',
       'has-data-[slot=kbd]:pr-1.5',
-      'data-[side=bottom]:slide-in-from-top-2',
-      'data-[side=inline-end]:slide-in-from-left-2',
-      'data-[side=inline-start]:slide-in-from-right-2',
-      'data-[side=left]:slide-in-from-right-2',
-      'data-[side=right]:slide-in-from-left-2',
-      'data-[side=top]:slide-in-from-bottom-2',
-      'data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95',
-      'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95',
-      'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+      'data-[placement=bottom]:slide-in-from-top-2',
+      'data-[placement=left]:slide-in-from-right-2',
+      'data-[placement=right]:slide-in-from-left-2',
+      'data-[placement=top]:slide-in-from-bottom-2',
+      'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95',
+      'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95',
     ],
     arrow: [
-      'z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px]',
-      'bg-foreground fill-foreground',
-      'data-[side=bottom]:top-1',
-      'data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2',
-      'data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2',
-      'data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2',
-      'data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2',
-      'data-[side=top]:-bottom-2.5',
+      'fill-foreground block',
+      '[[data-placement=bottom]>&]:rotate-180',
+      '[[data-placement=left]>&]:-rotate-90',
+      '[[data-placement=right]>&]:rotate-90',
     ],
   },
 })
 
-function TooltipProvider({delay = 0, ...props}: TooltipPrimitive.Provider.Props) {
-  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />
+/** Wraps a trigger and its content. Opens on hover and on keyboard focus. */
+function Tooltip({delay = 300, closeDelay = 0, ...props}: TooltipTriggerComponentProps) {
+  return <TooltipTriggerPrimitive delay={delay} closeDelay={closeDelay} {...props} />
 }
 
-function Tooltip({...props}: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+/** The element the tooltip describes. It must be focusable (buttons, links, or anything with `tabIndex`). */
+function TooltipTrigger({children}: {children: ReactElement}) {
+  // Focusable is typed for intrinsic elements, but works with any element that forwards props and ref.
+  return <Focusable>{children as ReactElement<DOMAttributes<HTMLElement>, string>}</Focusable>
 }
 
-function TooltipTrigger({...props}: TooltipPrimitive.Trigger.Props) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+interface TooltipContentProps extends Omit<TooltipProps, 'placement' | 'offset' | 'children'> {
+  side?: Side
+  align?: Align
+  sideOffset?: number
+  children?: ReactNode
 }
 
 function TooltipContent({
   className,
   side = 'top',
-  sideOffset = 4,
   align = 'center',
-  alignOffset = 0,
+  sideOffset = 6,
   children,
   ...props
-}: TooltipPrimitive.Popup.Props &
-  Pick<TooltipPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>) {
+}: TooltipContentProps) {
   const {content, arrow} = tooltip()
   return (
-    <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="isolate z-50"
-      >
-        <TooltipPrimitive.Popup data-slot="tooltip-content" className={cn(content(), className)} {...props}>
-          {children}
-          <TooltipPrimitive.Arrow className={arrow()} />
-        </TooltipPrimitive.Popup>
-      </TooltipPrimitive.Positioner>
-    </TooltipPrimitive.Portal>
+    <TooltipPrimitive
+      data-slot="tooltip-content"
+      placement={toPlacement(side, align)}
+      offset={sideOffset}
+      className={composeRenderProps(className, className => content({className}))}
+      {...props}
+    >
+      <OverlayArrow>
+        <svg width={8} height={8} viewBox="0 0 8 8" className={arrow()}>
+          <path d="M0 0 L4 4 L8 0" />
+        </svg>
+      </OverlayArrow>
+      {children}
+    </TooltipPrimitive>
   )
 }
 
-export {Tooltip, TooltipTrigger, TooltipContent, TooltipProvider}
+export {Tooltip, TooltipTrigger, TooltipContent}

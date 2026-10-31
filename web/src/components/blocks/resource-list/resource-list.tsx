@@ -1,7 +1,7 @@
-import {useMemo, useRef, useState, type MouseEvent, type ReactNode} from 'react'
+import {useMemo, useRef, useState, type ReactNode} from 'react'
 import {cn} from 'tailwind-variants'
 
-import {ContextMenu, ContextMenuContent, ContextMenuTrigger} from '#/components/ui/context-menu'
+import {ContextMenu} from '#/components/ui/context-menu'
 
 import {ResourceActionBar} from './resource-action-bar'
 import {ResourceActionMenuItems, type ResourceAction} from './resource-actions'
@@ -58,11 +58,13 @@ export function ResourceList<Item>({
   const selectedItems = itemIds.filter(id => selection.isSelected(id)).map(id => itemsById.get(id)!)
   const contextMenuItems = contextMenuTargetIds.filter(id => itemsById.has(id)).map(id => itemsById.get(id)!)
 
-  function onContextMenu(event: MouseEvent<HTMLElement>) {
-    const id = rowIdUnderPointer(event)
-    if (!id) return preventContextMenu(event)
+  /** Right-clicking empty space opens the browser's own menu; a row opens ours. */
+  function prepareContextMenu(target: Element) {
+    const id = rowIdOf(target)
+    if (!id) return false
 
     setContextMenuTargetIds(selection.isSelected(id) ? [...selection.selectedIds] : [id])
+    return true
   }
   const isEmpty = items.length === 0 && !leadingRows
 
@@ -75,7 +77,6 @@ export function ResourceList<Item>({
       aria-activedescendant={highlightedId ? resourceItemDomId(highlightedId) : undefined}
       tabIndex={0}
       data-selecting={selection.selectedIds.size > 0 || undefined}
-      onContextMenu={onContextMenu}
       onPointerLeave={() => !isMenuOpen && selection.clearPointerHighlight()}
       className={cn('group/resource-list flex flex-col gap-0.5 p-2 outline-none', className)}
     >
@@ -91,11 +92,15 @@ export function ResourceList<Item>({
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-auto pb-24">
           {actions.length > 0 ? (
-            <ContextMenu onOpenChange={setIsMenuOpen}>
-              <ContextMenuTrigger render={rows} />
-              <ContextMenuContent>
-                <ResourceActionMenuItems actions={actions} items={contextMenuItems} />
-              </ContextMenuContent>
+            <ContextMenu
+              onOpenChange={setIsMenuOpen}
+              onBeforeOpen={prepareContextMenu}
+              getKeyboardTarget={() =>
+                highlightedId ? document.getElementById(resourceItemDomId(highlightedId)) : null
+              }
+              content={<ResourceActionMenuItems actions={actions} items={contextMenuItems} />}
+            >
+              {rows}
             </ContextMenu>
           ) : (
             rows
@@ -117,11 +122,6 @@ export function ResourceList<Item>({
  * The context menu never changes the selection: on a selected row it acts on the whole selection,
  * on any other row it acts on that row alone.
  */
-function rowIdUnderPointer(event: MouseEvent<HTMLElement>) {
-  return (event.target as HTMLElement).closest<HTMLElement>('[data-resource-id]')?.dataset.resourceId
-}
-
-/** Right-clicking empty space in the list opens nothing. */
-function preventContextMenu(event: MouseEvent<HTMLElement>) {
-  ;(event as MouseEvent<HTMLElement> & {preventBaseUIHandler?: () => void}).preventBaseUIHandler?.()
+function rowIdOf(target: Element) {
+  return target.closest<HTMLElement>('[data-resource-id]')?.dataset.resourceId
 }
