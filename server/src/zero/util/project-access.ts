@@ -1,6 +1,6 @@
 import type {Transaction} from '@rocicorp/zero'
 
-import {hasProjectRole, type ProjectRole} from '../../db/tables/project-roles'
+import {hasProjectRole, rolesAtLeast, type ProjectRole} from '../../db/tables/project-roles'
 import type {UserAuthContext} from '../schema'
 import {zql} from '../schema.gen'
 import {ZeroForbidden} from './errors'
@@ -33,13 +33,18 @@ export async function assertProjectRole({tx, ctx, projectId, required}: ProjectR
 
 type ProjectQuery = typeof zql.project
 
-/** Restricts a project query to the workspace, and to projects the user is a member of unless they are a workspace admin. */
-export function visibleProjectFilter(ctx: UserAuthContext) {
+/**
+ * Restricts a project query to the workspace, and to projects where the user has at least the
+ * `required` role, unless they are a workspace admin.
+ */
+export function visibleProjectFilter(ctx: UserAuthContext, required: ProjectRole = 'viewer') {
   return (projects: ProjectQuery) => {
     const inWorkspace = projects.where('organizationId', ctx.organization.id)
     if (isOrganizationAdmin(ctx)) return inWorkspace
 
-    return inWorkspace.whereExists('members', member => member.where('userId', ctx.user.id))
+    return inWorkspace.whereExists('members', member =>
+      member.where('userId', ctx.user.id).where('role', 'IN', rolesAtLeast(required))
+    )
   }
 }
 

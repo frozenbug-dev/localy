@@ -29,6 +29,10 @@ export const errors = defineErrorCatalog('localy', {
     status: 400,
     message: 'The file could not be imported. Check the file format and the required columns.',
   },
+  PUBLISH_TARGET_UNREACHABLE: {
+    status: 400,
+    message: ({reason}: {reason: string}) => `Could not write to the storage: ${reason}`,
+  },
   UNIQUE_VIOLATION: {
     status: 404,
     message: ({resource}: {resource: string}) => `The ${resource} already exists.`,

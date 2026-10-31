@@ -4,6 +4,7 @@ import {boolean, index, integer, pgTable, text, unique, uniqueIndex, uuid} from 
 import {member, organization, user} from './auth'
 import {DEFAULT_PROJECT_COLOR, type ProjectColor} from './project-appearance'
 import type {ProjectRole} from './project-roles'
+import {publishTarget} from './publish-targets'
 import {timestamps, uuidv7} from './util'
 
 export const project = pgTable(
@@ -148,6 +149,7 @@ export const projectRelations = relations(project, ({one, many}) => ({
   languages: many(language),
   namespaces: many(namespace),
   keys: many(translationKey),
+  publishTargets: many(publishTarget),
 }))
 
 export const projectMemberRelations = relations(projectMember, ({one}) => ({

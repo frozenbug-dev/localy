@@ -18,6 +18,20 @@ export default drizzleZeroConfig(drizzleSchema, {
     namespace: true,
     translationKey: true,
     translation: true,
+    // Omitted on purpose: config (holds encrypted secrets) and publishedFiles (internal job state).
+    publishTarget: {
+      id: true,
+      organizationId: true,
+      projectId: true,
+      name: true,
+      provider: true,
+      pathPreset: true,
+      enabled: true,
+      lastPublishedAt: true,
+      lastPublishError: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   },
 
   // https://github.com/0xcadams/drizzle-zero?tab=readme-ov-file#many-to-many-relationships

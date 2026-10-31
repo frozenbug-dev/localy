@@ -10,8 +10,16 @@ import {
 } from './client'
 import {client} from './client.gen'
 import type {
+  CreatePublishTargetData,
+  CreatePublishTargetResponses,
+  GetPublishTargetData,
+  GetPublishTargetResponses,
   ImportMembersData,
   ImportMembersResponses,
+  PublishProjectData,
+  PublishProjectResponses,
+  UpdatePublishTargetData,
+  UpdatePublishTargetResponses,
   UploadProfilePictureData,
   UploadProfilePictureResponses,
   UploadProjectLogoData,
@@ -82,4 +90,64 @@ export const uploadProjectLogo = <ThrowOnError extends boolean = false>(
       'Content-Type': null,
       ...options.headers,
     },
+  })
+
+/**
+ * Create publish target
+ *
+ * Checks that the storage is writable, saves the target and schedules a first publish.
+ */
+export const createPublishTarget = <ThrowOnError extends boolean = false>(
+  options: Options<CreatePublishTargetData, ThrowOnError>
+): RequestResult<CreatePublishTargetResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<CreatePublishTargetResponses, unknown, ThrowOnError>({
+    url: '/api/projects/{projectId}/publish-targets',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+/**
+ * Get publish target
+ *
+ * Returns the target with its config. Secret fields are left out.
+ */
+export const getPublishTarget = <ThrowOnError extends boolean = false>(
+  options: Options<GetPublishTargetData, ThrowOnError>
+): RequestResult<GetPublishTargetResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetPublishTargetResponses, unknown, ThrowOnError>({
+    url: '/api/projects/{projectId}/publish-targets/{targetId}',
+    ...options,
+  })
+
+/**
+ * Update publish target
+ *
+ * Secret fields that are left out keep their stored values. Republishes every file.
+ */
+export const updatePublishTarget = <ThrowOnError extends boolean = false>(
+  options: Options<UpdatePublishTargetData, ThrowOnError>
+): RequestResult<UpdatePublishTargetResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<UpdatePublishTargetResponses, unknown, ThrowOnError>({
+    url: '/api/projects/{projectId}/publish-targets/{targetId}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+/**
+ * Publish project
+ *
+ * Publishes the translations to every enabled target right away, without waiting for the debounce.
+ */
+export const publishProject = <ThrowOnError extends boolean = false>(
+  options: Options<PublishProjectData, ThrowOnError>
+): RequestResult<PublishProjectResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<PublishProjectResponses, unknown, ThrowOnError>({
+    url: '/api/projects/{projectId}/publish',
+    ...options,
   })

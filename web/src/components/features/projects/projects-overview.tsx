@@ -9,7 +9,7 @@ import type {ResourceAction} from '#/components/blocks/resource-list/resource-ac
 import {ResourceItem, ResourceItemEnd, ResourceItemName} from '#/components/blocks/resource-list/resource-item'
 import {ResourceList} from '#/components/blocks/resource-list/resource-list'
 import {ShortDate} from '#/components/blocks/short-date'
-import {PageToolbar} from '#/components/layout/page-toolbar'
+import {HeaderActions} from '#/components/layout/header-actions'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Button} from '#/components/ui/button'
 import {useIsWorkspaceAdmin} from '#/lib/auth/use-is-workspace-admin'
@@ -30,17 +30,14 @@ export function ProjectsOverview() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PageToolbar
-        title="Projects"
-        actions={
-          isWorkspaceAdmin && (
-            <Button size="sm" onPress={() => void createProjectDialog.open('create-project', {})}>
-              <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-              New project
-            </Button>
-          )
-        }
-      />
+      {isWorkspaceAdmin && (
+        <HeaderActions>
+          <Button size="sm" onPress={() => void createProjectDialog.open('create-project', {})}>
+            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+            New project
+          </Button>
+        </HeaderActions>
+      )}
 
       <ResourceList<ProjectListItem>
         label="Projects"

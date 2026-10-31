@@ -177,6 +177,322 @@
           }
         }
       }
+    },
+    "/api/projects/{projectId}/publish-targets": {
+      "post": {
+        "summary": "Create publish target",
+        "description": "Checks that the storage is writable, saves the target and schedules a first publish.",
+        "operationId": "createPublishTarget",
+        "tags": ["Publishing"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "pathPreset": {
+                        "type": "string",
+                        "enum": ["tolgee"]
+                      },
+                      "provider": {
+                        "type": "string",
+                        "enum": ["s3"]
+                      },
+                      "config": {
+                        "type": "object",
+                        "properties": {
+                          "endpoint": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "region": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "bucket": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "basePath": {
+                            "type": "string",
+                            "default": ""
+                          },
+                          "forcePathStyle": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "accessKeyId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "secretAccessKey": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": ["region", "bucket", "accessKeyId", "secretAccessKey"]
+                      }
+                    },
+                    "required": ["name", "pathPreset", "provider", "config"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Target created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/publish-targets/{targetId}": {
+      "get": {
+        "summary": "Get publish target",
+        "description": "Returns the target with its config. Secret fields are left out.",
+        "operationId": "getPublishTarget",
+        "tags": ["Publishing"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "targetId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "pathPreset": {
+                          "type": "string",
+                          "enum": ["tolgee"]
+                        },
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": ["s3"]
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "endpoint": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "region": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "bucket": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "basePath": {
+                              "type": "string",
+                              "default": ""
+                            },
+                            "forcePathStyle": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "accessKeyId": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": ["region", "bucket", "accessKeyId"]
+                        }
+                      },
+                      "required": ["name", "pathPreset", "id", "enabled", "provider", "config"]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update publish target",
+        "description": "Secret fields that are left out keep their stored values. Republishes every file.",
+        "operationId": "updatePublishTarget",
+        "tags": ["Publishing"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "targetId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "pathPreset": {
+                        "type": "string",
+                        "enum": ["tolgee"]
+                      },
+                      "provider": {
+                        "type": "string",
+                        "enum": ["s3"]
+                      },
+                      "config": {
+                        "type": "object",
+                        "properties": {
+                          "endpoint": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "region": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "bucket": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "basePath": {
+                            "type": "string",
+                            "default": ""
+                          },
+                          "forcePathStyle": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "accessKeyId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "secretAccessKey": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": ["region", "bucket", "accessKeyId"]
+                      }
+                    },
+                    "required": ["name", "pathPreset", "provider", "config"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Target updated"
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/publish": {
+      "post": {
+        "summary": "Publish project",
+        "description": "Publishes the translations to every enabled target right away, without waiting for the debounce.",
+        "operationId": "publishProject",
+        "tags": ["Publishing"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Publish scheduled"
+          }
+        }
+      }
     }
   },
   "webhooks": {}

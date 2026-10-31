@@ -20,17 +20,9 @@ const worker = defineCommand({
   },
 })
 
-const scheduler = defineCommand({
-  meta: {name: 'scheduler', description: 'Start the cron scheduler.'},
-  async run() {
-    const {startScheduler} = await import('./scheduler')
-    await startScheduler()
-  },
-})
-
 await runMain(
   defineCommand({
     meta: {name: 'server', description: 'Server CLI.'},
-    subCommands: {serve, worker, scheduler},
+    subCommands: {serve, worker},
   })
 )

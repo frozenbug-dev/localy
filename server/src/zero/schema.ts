@@ -45,11 +45,13 @@ export type {
   Namespace,
   Project,
   ProjectMember as ProjectMemberRow,
+  PublishTarget,
   Translation,
   TranslationKey as TranslationKeyRow,
 } from './schema.gen'
 export {hasProjectRole, projectRoles, type ProjectRole} from '../db/tables/project-roles'
 export {DEFAULT_PROJECT_COLOR, projectColors, type ProjectColor} from '../db/tables/project-appearance'
+export {publishPathPresets, type PublishPathPreset} from '../db/tables/publish-presets'
 
 import type {
   Language as LanguageRow,

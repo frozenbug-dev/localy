@@ -12,7 +12,6 @@
   "workspaces": {
     "server": {
       "entry": [
-        "src/**/*.cron.ts",
         "src/**/*.job.ts",
         "src/db/drizzle-zero.config.ts",
         "src/db/drizzle.config.ts",

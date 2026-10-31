@@ -6,6 +6,7 @@ import {AppearanceSettings} from './appearance-settings'
 import {DangerZoneSettings} from './danger-zone-settings'
 import {GeneralSettings} from './general-settings'
 import {LanguagesSettings} from './languages-settings'
+import {PublishingSettings} from './publishing-settings'
 
 export function ProjectSettings() {
   const {project, can} = useCurrentProject()
@@ -24,6 +25,7 @@ export function ProjectSettings() {
             <GeneralSettings />
             <AppearanceSettings />
             <LanguagesSettings />
+            <PublishingSettings />
             <DangerZoneSettings />
           </>
         ) : (

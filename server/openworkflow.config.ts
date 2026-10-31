@@ -5,6 +5,6 @@ import {ENV} from './src/env'
 
 export default defineConfig({
   backend: await BackendPostgres.connect(ENV.DATABASE.URL!),
-  dirs: ['./src/workflows'],
+  dirs: ['./src/jobs'],
   ignorePatterns: ['**/*.test.*'],
 })

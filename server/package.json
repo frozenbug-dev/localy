@@ -34,8 +34,7 @@
     "db:seed:translations": "node --import tsx src/db/seeds/translations.seed.ts",
     "zero:generate": "drizzle-zero generate -s src/db/schema.ts -o src/zero/schema.gen.ts -c src/db/drizzle-zero.config.ts --force && oxfmt",
     "email:create": "email create --out ./src/lib/email-templates",
-    "worker": "node --import tsx src/cli.ts worker",
-    "scheduler": "node --import tsx src/cli.ts scheduler"
+    "worker": "node --import tsx src/cli.ts worker"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1160.0",
@@ -53,7 +52,6 @@
     "better-auth": "catalog:",
     "better-call": "1.4.4",
     "citty": "^0.2.2",
-    "croner": "^10.0.1",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "drizzle-zero": "catalog:",

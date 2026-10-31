@@ -24,6 +24,9 @@ export const Tag = {
   Projects: {
     name: 'Projects',
   },
+  Publishing: {
+    name: 'Publishing',
+  },
 } satisfies TagMap
 
 export function registerOpenAPI(app: OpenAPIHono) {

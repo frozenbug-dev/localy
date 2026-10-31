@@ -115,18 +115,25 @@ export const apikey = pgTable(
   ]
 )
 
-export const deviceCode = pgTable('device_code', {
-  id: uuidv7('id').primaryKey(),
-  deviceCode: text('device_code').notNull(),
-  userCode: text('user_code').notNull(),
-  userId: text('user_id'),
-  expiresAt: timestamp('expires_at').notNull(),
-  status: text('status').notNull(),
-  lastPolledAt: timestamp('last_polled_at'),
-  pollingInterval: integer('polling_interval'),
-  clientId: text('client_id'),
-  scope: text('scope'),
-})
+export const deviceCode = pgTable(
+  'device_code',
+  {
+    id: uuidv7('id').primaryKey(),
+    deviceCode: text('device_code').notNull(),
+    userCode: text('user_code').notNull(),
+    userId: text('user_id'),
+    expiresAt: timestamp('expires_at').notNull(),
+    status: text('status').notNull(),
+    lastPolledAt: timestamp('last_polled_at'),
+    pollingInterval: integer('polling_interval'),
+    clientId: text('client_id'),
+    scope: text('scope'),
+  },
+  table => [
+    uniqueIndex('deviceCode_deviceCode_uidx').on(table.deviceCode),
+    uniqueIndex('deviceCode_userCode_uidx').on(table.userCode),
+  ]
+)
 
 export const organization = pgTable(
   'organization',
@@ -168,6 +175,8 @@ export const team = pgTable(
     id: uuidv7('id').primaryKey(),
     name: text('name').notNull(),
     description: text('description'),
+    /** Maintained by better-auth (seat limits); hidden from its API responses. */
+    memberCount: integer('member_count').default(0).notNull(),
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organization.id, {onDelete: 'cascade'}),
@@ -187,6 +196,8 @@ export const teamMember = pgTable(
       .notNull()
       .references(() => user.id, {onDelete: 'cascade'}),
     role: text('role').default('member').notNull(),
+    /** Hash of (teamId, userId) set by better-auth to prevent duplicate memberships; null on older rows. */
+    membershipKey: text('membership_key').unique(),
     ...timestamps(),
   },
   table => [index('teamMember_teamId_idx').on(table.teamId), index('teamMember_userId_idx').on(table.userId)]

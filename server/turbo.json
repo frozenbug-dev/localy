@@ -5,13 +5,9 @@
     "dev": {
       "persistent": true,
       "cache": false,
-      "with": ["worker", "scheduler"]
+      "with": ["worker"]
     },
     "worker": {
-      "persistent": true,
-      "cache": false
-    },
-    "scheduler": {
       "persistent": true,
       "cache": false
     }

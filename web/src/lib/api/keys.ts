@@ -16,4 +16,7 @@ export const queries = createQueryKeyStore({
   profile: {
     me: null,
   },
+  publishTargets: {
+    detail: (targetId: string) => [targetId],
+  },
 })

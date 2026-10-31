@@ -6,12 +6,14 @@ import {log} from './lib/logger'
 import {ow} from './lib/openworkflow'
 
 export async function startWorkers() {
+  // Jobs must be registered before the worker is created, since the worker
+  // copies the registered workflows (and their schedules) on construction.
+  const handlers = await loadInitializers<() => unknown>(join(import.meta.dirname, 'jobs', '*.job.[jt]s'))
+  handlers.forEach(handle => handle())
+
   const worker = ow.newWorker({
     concurrency: ENV.WORKERS.CONCURRENCY,
   })
-
-  const handlers = await loadInitializers<() => unknown>(join(process.cwd(), '**', 'workflows', '*.job.*'))
-  handlers.forEach(handle => handle())
 
   await worker.start()
 

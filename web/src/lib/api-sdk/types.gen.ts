@@ -90,3 +90,119 @@ export type UploadProjectLogoResponses = {
 }
 
 export type UploadProjectLogoResponse = UploadProjectLogoResponses[keyof UploadProjectLogoResponses]
+
+export type CreatePublishTargetData = {
+  body?: {
+    name: string
+    pathPreset: 'tolgee'
+    provider: 's3'
+    config: {
+      endpoint?: string
+      region: string
+      bucket: string
+      basePath?: string
+      forcePathStyle?: boolean
+      accessKeyId: string
+      secretAccessKey: string
+    }
+  }
+  path: {
+    projectId: string
+  }
+  query?: never
+  url: '/api/projects/{projectId}/publish-targets'
+}
+
+export type CreatePublishTargetResponses = {
+  /**
+   * Target created
+   */
+  200: {
+    id: string
+  }
+}
+
+export type CreatePublishTargetResponse = CreatePublishTargetResponses[keyof CreatePublishTargetResponses]
+
+export type GetPublishTargetData = {
+  body?: never
+  path: {
+    projectId: string
+    targetId: string
+  }
+  query?: never
+  url: '/api/projects/{projectId}/publish-targets/{targetId}'
+}
+
+export type GetPublishTargetResponses = {
+  /**
+   * The target
+   */
+  200: {
+    name: string
+    pathPreset: 'tolgee'
+    id: string
+    enabled: boolean
+    provider: 's3'
+    config: {
+      endpoint?: string
+      region: string
+      bucket: string
+      basePath?: string
+      forcePathStyle?: boolean
+      accessKeyId: string
+    }
+  }
+}
+
+export type GetPublishTargetResponse = GetPublishTargetResponses[keyof GetPublishTargetResponses]
+
+export type UpdatePublishTargetData = {
+  body?: {
+    name: string
+    pathPreset: 'tolgee'
+    provider: 's3'
+    config: {
+      endpoint?: string
+      region: string
+      bucket: string
+      basePath?: string
+      forcePathStyle?: boolean
+      accessKeyId: string
+      secretAccessKey?: string
+    }
+  }
+  path: {
+    projectId: string
+    targetId: string
+  }
+  query?: never
+  url: '/api/projects/{projectId}/publish-targets/{targetId}'
+}
+
+export type UpdatePublishTargetResponses = {
+  /**
+   * Target updated
+   */
+  204: void
+}
+
+export type UpdatePublishTargetResponse = UpdatePublishTargetResponses[keyof UpdatePublishTargetResponses]
+
+export type PublishProjectData = {
+  body?: never
+  path: {
+    projectId: string
+  }
+  query?: never
+  url: '/api/projects/{projectId}/publish'
+}
+
+export type PublishProjectResponses = {
+  /**
+   * Publish scheduled
+   */
+  204: void
+}
+
+export type PublishProjectResponse = PublishProjectResponses[keyof PublishProjectResponses]

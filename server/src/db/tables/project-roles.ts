@@ -8,3 +8,8 @@ export function hasProjectRole(actual: ProjectRole | undefined, required: Projec
   if (!actual) return false
   return projectRoleRank[actual] >= projectRoleRank[required]
 }
+
+/** Every role that satisfies `required`, e.g. for `role IN (...)` filters. */
+export function rolesAtLeast(required: ProjectRole) {
+  return projectRoles.filter(role => hasProjectRole(role, required))
+}

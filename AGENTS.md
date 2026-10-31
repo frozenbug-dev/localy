@@ -22,8 +22,7 @@ For detailed guidance on specific topics, refer to:
 - [Creating API Routes](.agents/docs/creating-api-routes.md) — Hono + OpenAPI, domain-driven structure, errors, auth, Scalar, Drizzle
 - [DB Schema Management](.agents/docs/db-schema-management.md) — Drizzle tables, relations, migrations, drizzle-zero bridge
 - [Realtime Support with Zero](.agents/docs/realtime-with-zero.md) — Zero schema, mutators, queries, assertions, client setup
-- [Background Jobs](.agents/docs/background-jobs.md) — OpenWorkflow, defining workflows in `workflows/`, workers, dashboard
-- [Cron Jobs](.agents/docs/cronjobs.md) — cron scheduling in `cron/`, starting workflows from cron, logging
+- [Background Jobs](.agents/docs/background-jobs.md) — OpenWorkflow, defining workflows in `jobs/`, recurring schedules (cron), workers, dashboard
 - [File Storage](.agents/docs/file-storage.md) — Flystorage adapter pattern, writing/reading files, directory auto-creation
 - [UI Patterns](web/src/components/docs/) — Storybook MDX docs for dialogs, forms, and tables
 

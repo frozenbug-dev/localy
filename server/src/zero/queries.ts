@@ -4,6 +4,7 @@ import {memberQueries, type MemberStart} from './queries/member.queries'
 import {namespaceQueries} from './queries/namespace.queries'
 import {projectMemberQueries} from './queries/project-member.queries'
 import {projectQueries} from './queries/project.queries'
+import {publishTargetQueries} from './queries/publish-target.queries'
 import {NamespaceFilter, translationKeyQueries, type KeyStart} from './queries/translation-key.queries'
 
 export const queries = defineQueries({
@@ -12,6 +13,7 @@ export const queries = defineQueries({
   translationKeyQueries,
   namespaceQueries,
   projectMemberQueries,
+  publishTargetQueries,
 })
 
 export type {MemberStart, KeyStart}
