@@ -1,3 +1,4 @@
+export {buildProjectFiles} from './build-files'
 export {collectProjectChanges, markProjectChanged} from './change-tracking'
 export {
   createPublishTarget,

@@ -1,9 +1,21 @@
+import {cimd} from '@better-auth/cimd'
+import {fetchClientMetadataResource} from '@better-auth/cimd/node'
+import {mcp} from '@better-auth/mcp'
 import {sso} from '@better-auth/sso'
 import slugify from '@sindresorhus/slugify'
 import {betterAuth} from 'better-auth'
 import {drizzleAdapter} from 'better-auth/adapters/drizzle'
 import {createAuthMiddleware, APIError} from 'better-auth/api'
-import {admin, deviceAuthorization, openAPI, username, organization, emailOTP, multiSession} from 'better-auth/plugins'
+import {
+  admin,
+  deviceAuthorization,
+  openAPI,
+  username,
+  organization,
+  emailOTP,
+  multiSession,
+  jwt,
+} from 'better-auth/plugins'
 import {eq} from 'drizzle-orm'
 
 import {db} from '../db/client'
@@ -15,6 +27,7 @@ import {ChangeEmailTemplate} from './email-templates/change-email'
 import {ConfirmEmailTemplate} from './email-templates/confirm-email'
 import {DeleteAccountTemplate} from './email-templates/delete-account'
 import {OrganizationInvitationTemplate} from './email-templates/organization-invitation'
+import {MCP_RESOURCE, MCP_SCOPES} from './mcp-resource'
 import {hash, verify} from './password'
 
 export const auth = betterAuth({
@@ -28,6 +41,9 @@ export const auth = betterAuth({
       ...schema,
     },
   }),
+
+  // The JWT plugin's session-token endpoint isn't needed and would be confused with the OAuth token endpoint.
+  disabledPaths: ['/token'],
 
   trustedOrigins: async request => {
     const origins = [ENV.PUBLIC_URL, ...ENV.ALLOWED_ORIGINS]
@@ -96,6 +112,21 @@ export const auth = betterAuth({
       },
     }),
     multiSession(),
+    // OAuth 2.1 authorization server for MCP clients (see verticals/mcp). The JWT plugin signs the
+    // access tokens and serves the JWKS that `requireMcpAuth` verifies them against.
+    jwt(),
+    mcp({
+      loginPage: '/auth',
+      consentPage: '/oauth/consent',
+      resource: MCP_RESOURCE,
+      scopes: ['openid', 'profile', 'offline_access', ...MCP_SCOPES],
+      // Client ID Metadata Documents are the MCP standard; registration is kept for clients that
+      // still need it (Cursor, older Claude Code), which often omit their application type.
+      allowDynamicClientRegistration: true,
+      allowUnauthenticatedClientRegistration: true,
+      clientRegistrationDefaultApplicationType: 'infer',
+    }),
+    cimd({fetchClientMetadataResource, metadataProfile: 'mcp-2026-07-28'}),
   ],
 
   account: {

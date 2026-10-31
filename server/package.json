@@ -38,6 +38,9 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1160.0",
+    "@better-auth/cimd": "catalog:",
+    "@better-auth/mcp": "catalog:",
+    "@better-auth/oauth-provider": "catalog:",
     "@better-auth/sso": "catalog:",
     "@flystorage/aws-s3": "^1.2.0",
     "@flystorage/file-storage": "^1.2.2",
@@ -45,6 +48,7 @@
     "@flystorage/stream-mime-type": "^1.1.0",
     "@hono/node-server": "^2.1.5",
     "@hono/zod-openapi": "^1.6.3",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@node-rs/argon2": "^2.2.2",
     "@rocicorp/zero": "catalog:",
     "@scalar/hono-api-reference": "^0.12.17",

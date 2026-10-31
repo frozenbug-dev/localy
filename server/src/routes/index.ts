@@ -4,6 +4,7 @@ import {db} from '../db/client'
 import {auth} from '../lib/auth'
 import {USER_MEDIA_PREFIX} from '../lib/constants'
 import {createHono} from '../lib/util/hono'
+import {mcpRouter} from './mcp/mcp.route'
 import {importMembers} from './members/import.route'
 import {uploadProjectLogo} from './projects/upload-logo.route'
 import {publishTargets} from './publish-targets/publish-targets.route'
@@ -17,7 +18,11 @@ export const router = createHono()
     return c.text('Healthy')
   })
   .all('/api/auth/*', c => auth.handler(c.req.raw))
+  // OAuth discovery for MCP clients (authorization server + protected resource metadata) lives at
+  // the origin's root, outside better-auth's base path, so it's forwarded explicitly.
+  .all('/.well-known/*', c => auth.handler(c.req.raw))
   .route('/api/zero', zeroRouter)
+  .route('/api/mcp', mcpRouter)
   .route('/api/users/me/profile-picture', uploadProfilePicture)
   .route('/api/members/import', importMembers)
   .route('/api/projects', uploadProjectLogo)

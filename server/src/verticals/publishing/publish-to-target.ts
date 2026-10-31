@@ -29,7 +29,7 @@ export async function publishProjectToTarget(targetId: string) {
   if (!target?.enabled) return
 
   try {
-    const files = await buildProjectFiles(target.projectId, target.pathPreset)
+    const files = await buildProjectFiles(target.projectId, {preset: target.pathPreset})
     const publishedFiles = await syncFiles(await createTargetStorage(target), {
       previousFiles: target.publishedFiles,
       files,

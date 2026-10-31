@@ -6,7 +6,8 @@ import {waitFor} from 'xstate'
 import * as z from 'zod'
 
 import {useAppForm, useFormErrors} from '#/components/form'
-import {Card, CardContent, CardHeader, CardTitle} from '#/components/ui/card'
+import {AuthPageFooter, AuthPageHeader} from '#/components/layout/auth-shell'
+import {Button} from '#/components/ui/button'
 import {authClient} from '#/lib/auth/client'
 
 export const Route = createFileRoute('/auth/verify')({
@@ -84,48 +85,60 @@ function RouteComponent() {
     },
   })
 
-  const handleResend = () => {
-    resend.mutate()
-  }
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Verify your email</CardTitle>
-      </CardHeader>
+    <>
+      <AuthPageHeader
+        title="Check your email"
+        description={
+          <>
+            We sent a 6-digit code to <span className="font-medium text-foreground">{pendingEmail}</span>. Enter it
+            below to verify your account.
+          </>
+        }
+      />
 
-      <CardContent>
-        <p className="text-sm text-muted-foreground mb-4">Enter the 6-digit code sent to {pendingEmail}</p>
+      <form
+        ref={formElement}
+        noValidate
+        onSubmit={e => {
+          e.preventDefault()
+          void form.handleSubmit(e)
+        }}
+        className="flex flex-col gap-y-4"
+      >
+        <form.AppForm>
+          <form.AppField name="otp">
+            {field => (
+              <field.TextField
+                label="Verification code"
+                placeholder="123456"
+                maxLength={6}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+              />
+            )}
+          </form.AppField>
 
-        <form
-          ref={formElement}
-          noValidate
-          onSubmit={e => {
-            e.preventDefault()
-            void form.handleSubmit(e)
-          }}
-          className="flex flex-col gap-y-4"
+          <form.FormError />
+
+          <form.SubmitButton>Verify email</form.SubmitButton>
+        </form.AppForm>
+      </form>
+
+      <AuthPageFooter>
+        Didn't get it?{' '}
+        <Button
+          variant="link"
+          size="xs"
+          className="h-auto px-0 text-sm text-foreground"
+          onClick={() => resend.mutate()}
+          disabled={cooldown > 0}
+          isPending={resend.isPending}
         >
-          <form.AppForm>
-            <form.AppField name="otp">
-              {field => <field.TextField label="Verification code" maxLength={6} />}
-            </form.AppField>
-
-            <form.FormError />
-
-            <form.SubmitButton>Verify</form.SubmitButton>
-          </form.AppForm>
-
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={resend.isPending || cooldown > 0}
-            className="text-sm text-primary underline disabled:no-underline disabled:opacity-50"
-          >
-            {resend.isPending ? 'Sending...' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
-          </button>
-        </form>
-      </CardContent>
-    </Card>
+          {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+        </Button>
+      </AuthPageFooter>
+    </>
   )
 }

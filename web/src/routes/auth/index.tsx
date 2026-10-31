@@ -1,13 +1,10 @@
-import {GoogleIcon} from '@hugeicons/core-free-icons'
-import {HugeiconsIcon} from '@hugeicons/react'
 import {createFileRoute, Link, useNavigate, useRouteContext, useSearch} from '@tanstack/react-router'
 import {waitFor} from 'xstate'
 import * as z from 'zod'
 
+import {GoogleSignIn} from '#/components/features/auth/google-sign-in'
 import {useAppForm, useFormErrors} from '#/components/form'
-import {Button} from '#/components/ui/button'
-import {Card, CardContent} from '#/components/ui/card'
-import {Separator} from '#/components/ui/separator'
+import {AuthPageFooter, AuthPageHeader} from '#/components/layout/auth-shell'
 import {authClient} from '#/lib/auth/client'
 
 export const Route = createFileRoute('/auth/')({
@@ -32,13 +29,19 @@ function RouteComponent() {
       }),
     },
     async onSubmit({value, formApi}) {
-      const {error} = await authClient.signIn.email({
+      const {data, error} = await authClient.signIn.email({
         email: value.email,
         password: value.password,
       })
 
       if (error) {
         return forwardErrorToForm(formApi)(error)
+      }
+
+      // Signing in for an MCP client: better-auth answers with the next step of its OAuth authorization.
+      if (data.redirect && data.url) {
+        window.location.href = data.url
+        return
       }
 
       auth.send({type: 'LOGIN'})
@@ -56,63 +59,48 @@ function RouteComponent() {
   })
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardContent>
-          <div className="flex flex-col gap-y-8">
-            <div className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  void authClient.signIn.social({
-                    provider: 'google',
-                    callbackURL: redirect || '/',
-                  })
-                }}
-              >
-                <HugeiconsIcon icon={GoogleIcon} />
-                Sign in with Google
-              </Button>
-            </div>
+    <>
+      <AuthPageHeader title="Welcome back" description="Sign in to your Localy account." />
 
-            <div className="flex items-center gap-x-3">
-              <Separator className="flex-1" />
-              <span className="text-muted-foreground shrink-0 text-xs">or continue with email</span>
-              <Separator className="flex-1" />
-            </div>
+      <GoogleSignIn callbackURL={redirect || '/'} />
 
-            <form
-              ref={formElement}
-              noValidate
-              onSubmit={e => {
-                e.preventDefault()
-                void form.handleSubmit(e)
-              }}
-              className="flex flex-col gap-y-4"
-            >
-              <form.AppForm>
-                <form.AppField name="email">
-                  {field => <field.TextField type="email" label="Email" autoFocus />}
-                </form.AppField>
-                <form.AppField name="password">
-                  {field => <field.TextField type="password" label="Password" />}
-                </form.AppField>
+      <form
+        ref={formElement}
+        noValidate
+        onSubmit={e => {
+          e.preventDefault()
+          void form.handleSubmit(e)
+        }}
+        className="flex flex-col gap-y-4"
+      >
+        <form.AppForm>
+          <form.AppField name="email">
+            {field => (
+              <field.TextField
+                type="email"
+                label="Email"
+                placeholder="you@company.com"
+                autoComplete="email"
+                autoFocus
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {field => <field.TextField type="password" label="Password" autoComplete="current-password" />}
+          </form.AppField>
 
-                <form.FormError />
+          <form.FormError />
 
-                <form.SubmitButton>Log in</form.SubmitButton>
-              </form.AppForm>
-            </form>
-          </div>
-        </CardContent>
-      </Card>
+          <form.SubmitButton>Sign in</form.SubmitButton>
+        </form.AppForm>
+      </form>
 
-      <div className="flex flex-col items-center gap-y-4">
-        <div className="flex w-full justify-center gap-1 text-center">
-          No account? <Link to="/auth/register">Create one</Link>
-        </div>
-      </div>
-    </div>
+      <AuthPageFooter>
+        No account yet?{' '}
+        <Link to="/auth/register" search={{redirect}} className="font-medium text-foreground hover:underline">
+          Create one
+        </Link>
+      </AuthPageFooter>
+    </>
   )
 }

@@ -1,3 +1,4 @@
+import {oauthProviderClient} from '@better-auth/oauth-provider/client'
 import {ssoClient} from '@better-auth/sso/client'
 import {
   inferAdditionalFields,
@@ -23,5 +24,7 @@ export const authClient = createAuthClient({
     emailOTPClient(),
     multiSessionClient(),
     ssoClient({domainVerification: {enabled: true}}),
+    // On the login and consent pages it sends the signed OAuth query along, so MCP clients' authorization continues.
+    oauthProviderClient(),
   ],
 })

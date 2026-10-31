@@ -53,6 +53,7 @@ export type {
 export {hasProjectRole, projectRoles, type ProjectRole} from '../db/tables/project-roles'
 export {DEFAULT_PROJECT_COLOR, projectColors, type ProjectColor} from '../db/tables/project-appearance'
 export {publishPathPresets, type PublishPathPreset} from '../db/tables/publish-presets'
+export {describeLocale, isLanguageCode, languageFieldsFor, type LocaleOption} from '../db/tables/locales'
 
 import type {
   Language as LanguageRow,

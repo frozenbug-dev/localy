@@ -13,8 +13,14 @@ export const queries = createQueryKeyStore({
   devices: {
     sessions: null,
   },
+  sessions: {
+    all: null,
+  },
   profile: {
     me: null,
+  },
+  oauth: {
+    client: (clientId: string) => [clientId],
   },
   publishTargets: {
     detail: (targetId: string) => [targetId],

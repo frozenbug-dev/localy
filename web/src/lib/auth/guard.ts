@@ -9,7 +9,7 @@ type AuthActor = Actor<typeof authMachine>
 type RequireOptions =
   | {require: 'user'; redirectTo: string}
   | {require: 'admin'; redirectTo: string}
-  | {require: 'session'; redirectTo: string} // logged in, role doesn't matter (e.g. /start)
+  | {require: 'session'; redirectTo: string} // logged in; role and active workspace don't matter (e.g. OAuth consent)
 
 export async function requireAuth(auth: AuthActor, opts: RequireOptions) {
   if (auth.getSnapshot().matches('checking')) {
@@ -25,6 +25,9 @@ export async function requireAuth(auth: AuthActor, opts: RequireOptions) {
   if (snapshot.matches('unauthenticated')) {
     throw redirect({to: '/auth', search: {redirect: opts.redirectTo}})
   }
+
+  // Being signed in is enough, e.g. to approve an MCP client: a fresh sign-in has no active workspace yet.
+  if (opts.require === 'session') return {session: snapshot.context.session}
 
   if (snapshot.matches('needsWorkspace')) {
     if (opts.require === 'admin') {

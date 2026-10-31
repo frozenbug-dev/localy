@@ -2,9 +2,13 @@ import {createFileRoute, Outlet, redirect} from '@tanstack/react-router'
 import {waitFor} from 'xstate'
 import * as z from 'zod'
 
+import {AuthShell} from '#/components/layout/auth-shell'
+
 export const Route = createFileRoute('/auth')({
   component: RouteComponent,
-  validateSearch: z.object({
+  // Loose: MCP clients' OAuth authorization arrives here with its own (signed) query parameters,
+  // which the sign-in request sends back to better-auth.
+  validateSearch: z.looseObject({
     redirect: z.string().optional(),
   }),
   beforeLoad: async ({context, search, location}) => {
@@ -30,12 +34,8 @@ export const Route = createFileRoute('/auth')({
 
 function RouteComponent() {
   return (
-    <div className="flex min-h-svh w-full flex-col items-center justify-center">
-      <h1 className="mb-16 text-2xl font-bold">Localy</h1>
-
-      <main className="w-full max-w-md">
-        <Outlet />
-      </main>
-    </div>
+    <AuthShell>
+      <Outlet />
+    </AuthShell>
   )
 }

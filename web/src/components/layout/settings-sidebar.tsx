@@ -39,6 +39,7 @@ export function SettingsSidebar({...props}: React.ComponentProps<typeof Sidebar>
           <SidebarGroupLabel>Account</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarNavItem link={{to: '/$workspace/settings/profile', params: {workspace}}} title="Profile" />
+            <SidebarNavItem link={{to: '/$workspace/settings/security', params: {workspace}}} title="Security" />
           </SidebarMenu>
         </SidebarGroup>
 

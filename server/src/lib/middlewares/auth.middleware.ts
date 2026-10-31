@@ -4,6 +4,7 @@ import type {AuthContext} from '../../zero/schema'
 import {auth} from '../auth'
 import {errors} from '../errors/catalog'
 import {useWideLog} from '../logger'
+import {toUserAuthContext} from '../user-auth-context'
 
 type AuthEnv = {
   Variables: {
@@ -41,20 +42,14 @@ export function withAuthentication(): MiddlewareHandler<AuthEnv> {
         },
       })
     } else {
-      c.set('auth', {
-        role: 'user',
-        user: {
-          id: session.user.id,
-          email: session.user.email,
-          name: session.user.name,
-          username: session.user.username || session.user.name,
-        },
-        organization: {
-          id: activeMembership.organizationId,
+      c.set(
+        'auth',
+        toUserAuthContext({
+          user: session.user,
+          organization: {id: activeMembership.organizationId, slug: organization.slug},
           role: activeMembership.role,
-          slug: organization.slug,
-        },
-      })
+        })
+      )
 
       log.set({
         organization: {

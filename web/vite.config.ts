@@ -26,6 +26,11 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
+      // OAuth discovery for MCP clients is served by better-auth on the API server.
+      '/.well-known': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
       // Uploaded images (profile pictures, project logos) are served by the API server.
       '/user-media': {
         target: 'http://localhost:4000',

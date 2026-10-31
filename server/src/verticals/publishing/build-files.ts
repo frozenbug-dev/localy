@@ -1,4 +1,4 @@
-import {asc, eq} from 'drizzle-orm'
+import {and, asc, eq, isNull, type SQL} from 'drizzle-orm'
 
 import {db} from '../../db/client'
 import {language, namespace, translation, translationKey} from '../../db/schema'
@@ -10,8 +10,15 @@ export interface TranslationRow extends TranslationFile {
   value: string
 }
 
+export interface ProjectFileOptions {
+  preset: PublishPathPreset
+  languageCode?: string
+  /** A namespace name, `null` for the default namespace, or omitted for every namespace. */
+  namespaceName?: string | null
+}
+
 /** Path → JSON content of every translation file of a project. Untranslated keys are left out. */
-export async function buildProjectFiles(projectId: string, preset: PublishPathPreset) {
+export async function buildProjectFiles(projectId: string, {preset, ...filters}: ProjectFileOptions) {
   const rows = await db
     .select({
       languageCode: language.code,
@@ -23,10 +30,18 @@ export async function buildProjectFiles(projectId: string, preset: PublishPathPr
     .innerJoin(translationKey, eq(translation.keyId, translationKey.id))
     .innerJoin(language, eq(translation.languageId, language.id))
     .leftJoin(namespace, eq(translationKey.namespaceId, namespace.id))
-    .where(eq(translation.projectId, projectId))
+    .where(and(eq(translation.projectId, projectId), ...fileFilterConditions(filters)))
     .orderBy(asc(translationKey.name))
 
   return groupIntoFiles(rows, preset)
+}
+
+function fileFilterConditions({languageCode, namespaceName}: Omit<ProjectFileOptions, 'preset'>) {
+  const conditions: SQL[] = []
+  if (languageCode) conditions.push(eq(language.code, languageCode))
+  if (namespaceName === null) conditions.push(isNull(translationKey.namespaceId))
+  else if (namespaceName) conditions.push(eq(namespace.name, namespaceName))
+  return conditions
 }
 
 /** Groups rows (sorted by key name) into one flat `{key: value}` JSON file per language and namespace. */

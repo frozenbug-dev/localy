@@ -19,6 +19,7 @@ import {
 } from '#/components/ui/dropdown-menu.tsx'
 import {SidebarMenuButton} from '#/components/ui/sidebar.tsx'
 import {queries} from '#/lib/api/keys'
+import {useSignOut} from '#/lib/api/sessions'
 import {useWorkspaces} from '#/lib/api/workspaces'
 import {authClient} from '#/lib/auth/client'
 
@@ -103,19 +104,7 @@ function OrgSwitcher() {
 export function SettingsMenu() {
   const {session} = useRouteContext({from: '/$workspace'})
 
-  const {mutate: signOut} = useMutation({
-    mutationFn: async () => {
-      const {data, error} = await authClient.signOut()
-      if (error) throw error
-      return data
-    },
-    onSuccess: () => {
-      window.location.href = '/auth'
-    },
-    onError: error => {
-      console.error(error)
-    },
-  })
+  const {signOut} = useSignOut()
 
   return (
     <DropdownMenu>
@@ -144,7 +133,7 @@ export function SettingsMenu() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
+        <DropdownMenuItem variant="destructive" onClick={() => signOut('/auth')}>
           <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} className="size-4" />
           Logout
         </DropdownMenuItem>

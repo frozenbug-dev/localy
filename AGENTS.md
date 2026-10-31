@@ -24,6 +24,7 @@ For detailed guidance on specific topics, refer to:
 - [Realtime Support with Zero](.agents/docs/realtime-with-zero.md) — Zero schema, mutators, queries, assertions, client setup
 - [Background Jobs](.agents/docs/background-jobs.md) — OpenWorkflow, defining workflows in `jobs/`, recurring schedules (cron), workers, dashboard
 - [File Storage](.agents/docs/file-storage.md) — Flystorage adapter pattern, writing/reading files, directory auto-creation
+- [MCP Server](.agents/docs/mcp.md) — OAuth for MCP clients (better-auth), adding tools with `defineTool`, reusing Zero mutators/queries, testing locally
 - [UI Patterns](web/src/components/docs/) — Storybook MDX docs for dialogs, forms, and tables
 
 ## Ensuring Best Outcomes

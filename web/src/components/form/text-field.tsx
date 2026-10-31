@@ -17,6 +17,7 @@ interface TextFieldProps {
   maxLength?: number
   autoFocus?: boolean
   autoComplete?: React.ComponentProps<'input'>['autoComplete']
+  inputMode?: React.ComponentProps<'input'>['inputMode']
   orientation?: 'vertical' | 'horizontal' | 'responsive'
 }
 
@@ -33,6 +34,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     maxLength,
     autoFocus,
     autoComplete,
+    inputMode,
     orientation = 'vertical',
   },
   ref
@@ -47,6 +49,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       ref={ref}
       autoFocus={autoFocus}
       autoComplete={autoComplete}
+      inputMode={inputMode}
       type={type}
       name={field.name}
       value={field.state.value}

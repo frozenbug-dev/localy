@@ -3,8 +3,9 @@ import slugify from 'slugify'
 import {waitFor} from 'xstate'
 import * as z from 'zod'
 
+import {SignedInAs} from '#/components/features/auth/signed-in-as'
 import {useAppForm, useFormErrors} from '#/components/form'
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '#/components/ui/card'
+import {AuthPageFooter, AuthPageHeader, AuthShell} from '#/components/layout/auth-shell'
 import {authClient} from '#/lib/auth/client'
 
 export const Route = createFileRoute('/new')({
@@ -45,8 +46,8 @@ function RouteComponent() {
     },
     validators: {
       onSubmit: z.object({
-        name: z.string().nonempty(),
-        slug: z.string().nonempty(),
+        name: z.string().trim().nonempty('Give your workspace a name.'),
+        slug: z.string().nonempty('Choose a URL for your workspace.'),
       }),
     },
     async onSubmit({value, formApi}) {
@@ -71,46 +72,53 @@ function RouteComponent() {
   })
 
   return (
-    <div className="w-full min-h-svh flex items-center justify-center">
-      <div className="max-w-sm w-full">
-        <Card>
-          <CardHeader>
-            <CardTitle>Welcome!</CardTitle>
-            <CardDescription>Name your first workspace.</CardDescription>
-          </CardHeader>
+    <AuthShell>
+      <AuthPageHeader
+        title="Create your workspace"
+        description="A workspace holds your team's projects and translations. You can invite people once it's ready."
+      />
 
-          <CardContent>
-            <form
-              ref={formElement}
-              noValidate
-              onSubmit={e => {
-                e.preventDefault()
-                void form.handleSubmit(e)
-              }}
-              className="flex flex-col gap-y-4"
-            >
-              <form.AppForm>
-                <form.AppField
-                  name="name"
-                  listeners={{
-                    onChange: ({value}) =>
-                      form.setFieldValue('slug', slugify(value, {lower: true, trim: true, replacement: '-'})),
-                  }}
-                >
-                  {field => <field.TextField label="Name" placeholder="Acme Inc." />}
-                </form.AppField>
-                <form.AppField name="slug">
-                  {field => <field.TextField label="Slug" placeholder="acme" />}
-                </form.AppField>
+      <form
+        ref={formElement}
+        noValidate
+        onSubmit={e => {
+          e.preventDefault()
+          void form.handleSubmit(e)
+        }}
+        className="flex flex-col gap-y-4"
+      >
+        <form.AppForm>
+          <form.AppField
+            name="name"
+            listeners={{
+              onChange: ({value}) =>
+                form.setFieldValue('slug', slugify(value, {lower: true, trim: true, replacement: '-', strict: true})),
+            }}
+          >
+            {field => (
+              <field.TextField label="Workspace name" placeholder="Acme Inc." autoComplete="organization" autoFocus />
+            )}
+          </form.AppField>
+          <form.AppField name="slug">
+            {field => (
+              <field.SlugField
+                label="URL"
+                prefix={`${window.location.host}/`}
+                placeholder="acme"
+                helpText="The address your team opens the workspace at."
+              />
+            )}
+          </form.AppField>
 
-                <form.FormError />
+          <form.FormError />
 
-                <form.SubmitButton>Continue</form.SubmitButton>
-              </form.AppForm>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+          <form.SubmitButton>Create workspace</form.SubmitButton>
+        </form.AppForm>
+      </form>
+
+      <AuthPageFooter>
+        <SignedInAs />
+      </AuthPageFooter>
+    </AuthShell>
   )
 }

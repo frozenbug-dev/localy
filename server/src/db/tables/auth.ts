@@ -1,6 +1,7 @@
 import {relations} from 'drizzle-orm'
 import {pgTable, text, timestamp, boolean, integer, index, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
 
+import {oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken} from './oauth'
 import {timestamps, uuidv7} from './util'
 
 export const user = pgTable('user', {
@@ -246,13 +247,19 @@ export const userRelations = relations(user, ({many}) => ({
   members: many(member),
   invitations: many(invitation),
   teamMembers: many(teamMember),
+  oauthClients: many(oauthClient),
+  oauthRefreshTokens: many(oauthRefreshToken),
+  oauthAccessTokens: many(oauthAccessToken),
+  oauthConsents: many(oauthConsent),
 }))
 
-export const sessionRelations = relations(session, ({one}) => ({
+export const sessionRelations = relations(session, ({one, many}) => ({
   user: one(user, {
     fields: [session.userId],
     references: [user.id],
   }),
+  oauthRefreshTokens: many(oauthRefreshToken),
+  oauthAccessTokens: many(oauthAccessToken),
 }))
 
 export const accountRelations = relations(account, ({one}) => ({

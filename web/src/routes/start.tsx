@@ -1,12 +1,12 @@
-import {BriefcaseBusiness, ChevronRight} from '@hugeicons/core-free-icons'
-import {HugeiconsIcon} from '@hugeicons/react'
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 import {createFileRoute, redirect} from '@tanstack/react-router'
 import {waitFor} from 'xstate'
 import * as z from 'zod'
 
-import {Card, CardContent, CardHeader, CardTitle} from '#/components/ui/card'
-import {Item, ItemActions, ItemContent, ItemMedia, ItemTitle} from '#/components/ui/item'
+import {SignedInAs} from '#/components/features/auth/signed-in-as'
+import {WorkspacePicker} from '#/components/features/onboarding/workspace-picker'
+import {AuthPageFooter, AuthPageHeader, AuthShell} from '#/components/layout/auth-shell'
+import {Spinner} from '#/components/ui/spinner'
 import {queries} from '#/lib/api/keys'
 import {useMyInvitations, useWorkspaces} from '#/lib/api/workspaces'
 import {authClient} from '#/lib/auth/client'
@@ -37,25 +37,30 @@ export const Route = createFileRoute('/start')({
     }
 
     if (snapshot.matches('authenticated') && session?.role === 'user' && !search.invite) {
-      throw redirect({to: '/$workspace', params: {workspace: session.organization.slug}})
+      const workspace = session.organization.slug
+      if (search.redirect && isInsideWorkspace(search.redirect, workspace)) throw redirect({href: search.redirect})
+      throw redirect({to: '/$workspace', params: {workspace}})
     }
 
     return session!
   },
 })
 
+/** Only paths of the chosen workspace, so the redirect can't send the user to another site. */
+function isInsideWorkspace(path: string, workspace: string) {
+  return path === `/${workspace}` || path.startsWith(`/${workspace}/`)
+}
+
 function RouteComponent() {
   const {auth} = Route.useRouteContext()
   const queryClient = useQueryClient()
-  const {workspaces} = useWorkspaces()
-  const {invitations} = useMyInvitations()
+  const {workspaces, isLoading: isLoadingWorkspaces} = useWorkspaces()
+  const {invitations, isLoading: isLoadingInvitations} = useMyInvitations()
   const {invite} = Route.useSearch()
 
-  const {mutate: setActive} = useMutation({
+  const setActive = useMutation({
     mutationFn: async (id: string) => {
-      const {data, error} = await authClient.organization.setActive({
-        organizationId: id,
-      })
+      const {data, error} = await authClient.organization.setActive({organizationId: id})
       if (error) throw error
       return data
     },
@@ -64,7 +69,7 @@ function RouteComponent() {
     },
   })
 
-  const {mutate: acceptInvitation} = useMutation({
+  const acceptInvitation = useMutation({
     mutationFn: async (invitationId: string) => {
       const {data, error} = await authClient.organization.acceptInvitation({invitationId})
       if (error) throw error
@@ -74,75 +79,44 @@ function RouteComponent() {
       void queryClient.invalidateQueries({queryKey: queries.invitations.all.queryKey})
       void queryClient.invalidateQueries({queryKey: queries.workspaces.all.queryKey})
       if (member) {
-        setActive(member.organizationId)
+        setActive.mutate(member.organizationId)
       } else {
         auth.send({type: 'REFRESH'})
       }
     },
   })
 
+  const pendingId = setActive.isPending
+    ? setActive.variables
+    : acceptInvitation.isPending
+      ? acceptInvitation.variables
+      : undefined
+
   return (
-    <div className="w-full min-h-svh flex items-center justify-center">
-      <div className="max-w-sm w-full">
-        <Card>
-          <CardHeader>
-            <CardTitle>Workspaces</CardTitle>
-          </CardHeader>
+    <AuthShell>
+      <AuthPageHeader
+        title={invitations?.length ? "You're invited" : 'Choose a workspace'}
+        description="Pick where you want to work. You can switch workspaces any time from the sidebar."
+      />
 
-          <CardContent>
-            {Boolean(invitations?.length) && (
-              <>
-                <p>Invitations</p>
-                {invitations!.map(invitation => (
-                  <Item
-                    key={invitation.id}
-                    variant="outline"
-                    size="sm"
-                    className={invitation.id === invite ? 'border-primary' : undefined}
-                    render={props => (
-                      <button {...props} type="button" onClick={() => acceptInvitation(invitation.id)} />
-                    )}
-                  >
-                    <ItemMedia>
-                      <HugeiconsIcon icon={BriefcaseBusiness} className="size-5" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{invitation.organizationName}</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                      <HugeiconsIcon icon={ChevronRight} className="size-4" />
-                    </ItemActions>
-                  </Item>
-                ))}
-              </>
-            )}
+      {isLoadingWorkspaces || isLoadingInvitations ? (
+        <div className="flex justify-center py-8">
+          <Spinner className="size-5" />
+        </div>
+      ) : (
+        <WorkspacePicker
+          workspaces={workspaces ?? []}
+          invitations={invitations ?? []}
+          highlightedInvitationId={invite}
+          pendingId={pendingId}
+          onOpenWorkspace={workspaceId => setActive.mutate(workspaceId)}
+          onAcceptInvitation={invitationId => acceptInvitation.mutate(invitationId)}
+        />
+      )}
 
-            {Boolean(workspaces?.length) && (
-              <>
-                <p>My workspaces</p>
-                {workspaces!.map(workspace => (
-                  <Item
-                    key={workspace.id}
-                    variant="outline"
-                    size="sm"
-                    render={props => <button {...props} type="button" onClick={() => setActive(workspace.id)} />}
-                  >
-                    <ItemMedia>
-                      <HugeiconsIcon icon={BriefcaseBusiness} className="size-5" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{workspace.name}</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                      <HugeiconsIcon icon={ChevronRight} className="size-4" />
-                    </ItemActions>
-                  </Item>
-                ))}
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+      <AuthPageFooter>
+        <SignedInAs />
+      </AuthPageFooter>
+    </AuthShell>
   )
 }

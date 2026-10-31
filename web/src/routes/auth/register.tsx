@@ -1,8 +1,9 @@
-import {createFileRoute, Link, useRouteContext} from '@tanstack/react-router'
+import {createFileRoute, Link, useRouteContext, useSearch} from '@tanstack/react-router'
 import * as z from 'zod'
 
+import {GoogleSignIn} from '#/components/features/auth/google-sign-in'
 import {useAppForm, useFormErrors} from '#/components/form'
-import {Card, CardContent} from '#/components/ui/card'
+import {AuthPageFooter, AuthPageHeader} from '#/components/layout/auth-shell'
 import {authClient} from '#/lib/auth/client'
 
 export const Route = createFileRoute('/auth/register')({
@@ -12,6 +13,7 @@ export const Route = createFileRoute('/auth/register')({
 function RouteComponent() {
   const {formElement, forwardErrorToForm} = useFormErrors()
   const {auth} = useRouteContext({from: '/auth'})
+  const {redirect} = useSearch({from: '/auth'})
 
   const form = useAppForm({
     defaultValues: {
@@ -42,43 +44,54 @@ function RouteComponent() {
   })
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardContent>
-          <form
-            ref={formElement}
-            noValidate
-            onSubmit={e => {
-              e.preventDefault()
-              void form.handleSubmit(e)
-            }}
-            className="flex flex-col gap-y-4"
-          >
-            <form.AppForm>
-              <form.AppField name="name">
-                {field => <field.TextField label="Your name" placeholder="Jack Sparrow" autoFocus />}
-              </form.AppField>
+    <>
+      <AuthPageHeader title="Create your account" description="Start translating with your team in minutes." />
 
-              <form.AppField name="email">
-                {field => <field.TextField type="email" label="Email" placeholder="jack@blackpearl.ship" />}
-              </form.AppField>
+      <GoogleSignIn callbackURL={redirect || '/'} />
 
-              <form.AppField name="password">
-                {field => <field.TextField type="password" label="Password" />}
-              </form.AppField>
+      <form
+        ref={formElement}
+        noValidate
+        onSubmit={e => {
+          e.preventDefault()
+          void form.handleSubmit(e)
+        }}
+        className="flex flex-col gap-y-4"
+      >
+        <form.AppForm>
+          <form.AppField name="name">
+            {field => <field.TextField label="Your name" placeholder="Jane Doe" autoComplete="name" autoFocus />}
+          </form.AppField>
 
-              <form.FormError />
+          <form.AppField name="email">
+            {field => (
+              <field.TextField type="email" label="Email" placeholder="jane@company.com" autoComplete="email" />
+            )}
+          </form.AppField>
 
-              <form.SubmitButton>Register</form.SubmitButton>
-            </form.AppForm>
-          </form>
-        </CardContent>
-      </Card>
+          <form.AppField name="password">
+            {field => (
+              <field.TextField
+                type="password"
+                label="Password"
+                helpText="At least 8 characters."
+                autoComplete="new-password"
+              />
+            )}
+          </form.AppField>
 
-      <div className="flex w-full justify-center gap-1 text-center">
-        Have an account?
-        <Link to="/auth">Log in</Link>
-      </div>
-    </div>
+          <form.FormError />
+
+          <form.SubmitButton>Create account</form.SubmitButton>
+        </form.AppForm>
+      </form>
+
+      <AuthPageFooter>
+        Already have an account?{' '}
+        <Link to="/auth" search={{redirect}} className="font-medium text-foreground hover:underline">
+          Sign in
+        </Link>
+      </AuthPageFooter>
+    </>
   )
 }
