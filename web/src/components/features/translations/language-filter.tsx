@@ -10,12 +10,13 @@ import {useTranslationsSearch} from './use-translations-search'
 /** Picks which language columns the translations grid shows (`?langs=`), searchable by name or code. */
 export function LanguageFilter() {
   const {project} = useCurrentProject()
-  const {visibleLanguages, updateSearch} = useTranslationsSearch()
+  const {visibleLanguages, defaultVisibleLanguages, updateSearch} = useTranslationsSearch()
 
   function onChange(codes: Key[]) {
-    // At least one column must stay visible; "all" is stored as no filter so new languages show up.
+    // At least one column must stay visible; the default selection is stored as no filter, so new
+    // languages (or assignments) show up without touching the URL.
     if (codes.length === 0) return
-    updateSearch({langs: codes.length === project.languages.length ? undefined : codes.map(String)})
+    updateSearch({langs: isSameSelection(codes, defaultVisibleLanguages) ? undefined : codes.map(String)})
   }
 
   return (
@@ -38,6 +39,10 @@ export function LanguageFilter() {
       </SelectSearchContent>
     </Select>
   )
+}
+
+function isSameSelection(codes: Key[], languages: readonly Language[]) {
+  return codes.length === languages.length && languages.every(language => codes.includes(language.code))
 }
 
 /** "English" for one language, "All languages" for every one, "2 languages" otherwise. */

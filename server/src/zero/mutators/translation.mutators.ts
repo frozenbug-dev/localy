@@ -3,7 +3,7 @@ import * as z from 'zod'
 
 import {zql} from '../schema.gen'
 import {assertIsUser} from '../util/assertions'
-import {assertProjectRole} from '../util/project-access'
+import {assertCanTranslate} from '../util/project-access'
 import {orNotFound} from '../util/rows'
 
 const TranslationSetSchema = z.object({
@@ -18,7 +18,7 @@ export const translations = {
   set: defineMutator(TranslationSetSchema, async ({ctx, tx, args}) => {
     assertIsUser(ctx)
     const key = orNotFound(await tx.run(zql.translationKey.where('id', args.keyId).one()), 'Key')
-    await assertProjectRole({tx, ctx, projectId: key.projectId, required: 'translator'})
+    await assertCanTranslate({tx, ctx, projectId: key.projectId, languageId: args.languageId})
 
     const existing = await tx.run(zql.translation.where('keyId', args.keyId).where('languageId', args.languageId).one())
 

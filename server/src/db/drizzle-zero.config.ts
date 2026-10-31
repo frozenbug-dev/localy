@@ -14,6 +14,7 @@ export default drizzleZeroConfig(drizzleSchema, {
     member: true,
     project: true,
     projectMember: true,
+    projectMemberLanguage: true,
     language: true,
     namespace: true,
     translationKey: true,
@@ -36,6 +37,8 @@ export default drizzleZeroConfig(drizzleSchema, {
 
   // https://github.com/0xcadams/drizzle-zero?tab=readme-ov-file#many-to-many-relationships
   // Do not use the same name as any existing relationships
-  manyToMany: {},
+  manyToMany: {
+    projectMember: {assignedLanguages: ['projectMemberLanguage', 'language']},
+  },
   suppressDefaultsWarning: true,
 })

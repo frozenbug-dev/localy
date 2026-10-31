@@ -23,12 +23,41 @@ interface ProjectRoleCheck {
 export async function assertProjectRole({tx, ctx, projectId, required}: ProjectRoleCheck) {
   if (tx.location !== 'server') return
 
+  const membership = await findMembership({tx, ctx, projectId})
+  if (membership === 'workspace-admin') return
+  if (!hasProjectRole(membership.role, required)) throw new ZeroForbidden()
+}
+
+interface TranslateCheck {
+  tx: Transaction
+  ctx: UserAuthContext
+  projectId: string
+  languageId: string
+}
+
+/** Maintainers translate every language; translators only the languages assigned to them. */
+export async function assertCanTranslate({tx, ctx, projectId, languageId}: TranslateCheck) {
+  if (tx.location !== 'server') return
+
+  const membership = await findMembership({tx, ctx, projectId})
+  if (membership === 'workspace-admin' || hasProjectRole(membership.role, 'maintainer')) return
+  if (membership.role !== 'translator') throw new ZeroForbidden()
+
+  const assignment = await tx.run(
+    zql.projectMemberLanguage.where('projectMemberId', membership.id).where('languageId', languageId).one()
+  )
+  if (!assignment) throw new ZeroForbidden()
+}
+
+/** The user's membership of a workspace project; workspace admins have full access without one. */
+async function findMembership({tx, ctx, projectId}: Omit<ProjectRoleCheck, 'required'>) {
   const project = await tx.run(zql.project.where('id', projectId).one())
   if (!project || project.organizationId !== ctx.organization.id) throw new ZeroForbidden()
-  if (isOrganizationAdmin(ctx)) return
+  if (isOrganizationAdmin(ctx)) return 'workspace-admin'
 
   const membership = await tx.run(zql.projectMember.where('projectId', projectId).where('userId', ctx.user.id).one())
-  if (!membership || !hasProjectRole(membership.role, required)) throw new ZeroForbidden()
+  if (!membership) throw new ZeroForbidden()
+  return membership
 }
 
 type ProjectQuery = typeof zql.project

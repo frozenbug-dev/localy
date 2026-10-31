@@ -52,6 +52,31 @@ export const projectMember = pgTable(
   ]
 )
 
+/** Languages a translator may edit; ignored for other roles (see `assertCanTranslate`). */
+export const projectMemberLanguage = pgTable(
+  'project_member_language',
+  {
+    id: uuidv7('id').primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organization.id, {onDelete: 'cascade'}),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => project.id, {onDelete: 'cascade'}),
+    projectMemberId: uuid('project_member_id')
+      .notNull()
+      .references(() => projectMember.id, {onDelete: 'cascade'}),
+    languageId: uuid('language_id')
+      .notNull()
+      .references(() => language.id, {onDelete: 'cascade'}),
+    ...timestamps(),
+  },
+  table => [
+    uniqueIndex('projectMemberLanguage_projectMemberId_languageId_idx').on(table.projectMemberId, table.languageId),
+    index('projectMemberLanguage_languageId_idx').on(table.languageId),
+  ]
+)
+
 export const language = pgTable(
   'language',
   {
@@ -152,7 +177,7 @@ export const projectRelations = relations(project, ({one, many}) => ({
   publishTargets: many(publishTarget),
 }))
 
-export const projectMemberRelations = relations(projectMember, ({one}) => ({
+export const projectMemberRelations = relations(projectMember, ({one, many}) => ({
   project: one(project, {
     fields: [projectMember.projectId],
     references: [project.id],
@@ -160,6 +185,18 @@ export const projectMemberRelations = relations(projectMember, ({one}) => ({
   user: one(user, {
     fields: [projectMember.userId],
     references: [user.id],
+  }),
+  languageAssignments: many(projectMemberLanguage),
+}))
+
+export const projectMemberLanguageRelations = relations(projectMemberLanguage, ({one}) => ({
+  projectMember: one(projectMember, {
+    fields: [projectMemberLanguage.projectMemberId],
+    references: [projectMember.id],
+  }),
+  language: one(language, {
+    fields: [projectMemberLanguage.languageId],
+    references: [language.id],
   }),
 }))
 

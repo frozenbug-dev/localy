@@ -31,7 +31,7 @@ function getQueryOptions(settled: boolean) {
 }
 
 export function TranslationsGrid() {
-  const {project, can} = useCurrentProject()
+  const {project, can, canTranslate} = useCurrentProject()
   const {search, visibleLanguages} = useTranslationsSearch()
   const parentRef = useRef<HTMLDivElement>(null)
   const [scrollState, onScrollStateChange] = useHistoryScrollState<KeyStart>('translations')
@@ -120,7 +120,7 @@ export function TranslationsGrid() {
                     key={language.id}
                     translationKey={row}
                     language={language}
-                    readOnly={!can('translator')}
+                    readOnly={!canTranslate(language.id)}
                     rowKey={key}
                     column={languageIndex + 1}
                   />

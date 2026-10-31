@@ -10,11 +10,13 @@ import {createOverlay, type CreateOverlayProps} from '#/hooks/use-overlay.tsx'
 import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from '../projects/current-project'
+import {LanguagesField, toLanguageAssignments} from './languages-field'
 import {projectRoleOptions} from './project-role-options'
 
 const AddMemberSchema = z.object({
   userId: z.string().min(1, 'Pick a workspace member.'),
   role: z.enum(projectRoles),
+  languageIds: z.array(z.string()),
 })
 
 interface AddProjectMemberDialogProps {
@@ -39,11 +41,18 @@ function AddProjectMemberDialog({
     }))
 
   const form = useAppForm({
-    defaultValues: {userId: '', role: 'translator' as ProjectRole},
+    defaultValues: {userId: '', role: 'translator' as ProjectRole, languageIds: [] as string[]},
     validators: {onSubmit: AddMemberSchema},
     async onSubmit({value}) {
       const added = await attemptMutation(
-        mutators.projectMembers.add({id: uuidv7(), projectId: project.id, userId: value.userId, role: value.role}),
+        mutators.projectMembers.add({
+          id: uuidv7(),
+          projectId: project.id,
+          userId: value.userId,
+          role: value.role,
+          // Only translators are limited to languages, so other roles don't keep a stale selection.
+          languageAssignments: value.role === 'translator' ? toLanguageAssignments(value.languageIds) : [],
+        }),
         async () => true
       )
       if (added) onOpenChange?.({open: false})
@@ -76,6 +85,15 @@ function AddProjectMemberDialog({
           <form.AppField name="role">
             {field => <field.SelectField label="Role" options={projectRoleOptions} />}
           </form.AppField>
+          <form.Subscribe selector={state => state.values.role}>
+            {role =>
+              role === 'translator' && (
+                <form.AppField name="languageIds">
+                  {() => <LanguagesField label="Languages" helpText="The languages this translator can edit." />}
+                </form.AppField>
+              )
+            }
+          </form.Subscribe>
           <form.FormError />
           <DialogFooter>
             <form.SubmitButton>Add member</form.SubmitButton>

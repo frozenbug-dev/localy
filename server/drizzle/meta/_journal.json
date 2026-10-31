@@ -57,6 +57,13 @@
       "when": 1793448115462,
       "tag": "0007_better_auth_1_7_14",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793450335876,
+      "tag": "0008_translator_languages",
+      "breakpoints": true
     }
   ]
 }

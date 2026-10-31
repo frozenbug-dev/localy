@@ -2,6 +2,7 @@ import {useNavigate, useSearch} from '@tanstack/react-router'
 import {useMemo} from 'react'
 
 import {useCurrentProject} from '../projects/current-project'
+import {defaultLanguages} from './default-languages'
 
 const route = '/$workspace/projects/$project/translations'
 
@@ -9,16 +10,21 @@ const route = '/$workspace/projects/$project/translations'
 export function useTranslationsSearch() {
   const search = useSearch({from: route})
   const navigate = useNavigate({from: route})
-  const {project} = useCurrentProject()
+  const {project, role, assignedLanguageIds} = useCurrentProject()
+
+  const defaultVisibleLanguages = useMemo(
+    () => defaultLanguages({languages: project.languages, role, assignedLanguageIds}),
+    [project.languages, role, assignedLanguageIds]
+  )
 
   const visibleLanguages = useMemo(() => {
-    if (!search.langs?.length) return project.languages
+    if (!search.langs?.length) return defaultVisibleLanguages
     return project.languages.filter(language => search.langs!.includes(language.code))
-  }, [project.languages, search.langs])
+  }, [project.languages, search.langs, defaultVisibleLanguages])
 
   function updateSearch(changes: Partial<typeof search>) {
     void navigate({search: previous => ({...previous, ...changes}), replace: true})
   }
 
-  return {search, visibleLanguages, updateSearch}
+  return {search, visibleLanguages, defaultVisibleLanguages, updateSearch}
 }

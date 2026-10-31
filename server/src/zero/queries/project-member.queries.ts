@@ -9,12 +9,16 @@ export const projectMemberQueries = {
   listProjectMembers: defineQuery(z.object({projectId: z.uuid()}), ({args, ctx}) => {
     assertIsUser(ctx)
 
-    return zql.projectMember
-      .where('projectId', args.projectId)
-      .where('organizationId', ctx.organization.id)
-      .whereExists('project', visibleProjectFilter(ctx))
-      .orderBy('createdAt', 'asc')
-      .related('user')
+    return (
+      zql.projectMember
+        .where('projectId', args.projectId)
+        .where('organizationId', ctx.organization.id)
+        .whereExists('project', visibleProjectFilter(ctx))
+        .orderBy('createdAt', 'asc')
+        .related('user')
+        // Zero can't order junction relationships yet; the members list sorts the codes itself.
+        .related('assignedLanguages')
+    )
   }),
 
   listWorkspaceMembers: defineQuery(({ctx}) => {

@@ -45,6 +45,7 @@ export type {
   Namespace,
   Project,
   ProjectMember as ProjectMemberRow,
+  ProjectMemberLanguage,
   PublishTarget,
   Translation,
   TranslationKey as TranslationKeyRow,
@@ -64,6 +65,7 @@ import type {
 
 export interface ProjectMember extends ProjectMemberBaseRow {
   user?: UserRow
+  assignedLanguages?: readonly LanguageRow[]
 }
 
 export interface ProjectListItem extends ProjectRow {
@@ -73,7 +75,8 @@ export interface ProjectListItem extends ProjectRow {
 export interface ProjectWithRelations extends ProjectRow {
   languages: readonly LanguageRow[]
   namespaces: readonly NamespaceRow[]
-  members: readonly ProjectMemberBaseRow[]
+  /** Only the current user's membership, with the languages they may translate. */
+  members: readonly ProjectMember[]
 }
 
 export interface TranslationKey extends TranslationKeyBaseRow {

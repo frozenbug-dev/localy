@@ -1,4 +1,4 @@
-import {Add01Icon, Delete02Icon, UserSwitchIcon} from '@hugeicons/core-free-icons'
+import {Add01Icon, Delete02Icon, LanguageSquareIcon, UserSwitchIcon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useQuery} from '@rocicorp/zero/react'
 import {queries} from 'server/zero/queries'
@@ -19,6 +19,7 @@ import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from '../projects/current-project'
 import {addProjectMemberDialog} from './add-project-member-dialog'
+import {assignLanguagesDialog} from './assign-languages-dialog'
 import {projectRoleLabels} from './project-role-options'
 
 export function ProjectMembersList() {
@@ -59,6 +60,7 @@ export function ProjectMembersList() {
               description={member.user?.email}
             />
             <ResourceItemEnd>
+              {member.role === 'translator' && <AssignedLanguages member={member} />}
               <Badge variant="outline">{projectRoleLabels[member.role]}</Badge>
               <ShortDate value={member.createdAt} />
             </ResourceItemEnd>
@@ -67,7 +69,24 @@ export function ProjectMembersList() {
       />
 
       <addProjectMemberDialog.Viewport />
+      <assignLanguagesDialog.Viewport />
     </div>
+  )
+}
+
+/** A translator's language codes; "No languages" flags one who can only read. */
+function AssignedLanguages({member}: {member: ProjectMember}) {
+  const languages = [...(member.assignedLanguages ?? [])].sort((first, second) => first.code.localeCompare(second.code))
+  if (languages.length === 0) return <span className="text-muted-foreground text-xs">No languages</span>
+
+  return (
+    <span className="flex gap-1">
+      {languages.map(language => (
+        <Badge key={language.id} variant="secondary" className="font-mono">
+          {language.code}
+        </Badge>
+      ))}
+    </span>
   )
 }
 
@@ -99,6 +118,13 @@ function useProjectMemberActions(): ResourceAction<ProjectMember>[] {
   }
 
   return [
+    {
+      key: 'assign-languages',
+      label: 'Assign languages',
+      icon: LanguageSquareIcon,
+      isAvailable: members => members.length === 1 && members[0]!.role === 'translator',
+      onSelect: ([member]) => void assignLanguagesDialog.open(`assign-languages-${member!.id}`, {member: member!}),
+    },
     {
       key: 'change-role',
       label: 'Change role',

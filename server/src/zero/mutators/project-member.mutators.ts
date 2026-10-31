@@ -10,15 +10,53 @@ import {orNotFound} from '../util/rows'
 
 const ProjectRole = z.enum(projectRoles)
 
-const MemberAddSchema = z.object({id: z.uuid(), projectId: z.uuid(), userId: z.uuid(), role: ProjectRole})
+/** Languages a translator may edit; each assignment row gets a client-generated id. */
+const LanguageAssignments = z
+  .array(z.object({id: z.uuid(), languageId: z.uuid()}))
+  .max(200)
+  .default([])
+
+const MemberAddSchema = z.object({
+  id: z.uuid(),
+  projectId: z.uuid(),
+  userId: z.uuid(),
+  role: ProjectRole,
+  languageAssignments: LanguageAssignments,
+})
 const MemberChangeRoleSchema = z.object({id: z.uuid(), role: ProjectRole})
+const MemberSetLanguagesSchema = z.object({id: z.uuid(), languageAssignments: LanguageAssignments})
 
 export const projectMembers = {
   add: defineMutator(MemberAddSchema, async ({ctx, tx, args}) => {
     assertIsUser(ctx)
     await assertProjectRole({tx, ctx, projectId: args.projectId, required: 'maintainer'})
     await assertIsWorkspaceMember(tx, {organizationId: ctx.organization.id, userId: args.userId})
-    await tx.mutate.projectMember.insert({...args, organizationId: ctx.organization.id})
+    const {languageAssignments, ...member} = args
+    const membership = {...member, organizationId: ctx.organization.id}
+    await tx.mutate.projectMember.insert(membership)
+    await assignLanguages(tx, {membership, languageAssignments})
+  }),
+
+  /** Replaces the languages a member may translate; rows for languages that stay assigned are kept. */
+  setLanguages: defineMutator(MemberSetLanguagesSchema, async ({ctx, tx, args}) => {
+    assertIsUser(ctx)
+    const membership = orNotFound(await tx.run(zql.projectMember.where('id', args.id).one()), 'Project member')
+    await assertProjectRole({tx, ctx, projectId: membership.projectId, required: 'maintainer'})
+
+    const current = await tx.run(zql.projectMemberLanguage.where('projectMemberId', membership.id))
+    const requestedLanguageIds = new Set(args.languageAssignments.map(assignment => assignment.languageId))
+    const currentLanguageIds = new Set(current.map(assignment => assignment.languageId))
+
+    for (const assignment of current) {
+      if (!requestedLanguageIds.has(assignment.languageId))
+        await tx.mutate.projectMemberLanguage.delete({id: assignment.id})
+    }
+    await assignLanguages(tx, {
+      membership,
+      languageAssignments: args.languageAssignments.filter(
+        assignment => !currentLanguageIds.has(assignment.languageId)
+      ),
+    })
   }),
 
   changeRole: defineMutator(MemberChangeRoleSchema, async ({ctx, tx, args}) => {
@@ -40,6 +78,47 @@ export const projectMembers = {
     }
     await tx.mutate.projectMember.delete({id: args.id})
   }),
+}
+
+interface LanguageAssignment {
+  id: string
+  languageId: string
+}
+
+async function assignLanguages(
+  tx: Transaction,
+  {
+    membership,
+    languageAssignments,
+  }: {
+    membership: {id: string; projectId: string; organizationId: string}
+    languageAssignments: LanguageAssignment[]
+  }
+) {
+  await assertLanguagesInProject(tx, {
+    projectId: membership.projectId,
+    languageIds: languageAssignments.map(assignment => assignment.languageId),
+  })
+
+  for (const assignment of languageAssignments) {
+    await tx.mutate.projectMemberLanguage.insert({
+      id: assignment.id,
+      organizationId: membership.organizationId,
+      projectId: membership.projectId,
+      projectMemberId: membership.id,
+      languageId: assignment.languageId,
+    })
+  }
+}
+
+async function assertLanguagesInProject(
+  tx: Transaction,
+  {projectId, languageIds}: {projectId: string; languageIds: string[]}
+) {
+  if (tx.location !== 'server' || languageIds.length === 0) return
+  const languages = await tx.run(zql.language.where('projectId', projectId).where('id', 'IN', languageIds))
+  if (languages.length !== new Set(languageIds).size)
+    throw new ZeroError('Some languages are not part of this project.')
 }
 
 async function assertIsWorkspaceMember(

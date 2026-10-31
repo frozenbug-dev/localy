@@ -21,7 +21,7 @@ export const projectQueries = {
       .where('slug', args.slug)
       .related('languages', languages => languages.orderBy('isBase', 'desc').orderBy('code', 'asc'))
       .related('namespaces', namespaces => namespaces.orderBy('name', 'asc'))
-      .related('members', members => members.where('userId', ctx.user.id))
+      .related('members', members => members.where('userId', ctx.user.id).related('assignedLanguages'))
       .one()
   }),
 }
