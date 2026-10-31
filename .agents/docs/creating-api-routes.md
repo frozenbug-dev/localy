@@ -22,6 +22,7 @@ Define the endpoint schema with `createRoute()` from `@hono/zod-openapi`, then m
 ```ts
 // server/src/routes/users/upload-profile-picture.route.ts
 import {createRoute, z} from '@hono/zod-openapi'
+
 import {createHono} from '../../lib/util/hono'
 import {Users} from '../../verticals/users'
 

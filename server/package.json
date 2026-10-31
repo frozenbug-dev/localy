@@ -51,6 +51,7 @@
     "@scalar/hono-api-reference": "^0.12.17",
     "@sindresorhus/slugify": "^3.0.1",
     "better-auth": "catalog:",
+    "better-call": "1.4.4",
     "citty": "^0.2.2",
     "croner": "^10.0.1",
     "drizzle-kit": "^0.31.11",

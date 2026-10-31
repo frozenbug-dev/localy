@@ -155,6 +155,7 @@ This runs `drizzle-zero generate` which reads the Drizzle schema, reads `drizzle
 
 ```ts
 import {drizzleZeroConfig} from 'drizzle-zero'
+
 import * as drizzleSchema from './schema'
 
 export default drizzleZeroConfig(drizzleSchema, {

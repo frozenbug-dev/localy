@@ -107,6 +107,7 @@ Server mutators allow overriding client mutators with server-specific logic (e.g
 ```ts
 // server/src/verticals/zero/server-mutators.ts
 import {defineMutators} from '@rocicorp/zero'
+
 import {mutators as clientMutators} from '../../zero/mutators'
 
 export const serverMutators = defineMutators(clientMutators, {

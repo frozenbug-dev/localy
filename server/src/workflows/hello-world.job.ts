@@ -16,8 +16,8 @@ const helloWorld = defineWorkflow(
   }
 )
 
-export async function runHelloWorld() {
-  return ow.runWorkflow(helloWorld.spec, {}, {})
+export async function runHelloWorld(): Promise<void> {
+  await ow.runWorkflow(helloWorld.spec, {}, {})
 }
 
 export default function () {

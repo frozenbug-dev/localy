@@ -166,6 +166,7 @@ export const auth = betterAuth({
     },
     database: {
       generateId: false,
+      joins: true,
     },
   },
 
@@ -177,10 +178,6 @@ export const auth = betterAuth({
     max: 100,
     // TODO: we might want to use redis/valkey to store rate limit info
     // https://www.better-auth.com/docs/concepts/rate-limit#storage
-  },
-
-  experimental: {
-    joins: true,
   },
 
   hooks: {
