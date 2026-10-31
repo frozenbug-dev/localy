@@ -42,3 +42,4 @@ yarn-error.log*
 
 # Playwright MCP screenshots and logs
 .playwright-mcp
+.vitest

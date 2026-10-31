@@ -7,13 +7,13 @@ import * as z from 'zod'
 import {useAppForm} from '#/components/form'
 import {Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from '#/components/ui/dialog'
 import {createOverlay, type CreateOverlayProps} from '#/hooks/use-overlay.tsx'
+import {isLanguageCode, languageFieldsFor} from '#/lib/locales'
 import {useZero} from '#/lib/zero/use-zero'
 
 const CreateProjectSchema = z.object({
   name: z.string().trim().min(1, 'Name is required.'),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes.'),
-  baseLanguageCode: z.string().trim().min(2, 'Use a code like en or de-AT.'),
-  baseLanguageName: z.string().trim().min(1, 'Language name is required.'),
+  baseLanguage: z.string().refine(isLanguageCode, 'Pick the base language.'),
 })
 
 function CreateProjectDialog({open, onOpenChange, onExitComplete}: CreateOverlayProps) {
@@ -21,7 +21,7 @@ function CreateProjectDialog({open, onOpenChange, onExitComplete}: CreateOverlay
   const navigate = useNavigate()
   const {mutators, attemptMutation} = useZero()
 
-  const defaultValues = useMemo(() => ({name: '', slug: '', baseLanguageCode: 'en', baseLanguageName: 'English'}), [])
+  const defaultValues = useMemo(() => ({name: '', slug: '', baseLanguage: 'en'}), [])
 
   const form = useAppForm({
     defaultValues,
@@ -33,7 +33,7 @@ function CreateProjectDialog({open, onOpenChange, onExitComplete}: CreateOverlay
           name: value.name,
           slug: value.slug,
           creatorProjectMemberId: uuidv7(),
-          baseLanguage: {id: uuidv7(), code: value.baseLanguageCode, name: value.baseLanguageName},
+          baseLanguage: {id: uuidv7(), ...languageFieldsFor(value.baseLanguage)},
         }),
         async () => true
       )
@@ -74,14 +74,11 @@ function CreateProjectDialog({open, onOpenChange, onExitComplete}: CreateOverlay
             {field => <field.TextField label="Slug" placeholder="mobile-app" />}
           </form.AppField>
 
-          <div className="grid grid-cols-[6rem_1fr] gap-3">
-            <form.AppField name="baseLanguageCode">
-              {field => <field.TextField label="Base language" placeholder="en" />}
-            </form.AppField>
-            <form.AppField name="baseLanguageName">
-              {field => <field.TextField label="Language name" placeholder="English" />}
-            </form.AppField>
-          </div>
+          <form.AppField name="baseLanguage">
+            {field => (
+              <field.LocaleField label="Base language" helpText="Other languages are translated from this one." />
+            )}
+          </form.AppField>
 
           <form.FormError />
           <DialogFooter>

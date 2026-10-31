@@ -3,6 +3,7 @@ import {createFormHook} from '@tanstack/react-form'
 import {CheckboxField} from './checkbox-field'
 import {fieldContext, formContext} from './form-context'
 import {FormError} from './form-error'
+import {LocaleField} from './locale-field'
 import {SelectField} from './select-field'
 import {SlugField} from './slug-field'
 import {SubmitButton} from './submit'
@@ -13,6 +14,7 @@ import {TextareaField} from './textarea-field'
 const {useAppForm, withForm, withFieldGroup} = createFormHook({
   fieldComponents: {
     CheckboxField,
+    LocaleField,
     TextField,
     TextareaField,
     SelectField,
@@ -35,6 +37,7 @@ export {useFieldContext, useFormContext, useFormErrors} from './form-context'
 
 export {CheckboxField} from './checkbox-field'
 export {FormError} from './form-error'
+export {LocaleField} from './locale-field'
 export {SelectField, type SelectFieldOption} from './select-field'
 export {SlugField} from './slug-field'
 export {SubmitButton} from './submit'

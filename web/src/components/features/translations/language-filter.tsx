@@ -1,6 +1,7 @@
 import type {Key} from 'react-aria-components'
 import type {Language} from 'server/zero/schema'
 
+import {LanguageFlag} from '#/components/blocks/language-flag'
 import {Select, SelectItem, SelectSearchContent, SelectTrigger, SelectValue} from '#/components/ui/select'
 import {pluralize} from '#/lib/utils'
 
@@ -32,6 +33,7 @@ export function LanguageFilter() {
       <SelectSearchContent className="min-w-56" searchPlaceholder="Search languages…">
         {project.languages.map(language => (
           <SelectItem key={language.id} id={language.code} textValue={`${language.name} ${language.code}`}>
+            <LanguageFlag code={language.code} className="self-center" />
             {language.name}
             <span className="text-muted-foreground ml-auto self-center font-mono text-xs">{language.code}</span>
           </SelectItem>

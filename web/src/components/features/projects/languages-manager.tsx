@@ -5,11 +5,13 @@ import type {Language} from 'server/zero/schema'
 import {uuidv7} from 'uuidv7'
 import * as z from 'zod'
 
+import {LanguageFlag} from '#/components/blocks/language-flag'
 import {RowActionsMenu} from '#/components/blocks/row-actions-menu'
 import {useAppForm} from '#/components/form'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
 import {DropdownMenuItem} from '#/components/ui/dropdown-menu'
+import {isLanguageCode, languageFieldsFor} from '#/lib/locales'
 import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from './current-project'
@@ -25,7 +27,7 @@ export function LanguagesManager() {
           <LanguageRow key={language.id} language={language} />
         ))}
       </ul>
-      <AddLanguageForm projectId={project.id} />
+      <AddLanguageForm projectId={project.id} existingCodes={project.languages.map(language => language.code)} />
     </div>
   )
 }
@@ -47,6 +49,7 @@ function LanguageRow({language}: {language: Language}) {
 
   return (
     <li className="flex h-9 items-center gap-2 px-3 text-sm">
+      <LanguageFlag code={language.code} />
       <span className="text-muted-foreground w-14 font-mono text-xs">{language.code}</span>
       <span className="flex-1 truncate">{language.name}</span>
       {language.isBase && <Badge variant="outline">Base</Badge>}
@@ -69,23 +72,19 @@ function LanguageRow({language}: {language: Language}) {
 }
 
 const AddLanguageSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/, 'Use a code like en or de-AT.'),
-  name: z.string().trim().min(1, 'Name is required.'),
+  code: z.string().refine(isLanguageCode, 'Pick a language or type a code like de-AT.'),
 })
 
-function AddLanguageForm({projectId}: {projectId: string}) {
+function AddLanguageForm({projectId, existingCodes}: {projectId: string; existingCodes: string[]}) {
   const {mutators, attemptMutation} = useZero()
   const codeInputRef = useRef<HTMLInputElement>(null)
 
   const form = useAppForm({
-    defaultValues: {code: '', name: ''},
+    defaultValues: {code: ''},
     validators: {onSubmit: AddLanguageSchema},
     async onSubmit({value, formApi}) {
       const added = await attemptMutation(
-        mutators.languages.create({id: uuidv7(), projectId, code: value.code, name: value.name}),
+        mutators.languages.create({id: uuidv7(), projectId, ...languageFieldsFor(value.code)}),
         async () => true
       )
       if (!added) return
@@ -96,7 +95,7 @@ function AddLanguageForm({projectId}: {projectId: string}) {
 
   return (
     <form
-      className="grid grid-cols-[6rem_1fr_auto] items-start gap-2"
+      className="grid grid-cols-[1fr_auto] items-start gap-2"
       onSubmit={event => {
         event.preventDefault()
         void form.handleSubmit()
@@ -104,10 +103,15 @@ function AddLanguageForm({projectId}: {projectId: string}) {
     >
       <form.AppForm>
         <form.AppField name="code">
-          {field => <field.TextField ref={codeInputRef} label="Code" hideLabel placeholder="de-AT" />}
-        </form.AppField>
-        <form.AppField name="name">
-          {field => <field.TextField label="Name" hideLabel placeholder="German (Austria)" />}
+          {field => (
+            <field.LocaleField
+              ref={codeInputRef}
+              label="Language"
+              hideLabel
+              placeholder="Add a language…"
+              excludedCodes={existingCodes}
+            />
+          )}
         </form.AppField>
         <form.SubmitButton variant="outline">Add</form.SubmitButton>
       </form.AppForm>
