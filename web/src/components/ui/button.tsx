@@ -19,10 +19,10 @@ const buttonVariants = tv({
   ],
   variants: {
     variant: {
-      default: ['border-primary-border bg-primary text-primary-foreground', 'hover:bg-primary/80'],
+      default: ['border-primary-border bg-primary text-primary-foreground shadow-xs', 'hover:bg-primary/90'],
       outline: [
-        'border-input bg-background text-foreground dark:bg-input/30',
-        'hover:border-input-hover hover:text-foreground dark:hover:bg-input/50',
+        'border-input bg-background text-foreground shadow-xs shadow-black/[0.03] dark:bg-input/30',
+        'hover:border-input-hover hover:bg-muted hover:text-foreground dark:hover:bg-input/50',
         'aria-expanded:bg-muted aria-expanded:text-foreground',
       ],
       secondary: [

@@ -6,7 +6,7 @@ const textarea = tv({
   base: [
     'flex field-sizing-content min-h-16 w-full rounded-lg',
     'border border-input hover:border-input-hover',
-    'bg-input/20 dark:bg-input/30',
+    'bg-background shadow-xs shadow-black/3 dark:bg-input/30',
     'text-sm md:text-sm/relaxed',
     'transition-colors outline-none',
     'placeholder:text-muted-foreground',

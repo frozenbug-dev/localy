@@ -39,7 +39,7 @@ export function SidebarCollapsible({
               icon={ArrowDown01Icon}
               size={8}
               strokeWidth={2}
-              className="text-muted-foreground shrink-0 -rotate-90 transition-transform duration-150 group-data-panel-open/menu-button:rotate-0"
+              className="text-muted-foreground/70 shrink-0 -rotate-90 transition-transform duration-150 group-data-panel-open/menu-button:rotate-0"
             />
           </CollapsibleTrigger>
         </SidebarMenuItem>

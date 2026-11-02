@@ -6,7 +6,7 @@ const input = tv({
   base: [
     'w-full min-w-0 rounded-md py-0.5',
     'border border-input hover:border-input-hover',
-    'bg-input/20 dark:bg-input/30',
+    'bg-background shadow-xs shadow-black/[0.03] dark:bg-input/30',
     'text-sm md:text-sm/relaxed',
     'transition-colors outline-none',
     'placeholder:text-muted-foreground',

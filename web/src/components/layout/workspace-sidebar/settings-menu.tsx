@@ -1,8 +1,9 @@
-import {AccountSetting01Icon, Add01Icon, Login01Icon, Logout01Icon} from '@hugeicons/core-free-icons'
+import {AccountSetting01Icon, Add01Icon, Login01Icon, Logout01Icon, UnfoldMoreIcon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useMutation, useQuery} from '@tanstack/react-query'
 import {useRouteContext} from '@tanstack/react-router'
 
+import {WorkspaceAvatar} from '#/components/blocks/workspace-avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -103,19 +104,18 @@ function OrgSwitcher() {
 
 export function SettingsMenu() {
   const {session} = useRouteContext({from: '/$workspace'})
+  const {workspaces} = useWorkspaces()
+  const workspaceName =
+    workspaces?.find(workspace => workspace.id === session.organization.id)?.name ?? session.organization.slug
 
   const {signOut} = useSignOut()
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={props => <SidebarMenuButton {...props} className="h-auto! py-2!" />}>
-        <img
-          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(session.organization.slug)}&background=random&size=200`}
-          className="size-5 rounded-full"
-        />
-        <div className="flex flex-col gap-0.5 leading-none">
-          <span className="font-medium">{session.organization.slug}</span>
-        </div>
+      <DropdownMenuTrigger render={props => <SidebarMenuButton {...props} className="h-auto! py-1.5!" />}>
+        <WorkspaceAvatar name={workspaceName} size="sm" />
+        <span className="truncate font-semibold text-sidebar-foreground">{workspaceName}</span>
+        <HugeiconsIcon icon={UnfoldMoreIcon} strokeWidth={2} className="ml-auto size-3.5! text-muted-foreground" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-56" side="right" sideOffset={12} align="start">

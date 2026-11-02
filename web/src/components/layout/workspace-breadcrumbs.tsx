@@ -26,9 +26,9 @@ export function WorkspaceBreadcrumbs() {
       <BreadcrumbList>
         {crumbs.map((crumb, index) => (
           <Fragment key={crumb}>
-            {index > 0 && <BreadcrumbSeparator />}
+            {index > 0 && <BreadcrumbSeparator className="text-muted-foreground/50">/</BreadcrumbSeparator>}
             <BreadcrumbItem>
-              <BreadcrumbPage className={index < crumbs.length - 1 ? 'text-muted-foreground' : undefined}>
+              <BreadcrumbPage className={index < crumbs.length - 1 ? 'text-muted-foreground' : 'font-medium'}>
                 {crumb}
               </BreadcrumbPage>
             </BreadcrumbItem>

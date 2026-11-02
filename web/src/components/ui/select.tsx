@@ -29,7 +29,7 @@ import {InputGroup, InputGroupAddon, InputGroupInput} from './input-group'
 const selectStyles = tv({
   slots: {
     trigger: [
-      'flex w-full items-center justify-between gap-1.5 rounded-lg border border-input hover:border-input-hover bg-transparent py-2 pr-2 pl-2.5',
+      'flex w-full items-center justify-between gap-1.5 rounded-lg border border-input hover:border-input-hover bg-background shadow-xs shadow-black/[0.03] py-2 pr-2 pl-2.5',
       'text-sm whitespace-nowrap transition-colors outline-none select-none',
       'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
       'disabled:cursor-not-allowed disabled:opacity-50',
@@ -54,7 +54,7 @@ const selectStyles = tv({
     group: 'scroll-my-1',
     label: 'px-1.5 py-1 text-xs text-muted-foreground select-none',
     item: [
-      'relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none',
+      'relative flex w-full cursor-default items-center gap-4 rounded-md py-1 pr-2 pl-2 text-sm outline-hidden select-none',
       'focus:bg-accent focus:text-accent-foreground',
       'not-data-[variant=destructive]:focus:**:text-accent-foreground',
       'data-focused:bg-accent data-focused:text-accent-foreground',
@@ -66,6 +66,10 @@ const selectStyles = tv({
     separator: 'pointer-events-none -mx-1 my-1 h-px bg-border',
     value: 'flex flex-1 text-left data-placeholder:text-muted-foreground',
     inputWrapper: 'p-1 pb-0',
+    searchInput: [
+      'h-7 border-transparent bg-transparent shadow-none hover:border-transparent dark:bg-transparent',
+      'has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0',
+    ],
   },
   variants: {
     size: {
@@ -158,7 +162,7 @@ function SelectPopover({
 function SelectContent({
   className,
   children,
-  placement = 'bottom',
+  placement = 'bottom start',
   offset = 4,
   crossOffset = 0,
   ...props
@@ -167,7 +171,13 @@ function SelectContent({
   children?: React.ReactNode
 }) {
   return (
-    <SelectPopover className={className} placement={placement} offset={offset} crossOffset={crossOffset} {...props}>
+    <SelectPopover
+      className={cn('w-max min-w-(--trigger-width)', className)}
+      placement={placement}
+      offset={offset}
+      crossOffset={crossOffset}
+      {...props}
+    >
       <SelectList>{children}</SelectList>
     </SelectPopover>
   )
@@ -179,10 +189,10 @@ function SelectList<T extends object>({className, ...props}: ListBoxProps<T>) {
 }
 
 function SelectInput({className, placeholder, ...props}: SearchFieldProps & {placeholder?: string}) {
-  const {inputWrapper} = selectStyles()
+  const {inputWrapper, searchInput} = selectStyles()
   return (
     <SearchField {...props} autoFocus data-slot="select-input-wrapper" className={cn(inputWrapper(), className)}>
-      <InputGroup>
+      <InputGroup className={searchInput()}>
         <InputGroupInput
           data-slot="select-input"
           placeholder={placeholder}
@@ -245,7 +255,7 @@ function SelectItem({className, children, ...props}: React.ComponentProps<typeof
       {composeRenderProps(children, (children, {isSelected}) => (
         <>
           <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">{children}</span>
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+          <span className="pointer-events-none flex size-4 shrink-0 items-center justify-center">
             {isSelected ? <CheckIcon className="pointer-events-none" /> : null}
           </span>
         </>

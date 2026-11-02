@@ -11,8 +11,9 @@ const resourceItem = tv({
     'transition-colors duration-100',
   ],
   variants: {
-    isHighlighted: {true: 'bg-muted/60 duration-0'},
-    isSelected: {true: 'bg-primary/5'},
+    isHighlighted: {true: 'bg-muted duration-0'},
+    // A tint plus a 2px brand bar on the left edge, so selected rows stand out in long lists.
+    isSelected: {true: 'bg-primary/[0.06] shadow-[inset_2px_0_0_var(--color-primary)]'},
   },
   compoundVariants: [{isHighlighted: true, isSelected: true, class: 'bg-primary/10'}],
 })
@@ -54,7 +55,7 @@ function StaticResourceItem({onClick, className, children}: Omit<ResourceItemPro
       onClick={onClick}
       // Hovering a static row inside a list must not leave the previous row's hover highlight behind.
       onPointerMove={() => list?.selection.clearPointerHighlight()}
-      className={resourceItem({className: cn('hover:bg-muted/60', className)})}
+      className={resourceItem({className: cn('hover:bg-muted', className)})}
     >
       <span className="size-4 shrink-0" />
       {children}
@@ -115,7 +116,7 @@ interface ResourceItemNameProps {
 export function ResourceItemName({title, description, className}: ResourceItemNameProps) {
   return (
     <div className={cn('flex min-w-0 flex-1 flex-col', className)}>
-      <span className="truncate font-medium">{title}</span>
+      <span className="truncate text-sm font-medium">{title}</span>
       {description && <span className="text-muted-foreground truncate text-xs">{description}</span>}
     </div>
   )
@@ -124,7 +125,9 @@ export function ResourceItemName({title, description, className}: ResourceItemNa
 /** Right-aligned metadata (status, avatars, dates). */
 export function ResourceItemEnd({className, children}: {className?: string; children: ReactNode}) {
   return (
-    <div className={cn('text-muted-foreground ml-auto flex shrink-0 items-center gap-4 text-xs', className)}>
+    <div
+      className={cn('text-muted-foreground ml-auto flex shrink-0 items-center gap-4 text-xs tabular-nums', className)}
+    >
       {children}
     </div>
   )

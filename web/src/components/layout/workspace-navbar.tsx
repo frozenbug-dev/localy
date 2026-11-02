@@ -5,11 +5,9 @@ import {SidebarTrigger} from '#/components/ui/sidebar.tsx'
 
 export function WorkspaceNavbar() {
   return (
-    <header className="border-border flex h-12 shrink-0 items-center gap-2 border-b px-4">
-      <SidebarTrigger className="-ml-1" />
-      <div>
-        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-      </div>
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+      <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+      <Separator orientation="vertical" className="mr-1.5 self-center data-[orientation=vertical]:h-4" />
       <WorkspaceBreadcrumbs />
       <HeaderActionsSlot />
     </header>

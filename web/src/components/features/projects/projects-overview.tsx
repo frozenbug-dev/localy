@@ -1,10 +1,11 @@
-import {Add01Icon, Delete02Icon} from '@hugeicons/core-free-icons'
+import {Add01Icon, Delete02Icon, FolderLibraryIcon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useQuery} from '@rocicorp/zero/react'
 import {useNavigate, useParams} from '@tanstack/react-router'
 import {queries} from 'server/zero/queries'
 import type {ProjectListItem} from 'server/zero/schema'
 
+import {EmptyState} from '#/components/blocks/empty-state'
 import type {ResourceAction} from '#/components/blocks/resource-list/resource-actions'
 import {ResourceItem, ResourceItemEnd, ResourceItemName} from '#/components/blocks/resource-list/resource-item'
 import {ResourceList} from '#/components/blocks/resource-list/resource-list'
@@ -49,11 +50,15 @@ export function ProjectsOverview() {
         }
         empty={
           result.type !== 'unknown' && (
-            <p className="text-muted-foreground px-3 py-8 text-center text-sm">
-              {isWorkspaceAdmin
-                ? 'Create your first project to start translating.'
-                : 'You are not part of any project yet.'}
-            </p>
+            <EmptyState
+              icon={FolderLibraryIcon}
+              title="No projects yet"
+              description={
+                isWorkspaceAdmin
+                  ? 'Create your first project to start translating.'
+                  : 'You are not part of any project yet. Ask a workspace admin to add you.'
+              }
+            />
           )
         }
         renderItem={project => (

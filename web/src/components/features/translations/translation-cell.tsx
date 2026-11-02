@@ -50,12 +50,17 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
       aria-readonly={readOnly}
       onClick={startEditing}
       onKeyDown={onCellKeyDown}
-      className="focus-visible:ring-ring/50 relative min-w-0 cursor-text border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      className={cn(
+        'focus-visible:ring-ring/60 relative min-w-0 border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset',
+        readOnly ? 'cursor-default' : 'hover:bg-muted/40 cursor-text',
+        // Missing translations get a faint tint so gaps stand out while scanning a column.
+        !translation && 'bg-muted/25'
+      )}
     >
       {translation ? (
         <p className="line-clamp-3 break-words whitespace-pre-wrap">{translation.value}</p>
       ) : (
-        <span className="text-muted-foreground">—</span>
+        <span className="text-muted-foreground/70 text-xs">Missing</span>
       )}
       <AnimatePresence>
         {isEditing && (

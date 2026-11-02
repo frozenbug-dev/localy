@@ -1,3 +1,5 @@
+import {cn} from 'tailwind-variants'
+
 import {Hint} from '#/components/blocks/hint'
 
 interface ProjectProgressProps {
@@ -20,7 +22,10 @@ export function ProjectProgress({keyCount, translationCount, languageCount}: Pro
     <Hint label={label}>
       <span className="flex w-24 items-center gap-2" aria-label={`${percentage}% translated`}>
         <span className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
-          <span className="bg-primary block h-full rounded-full" style={{width: `${percentage}%`}} />
+          <span
+            className={cn('block h-full rounded-full', percentage === 100 ? 'bg-emerald-500' : 'bg-primary')}
+            style={{width: `${percentage}%`}}
+          />
         </span>
         <span className="text-foreground w-8 text-right tabular-nums">{percentage}%</span>
       </span>

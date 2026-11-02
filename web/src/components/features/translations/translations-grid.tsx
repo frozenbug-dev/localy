@@ -1,3 +1,4 @@
+import {Search01Icon} from '@hugeicons/core-free-icons'
 import {
   rowAttributes,
   useHistoryScrollState,
@@ -9,6 +10,11 @@ import {useCallback, useMemo, useRef, type CSSProperties} from 'react'
 import {queries, type KeyStart} from 'server/zero/queries'
 import type {Language, TranslationKey} from 'server/zero/schema'
 
+import {EmptyState} from '#/components/blocks/empty-state'
+import {LanguageFlag} from '#/components/blocks/language-flag'
+import {Badge} from '#/components/ui/badge'
+import {Skeleton} from '#/components/ui/skeleton'
+
 import {useCurrentProject} from '../projects/current-project'
 import {KeyCell} from './key-cell'
 import {NewKeyRow} from './new-key-row'
@@ -17,6 +23,9 @@ import {useGridKeyboardNavigation} from './use-grid-keyboard-navigation'
 import {useTranslationsSearch} from './use-translations-search'
 
 const ESTIMATED_ROW_HEIGHT = 36
+
+/** Opaque (the header is sticky), a shade of muted over the page so it reads as a header band. */
+const HEADER_CELL_BACKGROUND = 'bg-[color-mix(in_oklab,var(--color-muted)_60%,var(--color-background))]'
 
 function getRowKey(key: TranslationKey) {
   return key.id
@@ -92,7 +101,10 @@ export function TranslationsGrid() {
       className="min-h-0 flex-1 overflow-auto scroll-pt-9 text-sm"
     >
       <div role="row" className="bg-background sticky top-0 z-20 grid border-b" style={gridStyle}>
-        <div role="columnheader" className="bg-background sticky left-0 z-10 px-3 py-2 text-xs font-medium">
+        <div
+          role="columnheader"
+          className={`${HEADER_CELL_BACKGROUND} text-muted-foreground sticky left-0 z-10 flex items-center px-3 py-2 text-xs font-medium shadow-[1px_0_0_var(--color-border)]`}
+        >
           Key
         </div>
         {visibleLanguages.map(language => (
@@ -102,14 +114,18 @@ export function TranslationsGrid() {
 
       <div style={{height: spaceBefore}} />
       {rowsEmpty && complete ? (
-        <div className="text-muted-foreground flex h-32 items-center justify-center">No keys found</div>
+        <EmptyState
+          icon={Search01Icon}
+          title="No keys found"
+          description="Try another search, namespace or language filter."
+        />
       ) : (
         items.map(({index, key, row}) => (
           <div
             key={key}
             {...rowAttributes(index, key)}
             role="row"
-            className="hover:bg-muted/40 grid border-b transition-colors duration-100 hover:duration-0"
+            className="hover:bg-muted/30 grid border-b transition-colors duration-100 hover:duration-0"
             style={{...gridStyle, minHeight: ESTIMATED_ROW_HEIGHT}}
           >
             {row ? (
@@ -127,7 +143,10 @@ export function TranslationsGrid() {
                 ))}
               </>
             ) : (
-              <div className="text-muted-foreground col-span-full px-3 py-2">Loading…</div>
+              <div className="col-span-full flex items-center gap-3 px-3 py-2.5" aria-label="Loading">
+                <Skeleton className="h-3.5 w-48" />
+                <Skeleton className="h-3.5 w-72" />
+              </div>
             )}
           </div>
         ))
@@ -140,10 +159,18 @@ export function TranslationsGrid() {
 
 function LanguageColumnHeader({language}: {language: Language}) {
   return (
-    <div role="columnheader" className="flex items-center gap-1.5 border-l px-3 py-2 text-xs font-medium">
-      <span>{language.name}</span>
+    <div
+      role="columnheader"
+      className={`${HEADER_CELL_BACKGROUND} flex min-w-0 items-center gap-2 border-l px-3 py-2 text-xs`}
+    >
+      <LanguageFlag code={language.code} />
+      <span className="truncate font-medium">{language.name}</span>
       <span className="text-muted-foreground font-mono">{language.code}</span>
-      {language.isBase && <span className="text-muted-foreground">· base</span>}
+      {language.isBase && (
+        <Badge variant="outline" className="ml-auto h-4 px-1.5 text-[10px] font-medium">
+          Base
+        </Badge>
+      )}
     </div>
   )
 }

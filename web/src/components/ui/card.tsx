@@ -9,7 +9,7 @@ const card = tv({
       'group/card flex flex-col gap-4 overflow-hidden',
       'rounded-lg bg-card py-4',
       'text-sm/relaxed text-card-foreground',
-      'ring-1 ring-foreground/10',
+      'border shadow-xs shadow-black/[0.03]',
       'has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg',
     ],
     header: [
@@ -19,11 +19,15 @@ const card = tv({
       'has-data-[slot=card-description]:grid-rows-[auto_auto]',
       '[.border-b]:pb-4',
     ],
-    title: ['font-heading text-base font-medium'],
+    title: ['font-heading text-sm font-semibold'],
     description: ['text-sm/relaxed text-muted-foreground'],
     action: ['col-start-2 row-span-2 row-start-1 self-start justify-self-end -mt-1'],
     content: ['px-4'],
-    footer: ['flex items-center rounded-b-lg px-4', '[.border-t]:pt-4'],
+    footer: [
+      'flex items-center rounded-b-lg px-4',
+      // With a top border the footer becomes a muted action strip that reaches the card's bottom edge.
+      '[.border-t]:-mb-4 [.border-t]:bg-muted/40 [.border-t]:py-3',
+    ],
   },
   variants: {
     size: {
@@ -50,7 +54,7 @@ const card = tv({
     {
       slots: ['footer'],
       size: 'sm',
-      class: ['[.border-t]:pt-3'],
+      class: ['[.border-t]:-mb-3 [.border-t]:py-2.5'],
     },
   ],
   defaultVariants: {

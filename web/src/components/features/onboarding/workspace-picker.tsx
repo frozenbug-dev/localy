@@ -4,6 +4,7 @@ import {Link} from '@tanstack/react-router'
 import type {ReactNode} from 'react'
 import {cn} from 'tailwind-variants'
 
+import {WorkspaceAvatar} from '#/components/blocks/workspace-avatar'
 import {Button} from '#/components/ui/button'
 import {Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle} from '#/components/ui/item'
 
@@ -50,7 +51,7 @@ export function WorkspacePicker({
               className={cn(invitation.id === highlightedInvitationId && 'border-primary bg-primary-surface-light')}
             >
               <ItemMedia>
-                <WorkspaceInitial name={invitation.organizationName} />
+                <WorkspaceAvatar name={invitation.organizationName} />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>{invitation.organizationName}</ItemTitle>
@@ -80,7 +81,7 @@ export function WorkspacePicker({
               render={props => <button {...props} type="button" onClick={() => onOpenWorkspace(workspace.id)} />}
             >
               <ItemMedia>
-                <WorkspaceInitial name={workspace.name} />
+                <WorkspaceAvatar name={workspace.name} />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>{workspace.name}</ItemTitle>
@@ -120,13 +121,5 @@ function PickerSection({title, children}: {title: string; children: ReactNode}) 
       <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
       <ItemGroup>{children}</ItemGroup>
     </section>
-  )
-}
-
-function WorkspaceInitial({name}: {name: string}) {
-  return (
-    <span className="flex size-8 items-center justify-center rounded-md bg-primary-surface text-sm font-semibold text-primary-border uppercase">
-      {name.trim().charAt(0)}
-    </span>
   )
 }

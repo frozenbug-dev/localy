@@ -26,7 +26,10 @@ export function ProjectsMenu() {
       open={isExpanded(project.slug)}
       onOpenChange={open => setExpanded(project.slug, open)}
     >
-      <SidebarSubMenu items={projectMenuItems(workspace!, project)} className="ml-4 border-l pl-1.5" />
+      <SidebarSubMenu
+        items={projectMenuItems(workspace!, project)}
+        className="ml-4 border-l border-sidebar-border pl-1.5"
+      />
     </SidebarCollapsible>
   ))
 }

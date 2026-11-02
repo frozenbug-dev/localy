@@ -27,7 +27,7 @@ export function LanguageFilter() {
       value={visibleLanguages.map(language => language.code)}
       onChange={onChange}
     >
-      <SelectTrigger size="sm" className="min-w-36">
+      <SelectTrigger size="sm" className="min-w-36 text-xs">
         <SelectValue>{() => selectionLabel(visibleLanguages, project.languages.length)}</SelectValue>
       </SelectTrigger>
       <SelectSearchContent className="min-w-56" searchPlaceholder="Search languages…">

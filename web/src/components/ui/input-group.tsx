@@ -19,7 +19,7 @@ const inputGroup = tv({
     root: [
       'group/input-group relative flex w-full min-w-0 items-center',
       'rounded-lg border border-input hover:border-input-hover',
-      'bg-input/20 dark:bg-input/30',
+      'bg-background shadow-xs shadow-black/[0.03] dark:bg-input/30',
       'transition-colors outline-none',
       'has-disabled:opacity-50',
       'has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30',

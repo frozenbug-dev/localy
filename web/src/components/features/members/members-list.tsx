@@ -11,6 +11,7 @@ import {useCallback, useRef, type CSSProperties} from 'react'
 import {queries, type MemberStart} from 'server/zero/queries'
 import type {Member} from 'server/zero/schema'
 
+import {EmptyState} from '#/components/blocks/empty-state'
 import {RowActionsMenu} from '#/components/blocks/row-actions-menu'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
@@ -94,7 +95,7 @@ export function MembersList() {
         <div>
           <div style={{height: spaceBefore}} />
           {rowsEmpty && complete ? (
-            <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">No members found</div>
+            <EmptyState icon={UserMultiple02Icon} title="No members found" />
           ) : (
             items.map(({index, key, row}) => (
               <div key={key} {...rowAttributes(index, key)} className="border-b last:border-b-0">

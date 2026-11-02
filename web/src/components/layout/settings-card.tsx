@@ -14,13 +14,22 @@ interface SettingsCardProps {
 
 export function SettingsCard({title, description, footer, variant = 'default', children}: SettingsCardProps) {
   return (
-    <Card className={cn(variant === 'destructive' && 'ring-destructive/30')}>
+    <Card className={cn(variant === 'destructive' && 'border-destructive/30')}>
       <CardHeader>
         <CardTitle className={cn(variant === 'destructive' && 'text-destructive')}>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>{children}</CardContent>
-      {footer && <CardFooter className="justify-end gap-2 border-t">{footer}</CardFooter>}
+      {footer && (
+        <CardFooter
+          className={cn(
+            'justify-end gap-2 border-t',
+            variant === 'destructive' && 'border-destructive/20 bg-destructive/5'
+          )}
+        >
+          {footer}
+        </CardFooter>
+      )}
     </Card>
   )
 }

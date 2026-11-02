@@ -19,15 +19,15 @@ export function KeyCell({translationKey, rowKey}: {translationKey: TranslationKe
   return (
     <div
       {...gridCellAttributes(rowKey, 0)}
-      className="bg-background group/key focus-visible:ring-ring/50 sticky left-0 z-10 flex min-w-0 items-start gap-2 px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      className="bg-background group/key focus-visible:ring-ring/60 sticky left-0 z-10 flex min-w-0 items-start gap-2 px-3 py-2 shadow-[1px_0_0_var(--color-border)] outline-none focus-visible:ring-2 focus-visible:ring-inset"
     >
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-mono text-xs" title={translationKey.name}>
+          <span className="text-foreground truncate font-mono text-xs" title={translationKey.name}>
             {translationKey.name}
           </span>
           {translationKey.namespace && (
-            <Badge variant="outline" className="h-4 px-1 text-[10px]">
+            <Badge variant="secondary" className="text-muted-foreground h-4 px-1 text-[10px]">
               {translationKey.namespace.name}
             </Badge>
           )}

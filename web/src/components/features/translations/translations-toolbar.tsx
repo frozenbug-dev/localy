@@ -1,4 +1,4 @@
-import {Add01Icon, Globe02Icon, Search01Icon} from '@hugeicons/core-free-icons'
+import {Add01Icon, Search01Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useDebouncedCallback} from '@tanstack/react-pacer'
 
@@ -11,12 +11,11 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '#/c
 import {useCurrentProject} from '../projects/current-project'
 import {keyDialog} from './key-dialog'
 import {LanguageFilter} from './language-filter'
-import {manageLanguagesDialog} from './manage-languages-dialog'
 import {useTranslationsSearch} from './use-translations-search'
 
 const ALL_NAMESPACES = 'all'
 
-/** Filters in the sub-header (search on the right); "Languages" and "New key" go to the page header. */
+/** Filters in the sub-header (search on the right); "New key" goes to the page header. */
 export function TranslationsToolbar() {
   const {project, can} = useCurrentProject()
   const {search, updateSearch} = useTranslationsSearch()
@@ -26,10 +25,6 @@ export function TranslationsToolbar() {
     <>
       {can('maintainer') && (
         <HeaderActions>
-          <Button variant="ghost" size="sm" onPress={() => void manageLanguagesDialog.open('manage-languages', {})}>
-            <HugeiconsIcon icon={Globe02Icon} strokeWidth={2} />
-            Languages
-          </Button>
           <Button
             size="sm"
             onPress={() =>
@@ -50,6 +45,7 @@ export function TranslationsToolbar() {
             </InputGroupAddon>
             <InputGroupInput
               aria-label="Search keys"
+              className="text-xs"
               placeholder="Search keys…"
               defaultValue={search.q}
               onChange={event => updateSearchQuery(event.target.value)}
@@ -64,7 +60,7 @@ export function TranslationsToolbar() {
             updateSearch({ns: value === ALL_NAMESPACES ? undefined : (String(value) as typeof search.ns)})
           }
         >
-          <SelectTrigger size="sm" className="min-w-36">
+          <SelectTrigger size="sm" className="min-w-36 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

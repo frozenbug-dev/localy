@@ -34,7 +34,7 @@ export function ResourceActionBar<Item>(props: ResourceActionBarProps<Item>) {
             animate={{opacity: 1, y: 0}}
             exit={hidden}
             transition={prefersReducedMotion ? {duration: 0} : {type: 'spring', bounce: 0, duration: 0.25}}
-            className="bg-popover text-popover-foreground ring-foreground/10 pointer-events-auto flex items-center gap-1 rounded-xl p-1.5 text-sm shadow-lg ring-1"
+            className="bg-popover text-popover-foreground border-border-strong pointer-events-auto flex items-center gap-1 rounded-xl border p-1.5 text-sm shadow-lg shadow-black/10"
           >
             <ActionBarContent {...props} />
           </motion.div>
