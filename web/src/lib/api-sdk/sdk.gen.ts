@@ -12,10 +12,14 @@ import {client} from './client.gen'
 import type {
   CreatePublishTargetData,
   CreatePublishTargetResponses,
+  DownloadTranslationImportExampleData,
+  DownloadTranslationImportExampleResponses,
   GetPublishTargetData,
   GetPublishTargetResponses,
   ImportMembersData,
   ImportMembersResponses,
+  ImportTranslationsData,
+  ImportTranslationsResponses,
   PublishProjectData,
   PublishProjectResponses,
   UpdatePublishTargetData,
@@ -150,4 +154,35 @@ export const publishProject = <ThrowOnError extends boolean = false>(
   (options.client ?? client).post<PublishProjectResponses, unknown, ThrowOnError>({
     url: '/api/projects/{projectId}/publish',
     ...options,
+  })
+
+/**
+ * Download translations import example
+ *
+ * A zip of example files laid out the way the import expects them; it imports unchanged.
+ */
+export const downloadTranslationImportExample = <ThrowOnError extends boolean = false>(
+  options?: Options<DownloadTranslationImportExampleData, ThrowOnError>
+): RequestResult<DownloadTranslationImportExampleResponses, unknown, ThrowOnError> =>
+  (options?.client ?? client).get<DownloadTranslationImportExampleResponses, unknown, ThrowOnError>({
+    url: '/api/projects/translations/import/example.zip',
+    ...options,
+  })
+
+/**
+ * Import translations
+ *
+ * Imports JSON files laid out like the published files (`en.json`, `common/en.json`), loose or in zip archives. Missing languages, namespaces and keys are created; imported values overwrite existing translations.
+ */
+export const importTranslations = <ThrowOnError extends boolean = false>(
+  options: Options<ImportTranslationsData, ThrowOnError>
+): RequestResult<ImportTranslationsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<ImportTranslationsResponses, unknown, ThrowOnError>({
+    ...formDataBodySerializer,
+    url: '/api/projects/{projectId}/translations/import',
+    ...options,
+    headers: {
+      'Content-Type': null,
+      ...options.headers,
+    },
   })

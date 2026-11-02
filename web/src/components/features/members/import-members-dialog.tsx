@@ -2,6 +2,7 @@ import {Upload02Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useRef, type ChangeEvent} from 'react'
 
+import {ResultStat} from '#/components/blocks/result-stat'
 import {createOverlay, type CreateOverlayProps} from '#/hooks/use-overlay.tsx'
 import {useImportMembers} from '#/lib/api/members'
 
@@ -117,15 +118,6 @@ function ImportMembersDialog({open, onOpenChange, onExitComplete}: CreateOverlay
         </Button>
       </DialogFooter>
     </Dialog>
-  )
-}
-
-function ResultStat({label, value}: {label: string; value: number}) {
-  return (
-    <div className="flex flex-col">
-      <span className="font-medium">{value}</span>
-      <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
   )
 }
 

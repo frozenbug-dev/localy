@@ -1,10 +1,7 @@
-/** A grid cell that hosts an editor: no padding of its own, inner shadow while focused. */
-export const editingCellClassName = 'bg-background flex flex-col focus-within:shadow-[inset_0_1px_6px_rgb(0_0_0/0.15)]'
-
 /**
  * An editor floating over its cell: anchored to the cell's top edge, at least as tall as the cell, and
  * growing downward without changing the row height. Sits above rows and the sticky key column (z-10)
- * but below the sticky header and quick-add row (z-20). The border is an outline because the drop
+ * but below the sticky header (z-20). The border is an outline because the drop
  * shadow is animated inline and would overwrite a `ring` (also a box-shadow).
  */
 export const floatingEditorClassName =

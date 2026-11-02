@@ -6,7 +6,8 @@ import type {Language, TranslationKey} from 'server/zero/schema'
 import {cn} from 'tailwind-variants'
 import {uuidv7} from 'uuidv7'
 
-import {Textarea} from '#/components/ui/textarea'
+import {IcuEditor} from '#/components/blocks/icu-editor'
+import {IcuMessage} from '#/components/blocks/icu-message'
 import {useZero} from '#/lib/zero/use-zero'
 
 import {cellInputClassName, floatingEditorClassName} from './grid-cell-styles'
@@ -32,9 +33,10 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
     setIsEditing(true)
   }
 
-  function stopEditing() {
+  function stopEditing({restoreFocus}: CloseOptions) {
     setIsEditing(false)
-    requestAnimationFrame(() => cellRef.current?.focus())
+    // The cell is where the editor was, so focusing it must never scroll the grid.
+    if (restoreFocus) requestAnimationFrame(() => cellRef.current?.focus({preventScroll: true}))
   }
 
   function onCellKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -58,7 +60,7 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
       )}
     >
       {translation ? (
-        <p className="line-clamp-3 break-words whitespace-pre-wrap">{translation.value}</p>
+        <IcuMessage value={translation.value} className="line-clamp-3 break-words whitespace-pre-wrap" />
       ) : (
         <span className="text-muted-foreground/70 text-xs">Missing</span>
       )}
@@ -106,7 +108,15 @@ interface TranslationEditorProps {
   language: Language
   initialValue: string
   translationId: string | undefined
-  onDone: () => void
+  onDone: (options: CloseOptions) => void
+}
+
+interface CloseOptions {
+  /**
+   * Back to the cell after closing from the keyboard (so arrow keys keep navigating), but not after a blur: focus
+   * already moved where the user clicked, and pulling it back would scroll to this cell.
+   */
+  restoreFocus: boolean
 }
 
 function TranslationEditor({translationKey, language, initialValue, translationId, onDone}: TranslationEditorProps) {
@@ -114,9 +124,8 @@ function TranslationEditor({translationKey, language, initialValue, translationI
   const [draft, setDraft] = useState(initialValue)
   const isFinished = useRef(false)
 
-  function save() {
+  function saveAndClose(options: CloseOptions) {
     if (isFinished.current) return
-    isFinished.current = true
 
     if (draft !== initialValue) {
       void attemptMutation(
@@ -129,29 +138,24 @@ function TranslationEditor({translationKey, language, initialValue, translationI
         async () => undefined
       )
     }
-    onDone()
+    close(options)
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    event.stopPropagation()
-    if (event.key === 'Escape') {
-      isFinished.current = true
-      onDone()
-    }
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault()
-      save()
-    }
+  function close(options: CloseOptions) {
+    if (isFinished.current) return
+    isFinished.current = true
+    onDone(options)
   }
 
   return (
-    <Textarea
+    <IcuEditor
       autoFocus
       aria-label={`${translationKey.name} in ${language.name}`}
-      value={draft}
-      onChange={event => setDraft(event.target.value)}
-      onKeyDown={onKeyDown}
-      onBlur={save}
+      defaultValue={initialValue}
+      onChange={setDraft}
+      onSubmit={() => saveAndClose({restoreFocus: true})}
+      onCancel={() => close({restoreFocus: true})}
+      onBlur={() => saveAndClose({restoreFocus: false})}
       onClick={event => event.stopPropagation()}
       className={cn(cellInputClassName, 'scrollbar-none max-h-80 overflow-y-auto')}
     />

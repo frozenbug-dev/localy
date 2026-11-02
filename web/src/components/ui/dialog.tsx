@@ -122,7 +122,7 @@ function Dialog({
           </HotkeysProvider>
           {showCloseButton && (
             <DialogClose variant="ghost" className="absolute top-2 right-2" size="icon-sm">
-              <XIcon />
+              <XIcon className="size-4" />
               <span className="sr-only">Close</span>
             </DialogClose>
           )}

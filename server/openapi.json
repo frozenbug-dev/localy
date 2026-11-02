@@ -493,6 +493,151 @@
           }
         }
       }
+    },
+    "/api/projects/translations/import/example.zip": {
+      "get": {
+        "summary": "Download translations import example",
+        "description": "A zip of example files laid out the way the import expects them; it imports unchanged.",
+        "operationId": "downloadTranslationImportExample",
+        "tags": ["Projects"],
+        "responses": {
+          "200": {
+            "description": "The example archive",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/translations/import": {
+      "post": {
+        "summary": "Import translations",
+        "description": "Imports JSON files laid out like the published files (`en.json`, `common/en.json`), loose or in zip archives. Missing languages, namespaces and keys are created; imported values overwrite existing translations.",
+        "operationId": "importTranslations",
+        "tags": ["Projects"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Multipart form with the translation files",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "binary",
+                        "description": "JSON or zip files (max 20 MB in total)"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "binary",
+                          "description": "JSON or zip files (max 20 MB in total)"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "paths": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "Each file's path relative to the picked folder, in the same order as files"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Translations imported; the new rows sync to clients through Zero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "languagesCreated": {
+                      "type": "number"
+                    },
+                    "namespacesCreated": {
+                      "type": "number"
+                    },
+                    "keysCreated": {
+                      "type": "number"
+                    },
+                    "translationsCreated": {
+                      "type": "number"
+                    },
+                    "translationsUpdated": {
+                      "type": "number"
+                    },
+                    "translationsUnchanged": {
+                      "type": "number"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["file", "reason"]
+                      }
+                    }
+                  },
+                  "required": [
+                    "languagesCreated",
+                    "namespacesCreated",
+                    "keysCreated",
+                    "translationsCreated",
+                    "translationsUpdated",
+                    "translationsUnchanged",
+                    "errors"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {}

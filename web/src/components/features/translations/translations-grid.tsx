@@ -17,12 +17,16 @@ import {Skeleton} from '#/components/ui/skeleton'
 
 import {useCurrentProject} from '../projects/current-project'
 import {KeyCell} from './key-cell'
-import {NewKeyRow} from './new-key-row'
 import {TranslationCell} from './translation-cell'
 import {useGridKeyboardNavigation} from './use-grid-keyboard-navigation'
 import {useTranslationsSearch} from './use-translations-search'
 
-const ESTIMATED_ROW_HEIGHT = 36
+/** Height of a single-line row, so the space reserved for unloaded rows matches what they render at. */
+const ESTIMATED_ROW_HEIGHT = 45
+/** Rows rendered beyond each edge of the viewport (library default is 5), so fast scrolling doesn't show rows popping in. */
+const OVERSCAN_ROWS = 20
+/** Rows fetched per page (library default 50, server max 200): fewer round trips while scrolling fast. */
+const MIN_PAGE_SIZE = 100
 
 /** Opaque (the header is sticky), a shade of muted over the page so it reads as a header band. */
 const HEADER_CELL_BACKGROUND = 'bg-[color-mix(in_oklab,var(--color-muted)_60%,var(--color-background))]'
@@ -35,12 +39,20 @@ function toStartRow(key: TranslationKey): KeyStart {
   return {id: key.id, name: key.name}
 }
 
+/**
+ * Only the unfiltered list has a known total (a trigger-maintained counter on the project). With it, the scroll area
+ * spans the whole list, so fast scrolling lands on unloaded rows instead of a temporary bottom.
+ */
+function knownKeyCount(projectKeyCount: number | null, search: {ns?: string; q?: string}) {
+  return search.ns || search.q ? undefined : (projectKeyCount ?? undefined)
+}
+
 function getQueryOptions(settled: boolean) {
   return {ttl: settled ? '5m' : '10s'} as const
 }
 
 export function TranslationsGrid() {
-  const {project, can, canTranslate} = useCurrentProject()
+  const {project, canTranslate} = useCurrentProject()
   const {search, visibleLanguages} = useTranslationsSearch()
   const parentRef = useRef<HTMLDivElement>(null)
   const [scrollState, onScrollStateChange] = useHistoryScrollState<KeyStart>('translations')
@@ -60,6 +72,9 @@ export function TranslationsGrid() {
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
     estimateSize: useCallback(() => ESTIMATED_ROW_HEIGHT, []),
+    overscan: OVERSCAN_ROWS,
+    minPageSize: MIN_PAGE_SIZE,
+    count: knownKeyCount(project.keyCount, search),
     getRowKey,
     toStartRow,
     getPageQuery: useCallback(
@@ -152,7 +167,6 @@ export function TranslationsGrid() {
         ))
       )}
       <div style={{height: spaceAfter}} />
-      {can('maintainer') && <NewKeyRow languages={visibleLanguages} gridStyle={gridStyle} />}
     </div>
   )
 }

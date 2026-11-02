@@ -60,9 +60,9 @@ const sidebarStyles = tv({
       '[[data-side=right][data-collapsible=offcanvas]_&]:-left-2',
     ],
     inset: [
-      'bg-background border-border relative flex w-full flex-1 flex-col border',
+      'bg-background border-border relative flex w-full min-w-0 flex-1 flex-col border',
       'md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0',
-      'md:peer-data-[variant=inset]:rounded-xl',
+      'md:peer-data-[variant=inset]:overflow-hidden md:peer-data-[variant=inset]:rounded-xl',
       'md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2',
     ],
     input: 'border-input bg-muted/20 dark:bg-muted/30 h-8 w-full',

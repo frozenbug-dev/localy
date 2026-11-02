@@ -1,6 +1,7 @@
 import {describe, expect, test} from 'vitest'
 
 import {groupIntoFiles, type TranslationRow} from './build-files'
+import {parseTolgeePath, pathPresets} from './path-presets'
 
 function row(overrides: Partial<TranslationRow>): TranslationRow {
   return {languageCode: 'en', namespaceName: null, keyName: 'title', value: 'Title', ...overrides}
@@ -32,5 +33,16 @@ describe('groupIntoFiles', () => {
 
   test('produces no files without translations', () => {
     expect(groupIntoFiles([], 'tolgee').size).toBe(0)
+  })
+})
+
+describe('parseTolgeePath', () => {
+  test('reverses the tolgee preset', () => {
+    for (const file of [
+      {languageCode: 'en', namespaceName: null},
+      {languageCode: 'de-AT', namespaceName: 'common'},
+    ]) {
+      expect(parseTolgeePath(pathPresets.tolgee(file))).toEqual(file)
+    }
   })
 })

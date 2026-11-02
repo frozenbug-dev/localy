@@ -206,3 +206,59 @@ export type PublishProjectResponses = {
 }
 
 export type PublishProjectResponse = PublishProjectResponses[keyof PublishProjectResponses]
+
+export type DownloadTranslationImportExampleData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/projects/translations/import/example.zip'
+}
+
+export type DownloadTranslationImportExampleResponses = {
+  /**
+   * The example archive
+   */
+  200: Blob | File
+}
+
+export type DownloadTranslationImportExampleResponse =
+  DownloadTranslationImportExampleResponses[keyof DownloadTranslationImportExampleResponses]
+
+export type ImportTranslationsData = {
+  /**
+   * Multipart form with the translation files
+   */
+  body?: {
+    files?: Blob | File | Array<Blob | File> | null
+    /**
+     * Each file's path relative to the picked folder, in the same order as files
+     */
+    paths?: string | Array<string>
+  }
+  path: {
+    projectId: string
+  }
+  query?: never
+  url: '/api/projects/{projectId}/translations/import'
+}
+
+export type ImportTranslationsResponses = {
+  /**
+   * Translations imported; the new rows sync to clients through Zero
+   */
+  200: {
+    languagesCreated: number
+    namespacesCreated: number
+    keysCreated: number
+    translationsCreated: number
+    translationsUpdated: number
+    translationsUnchanged: number
+    errors: Array<{
+      file: string
+      key?: string
+      reason: string
+    }>
+  }
+}
+
+export type ImportTranslationsResponse = ImportTranslationsResponses[keyof ImportTranslationsResponses]

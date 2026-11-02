@@ -5,6 +5,7 @@ import {useCurrentProject} from '../current-project'
 import {AppearanceSettings} from './appearance-settings'
 import {DangerZoneSettings} from './danger-zone-settings'
 import {GeneralSettings} from './general-settings'
+import {ImportSettings} from './import-settings'
 import {LanguagesSettings} from './languages-settings'
 import {PublishingSettings} from './publishing-settings'
 
@@ -25,6 +26,7 @@ export function ProjectSettings() {
             <GeneralSettings />
             <AppearanceSettings />
             <LanguagesSettings />
+            <ImportSettings />
             <PublishingSettings />
             <DangerZoneSettings />
           </>

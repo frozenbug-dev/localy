@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/fira-code';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -22,6 +23,13 @@ body {
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Inter Variable', sans-serif;
+  --font-mono: 'Fira Code Variable', monospace;
+  --color-icu-argument: var(--icu-argument);
+  --color-icu-argument-surface: var(--icu-argument-surface);
+  --color-icu-keyword: var(--icu-keyword);
+  --color-icu-selector: var(--icu-selector);
+  --color-icu-tag: var(--icu-tag);
+  --color-icu-option-text: var(--icu-option-text);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -134,6 +142,14 @@ body {
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
 
+  /* ICU MessageFormat syntax highlighting in translation cells. */
+  --icu-argument: oklch(0.5 0.19 255);
+  --icu-argument-surface: oklch(0.95 0.03 255);
+  --icu-keyword: oklch(0.5 0.2 300);
+  --icu-selector: oklch(0.55 0.15 55);
+  --icu-tag: oklch(0.55 0.17 350);
+  --icu-option-text: oklch(0.5 0.12 150);
+
   --radius: 0.625rem;
 
   /* A shade below the page, so the inset main panel reads as the working surface. */
@@ -199,6 +215,13 @@ body {
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+
+  --icu-argument: oklch(0.78 0.12 255);
+  --icu-argument-surface: oklch(0.3 0.06 255);
+  --icu-keyword: oklch(0.76 0.13 300);
+  --icu-selector: oklch(0.8 0.12 65);
+  --icu-tag: oklch(0.78 0.13 350);
+  --icu-option-text: oklch(0.8 0.11 150);
 
   --sidebar: oklch(0.145 0.004 260);
   --sidebar-foreground: oklch(0.97 0.003 260);

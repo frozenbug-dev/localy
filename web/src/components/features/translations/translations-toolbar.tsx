@@ -1,11 +1,14 @@
 import {Add01Icon, Search01Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
+import {useHotkey} from '@tanstack/react-hotkeys'
 import {useDebouncedCallback} from '@tanstack/react-pacer'
+import {useRef} from 'react'
 
 import {HeaderActions} from '#/components/layout/header-actions'
 import {PageToolbar} from '#/components/layout/page-toolbar'
 import {Button} from '#/components/ui/button'
-import {InputGroup, InputGroupAddon, InputGroupInput} from '#/components/ui/input-group'
+import {InputGroup, InputGroupAddon, InputGroupInput, InputGroupText} from '#/components/ui/input-group'
+import {Kbd} from '#/components/ui/kbd'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '#/components/ui/select'
 
 import {useCurrentProject} from '../projects/current-project'
@@ -14,25 +17,31 @@ import {LanguageFilter} from './language-filter'
 import {useTranslationsSearch} from './use-translations-search'
 
 const ALL_NAMESPACES = 'all'
+const FOCUS_SEARCH_HOTKEY = 'Mod+F'
+const CREATE_KEY_HOTKEY = 'C'
 
 /** Filters in the sub-header (search on the right); "New key" goes to the page header. */
 export function TranslationsToolbar() {
   const {project, can} = useCurrentProject()
   const {search, updateSearch} = useTranslationsSearch()
   const updateSearchQuery = useDebouncedCallback((q: string) => updateSearch({q: q || undefined}), {wait: 200})
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  function openCreateKeyDialog() {
+    void keyDialog.open('create-key', {defaultNamespace: search.ns === 'default' ? undefined : search.ns})
+  }
+
+  useHotkey(FOCUS_SEARCH_HOTKEY, () => searchInputRef.current?.select())
+  useHotkey(CREATE_KEY_HOTKEY, openCreateKeyDialog, {enabled: can('maintainer')})
 
   return (
     <>
       {can('maintainer') && (
         <HeaderActions>
-          <Button
-            size="sm"
-            onPress={() =>
-              void keyDialog.open('create-key', {defaultNamespace: search.ns === 'default' ? undefined : search.ns})
-            }
-          >
+          <Button size="sm" onPress={openCreateKeyDialog}>
             <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
             New key
+            <Kbd hotkey={CREATE_KEY_HOTKEY} />
           </Button>
         </HeaderActions>
       )}
@@ -44,12 +53,21 @@ export function TranslationsToolbar() {
               <HugeiconsIcon icon={Search01Icon} strokeWidth={2} className="size-3.5" />
             </InputGroupAddon>
             <InputGroupInput
+              ref={searchInputRef}
               aria-label="Search keys"
               className="text-xs"
               placeholder="Search keys…"
               defaultValue={search.q}
               onChange={event => updateSearchQuery(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Escape') event.currentTarget.blur()
+              }}
             />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>
+                <Kbd hotkey={FOCUS_SEARCH_HOTKEY} />
+              </InputGroupText>
+            </InputGroupAddon>
           </InputGroup>
         }
       >
