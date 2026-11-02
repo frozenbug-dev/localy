@@ -23,6 +23,7 @@ import type {Member, WorkspaceRole} from 'server/zero/schema'
 
 import {EmptyState} from '#/components/blocks/empty-state'
 import {RowActionsMenu} from '#/components/blocks/row-actions-menu'
+import {UserAvatar} from '#/components/blocks/user-avatar'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
 import {Button} from '#/components/ui/button'
@@ -249,7 +250,7 @@ function MemberRow({member, style}: {member: Member | undefined; style?: CSSProp
     <div style={style} className="flex items-center gap-3 px-6 text-sm">
       {member ? (
         <>
-          <HugeiconsIcon icon={UserMultiple02Icon} strokeWidth={2} className="size-4 shrink-0 text-muted-foreground" />
+          <UserAvatar user={member.user} size="default" />
           <div className="flex-1 min-w-0">
             <div className="font-medium truncate">{member.user?.name ?? member.userId}</div>
             <div className="text-muted-foreground truncate">{member.user?.email}</div>
@@ -259,7 +260,7 @@ function MemberRow({member, style}: {member: Member | undefined; style?: CSSProp
         </>
       ) : (
         <>
-          <div className="size-4 shrink-0 rounded-full bg-muted animate-pulse" />
+          <div className="size-8 shrink-0 rounded-full bg-muted animate-pulse" />
           <div className="flex-1 min-w-0 space-y-1.5">
             <div className="h-3.5 w-28 bg-muted rounded animate-pulse" />
             <div className="h-3 w-40 bg-muted rounded animate-pulse" />

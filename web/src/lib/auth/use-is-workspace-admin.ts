@@ -1,6 +1,11 @@
 import {useRouteContext} from '@tanstack/react-router'
+import type {WorkspaceRole} from 'server/zero/schema'
+
+export function isWorkspaceAdmin(role: WorkspaceRole) {
+  return role === 'owner' || role === 'admin'
+}
 
 export function useIsWorkspaceAdmin() {
   const {session} = useRouteContext({from: '/$workspace'})
-  return session.organization.role === 'owner' || session.organization.role === 'admin'
+  return isWorkspaceAdmin(session.organization.role)
 }

@@ -1,11 +1,12 @@
 import {Delete02Icon, Upload02Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useRef, type ChangeEvent} from 'react'
-import {projectColors, type ProjectColor} from 'server/zero/schema'
+import {appearanceColors, type AppearanceColor} from 'server/zero/schema'
 import {toast} from 'sonner'
 import * as z from 'zod'
 
-import {useAppForm, type SwatchOption} from '#/components/form'
+import {appearanceColorOptions} from '#/components/blocks/appearance/appearance-colors'
+import {useAppForm} from '#/components/form'
 import {SettingsCard} from '#/components/layout/settings-card'
 import {Button} from '#/components/ui/button'
 import {useUploadProjectLogo} from '#/lib/api/projects'
@@ -13,13 +14,6 @@ import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from '../current-project'
 import {ProjectAvatar} from '../project-avatar'
-import {projectColorStyles} from '../project-colors'
-
-const colorOptions: SwatchOption[] = projectColors.map(color => ({
-  value: color,
-  label: projectColorStyles[color].label,
-  swatchClassName: projectColorStyles[color].swatch,
-}))
 
 export function AppearanceSettings() {
   const {project} = useCurrentProject()
@@ -27,10 +21,10 @@ export function AppearanceSettings() {
 
   const form = useAppForm({
     defaultValues: {color: project.color as string},
-    validators: {onSubmit: z.object({color: z.enum(projectColors)})},
+    validators: {onSubmit: z.object({color: z.enum(appearanceColors)})},
     async onSubmit({value, formApi}) {
       const saved = await attemptMutation(
-        mutators.projects.update({id: project.id, color: value.color as ProjectColor}),
+        mutators.projects.update({id: project.id, color: value.color as AppearanceColor}),
         async () => true
       )
       if (!saved) return
@@ -59,13 +53,13 @@ export function AppearanceSettings() {
         >
           <div className="flex flex-col gap-6">
             <form.Subscribe selector={state => state.values.color}>
-              {color => <LogoPicker previewColor={color as ProjectColor} />}
+              {color => <LogoPicker previewColor={color as AppearanceColor} />}
             </form.Subscribe>
             <form.AppField name="color">
               {field => (
                 <field.SwatchField
                   label="Color"
-                  options={colorOptions}
+                  options={appearanceColorOptions}
                   helpText="Used behind the initials when there's no logo."
                 />
               )}
@@ -78,7 +72,7 @@ export function AppearanceSettings() {
 }
 
 /** Logo changes apply immediately (like a profile picture), unlike the color, which is saved with the form. */
-function LogoPicker({previewColor}: {previewColor: ProjectColor}) {
+function LogoPicker({previewColor}: {previewColor: AppearanceColor}) {
   const {project} = useCurrentProject()
   const {mutators, attemptMutation} = useZero()
   const {upload, isPending} = useUploadProjectLogo(project.id)

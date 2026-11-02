@@ -56,7 +56,15 @@ export type {
 } from './schema.gen'
 export {hasProjectRole, projectRoles, type ProjectRole} from '../db/tables/project-roles'
 export {workspaceRoles, type WorkspaceRole} from '../db/tables/workspace-roles'
-export {DEFAULT_PROJECT_COLOR, projectColors, type ProjectColor} from '../db/tables/project-appearance'
+export {
+  appearanceColors,
+  type AppearanceColor,
+  DEFAULT_NAMESPACE_COLOR,
+  DEFAULT_NAMESPACE_ICON,
+  DEFAULT_PROJECT_COLOR,
+  namespaceIcons,
+  type NamespaceIcon,
+} from '../db/tables/appearance'
 export {publishPathPresets, type PublishPathPreset} from '../db/tables/publish-presets'
 export {describeLocale, isLanguageCode, languageFieldsFor, type LocaleOption} from '../db/tables/locales'
 

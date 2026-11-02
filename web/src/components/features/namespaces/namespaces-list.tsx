@@ -1,4 +1,4 @@
-import {Add01Icon, Delete02Icon, Edit02Icon, FolderLibraryIcon} from '@hugeicons/core-free-icons'
+import {Add01Icon, Delete02Icon, Edit02Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useQuery} from '@rocicorp/zero/react'
 import {useNavigate, useParams} from '@tanstack/react-router'
@@ -17,6 +17,7 @@ import {useZero} from '#/lib/zero/use-zero'
 
 import {useCurrentProject} from '../projects/current-project'
 import {namespaceDialog} from './namespace-dialog'
+import {NamespaceIcon} from './namespace-icon'
 
 interface NamespaceWithKeys extends Namespace {
   keys: readonly unknown[]
@@ -53,7 +54,7 @@ export function NamespacesList() {
         onActivate={namespace => openTranslations(namespace.id)}
         leadingRows={
           <ResourceItem onClick={() => openTranslations('default')}>
-            <NamespaceIcon />
+            <NamespaceIcon namespace={null} />
             <ResourceItemName title="Default" description="Keys without a namespace" />
             <ResourceItemEnd>
               <KeyCount count={keysWithoutNamespace.length} />
@@ -63,7 +64,7 @@ export function NamespacesList() {
         }
         renderItem={namespace => (
           <ResourceItem key={namespace.id} id={namespace.id}>
-            <NamespaceIcon />
+            <NamespaceIcon namespace={namespace} />
             <ResourceItemName title={<span className="font-mono">{namespace.name}</span>} />
             <ResourceItemEnd>
               <KeyCount count={namespace.keys.length} />
@@ -80,14 +81,6 @@ export function NamespacesList() {
 
 function getNamespaceId(namespace: NamespaceWithKeys) {
   return namespace.id
-}
-
-function NamespaceIcon() {
-  return (
-    <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md">
-      <HugeiconsIcon icon={FolderLibraryIcon} strokeWidth={2} className="size-4" />
-    </span>
-  )
 }
 
 function KeyCount({count}: {count: number}) {
@@ -113,11 +106,11 @@ function useNamespaceActions(): ResourceAction<NamespaceWithKeys>[] {
 
   return [
     {
-      key: 'rename',
-      label: 'Rename',
+      key: 'edit',
+      label: 'Edit',
       icon: Edit02Icon,
       isAvailable: namespaces => namespaces.length === 1,
-      onSelect: ([namespace]) => void namespaceDialog.open(`rename-namespace-${namespace!.id}`, {namespace}),
+      onSelect: ([namespace]) => void namespaceDialog.open(`edit-namespace-${namespace!.id}`, {namespace}),
     },
     {key: 'delete', label: 'Delete', icon: Delete02Icon, variant: 'destructive', onSelect: deleteNamespaces},
   ]

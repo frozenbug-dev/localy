@@ -13,6 +13,7 @@ import {Kbd} from '#/components/ui/kbd'
 import {useZero} from '#/lib/zero/use-zero'
 
 import {commentsButtonLabel, CommentsPopover, hasOpenThreadIn, OpenThreadDot} from '../comments/comments-popover'
+import {NamespaceLabel} from '../namespaces/namespace-icon'
 import {useCurrentProject} from '../projects/current-project'
 import type {QueueItem as QueueItemData} from './use-translation-queue'
 
@@ -69,7 +70,11 @@ export function QueueItem({item, onApplied}: QueueItemProps) {
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center gap-1.5">
             <h2 className="truncate font-mono text-xs font-medium">{translationKey.name}</h2>
-            {translationKey.namespace && <Badge variant="outline">{translationKey.namespace.name}</Badge>}
+            {translationKey.namespace && (
+              <Badge variant="outline">
+                <NamespaceLabel namespace={translationKey.namespace} className="gap-1" />
+              </Badge>
+            )}
           </div>
           {translationKey.description && <p className="text-muted-foreground text-xs">{translationKey.description}</p>}
         </div>

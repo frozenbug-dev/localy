@@ -1,6 +1,6 @@
 import {ClipboardCopyIcon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
-import {createFileRoute, useRouteContext} from '@tanstack/react-router'
+import {createFileRoute, redirect, useRouteContext} from '@tanstack/react-router'
 import {useState} from 'react'
 import {toast} from 'sonner'
 import * as z from 'zod'
@@ -18,8 +18,14 @@ import {
   useSsoProvider,
   useVerifyDomain,
 } from '#/lib/api/sso'
+import {isWorkspaceAdmin} from '#/lib/auth/use-is-workspace-admin'
 
 export const Route = createFileRoute('/$workspace/settings/sso')({
+  beforeLoad({context, params}) {
+    if (!isWorkspaceAdmin(context.session.organization.role)) {
+      throw redirect({to: '/$workspace/settings/profile', params})
+    }
+  },
   component: RouteComponent,
 })
 

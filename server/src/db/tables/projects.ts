@@ -1,9 +1,15 @@
 import {relations} from 'drizzle-orm'
 import {boolean, index, integer, pgTable, text, unique, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
 
+import {
+  type AppearanceColor,
+  DEFAULT_NAMESPACE_COLOR,
+  DEFAULT_NAMESPACE_ICON,
+  DEFAULT_PROJECT_COLOR,
+  type NamespaceIcon,
+} from './appearance'
 import {member, organization, user} from './auth'
 import {commentThread} from './comments'
-import {DEFAULT_PROJECT_COLOR, type ProjectColor} from './project-appearance'
 import type {ProjectRole} from './project-roles'
 import {publishTarget} from './publish-targets'
 import {timestamps, uuidv7} from './util'
@@ -18,7 +24,7 @@ export const project = pgTable(
     name: text('name').notNull(),
     slug: text('slug').notNull(),
     description: text('description'),
-    color: text('color').$type<ProjectColor>().default(DEFAULT_PROJECT_COLOR).notNull(),
+    color: text('color').$type<AppearanceColor>().default(DEFAULT_PROJECT_COLOR).notNull(),
     /** Public URL of the uploaded logo (see the projects vertical); null shows the colored initials. */
     logo: text('logo'),
     ownerMemberId: uuid('owner_member_id').references(() => member.id, {onDelete: 'set null'}),
@@ -107,6 +113,8 @@ export const namespace = pgTable(
       .notNull()
       .references(() => project.id, {onDelete: 'cascade'}),
     name: text('name').notNull(),
+    icon: text('icon').$type<NamespaceIcon>().default(DEFAULT_NAMESPACE_ICON).notNull(),
+    color: text('color').$type<AppearanceColor>().default(DEFAULT_NAMESPACE_COLOR).notNull(),
     ...timestamps(),
   },
   table => [uniqueIndex('namespace_projectId_name_idx').on(table.projectId, table.name)]

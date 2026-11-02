@@ -11,6 +11,7 @@ import {InputGroup, InputGroupAddon, InputGroupInput, InputGroupText} from '#/co
 import {Kbd} from '#/components/ui/kbd'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '#/components/ui/select'
 
+import {NamespaceLabel} from '../namespaces/namespace-icon'
 import {useCurrentProject} from '../projects/current-project'
 import {keyDialog} from './key-dialog'
 import {LanguageFilter} from './language-filter'
@@ -83,10 +84,12 @@ export function TranslationsToolbar() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem id={ALL_NAMESPACES}>All namespaces</SelectItem>
-            <SelectItem id="default">Default namespace</SelectItem>
+            <SelectItem id="default" textValue="Default namespace">
+              <NamespaceLabel namespace={null} defaultLabel="Default namespace" />
+            </SelectItem>
             {project.namespaces.map(namespace => (
-              <SelectItem key={namespace.id} id={namespace.id}>
-                {namespace.name}
+              <SelectItem key={namespace.id} id={namespace.id} textValue={namespace.name}>
+                <NamespaceLabel namespace={namespace} />
               </SelectItem>
             ))}
           </SelectContent>

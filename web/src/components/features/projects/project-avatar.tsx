@@ -1,7 +1,7 @@
-import {DEFAULT_PROJECT_COLOR, type ProjectColor} from 'server/zero/schema'
+import {DEFAULT_PROJECT_COLOR, type AppearanceColor} from 'server/zero/schema'
 import {tv} from 'tailwind-variants'
 
-import {projectColorStyles} from './project-colors'
+import {appearanceColorStyles} from '#/components/blocks/appearance/appearance-colors'
 
 const projectAvatar = tv({
   base: 'flex shrink-0 items-center justify-center overflow-hidden font-semibold uppercase',
@@ -17,7 +17,7 @@ const projectAvatar = tv({
 
 export interface ProjectAvatarProject {
   name: string
-  color?: ProjectColor | null
+  color?: AppearanceColor | null
   logo?: string | null
 }
 
@@ -29,7 +29,7 @@ interface ProjectAvatarProps {
 
 /** Square, rounded project image: the uploaded logo, or the initials on the project's color. */
 export function ProjectAvatar({project, size, className}: ProjectAvatarProps) {
-  const colorClasses = projectColorStyles[project.color ?? DEFAULT_PROJECT_COLOR].badge
+  const colorClasses = appearanceColorStyles[project.color ?? DEFAULT_PROJECT_COLOR].badge
 
   return (
     <span

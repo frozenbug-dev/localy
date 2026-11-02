@@ -1,5 +1,3 @@
-import {FolderLibraryIcon} from '@hugeicons/core-free-icons'
-import {HugeiconsIcon} from '@hugeicons/react'
 import {ChevronRightIcon} from 'lucide-react'
 import {useRef, useState, type KeyboardEvent} from 'react'
 import {KeyName} from 'server/zero/mutators'
@@ -20,6 +18,7 @@ import {Textarea} from '#/components/ui/textarea'
 import {createOverlay, type CreateOverlayProps} from '#/hooks/use-overlay.tsx'
 import {useZero} from '#/lib/zero/use-zero'
 
+import {NamespaceLabel} from '../namespaces/namespace-icon'
 import {useCurrentProject} from '../projects/current-project'
 import {ProjectAvatar} from '../projects/project-avatar'
 
@@ -65,8 +64,8 @@ function KeyDialog({
   const [formGeneration, setFormGeneration] = useState(0)
 
   const namespaceOptions = [
-    {id: DEFAULT_NAMESPACE, label: 'Default'},
-    ...project.namespaces.map(namespace => ({id: namespace.id, label: namespace.name})),
+    {id: DEFAULT_NAMESPACE, namespace: null},
+    ...project.namespaces.map(namespace => ({id: namespace.id, namespace})),
   ]
 
   function close() {
@@ -149,17 +148,12 @@ function KeyDialog({
                   onChange={value => field.handleChange(String(value))}
                 >
                   <SelectTrigger size="sm" className={cn(pillClassName, 'shadow-none')}>
-                    <HugeiconsIcon
-                      icon={FolderLibraryIcon}
-                      strokeWidth={2}
-                      className="text-muted-foreground size-3.5"
-                    />
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {namespaceOptions.map(option => (
-                      <SelectItem key={option.id} id={option.id}>
-                        {option.label}
+                      <SelectItem key={option.id} id={option.id} textValue={option.namespace?.name ?? 'Default'}>
+                        <NamespaceLabel namespace={option.namespace} />
                       </SelectItem>
                     ))}
                   </SelectContent>

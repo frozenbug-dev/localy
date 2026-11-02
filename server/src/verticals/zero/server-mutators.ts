@@ -33,7 +33,10 @@ export const serverMutators = defineMutators(mutators, {
     delete: withPublish(translationKeys.delete, (tx, args) => projectOfKey(tx, args.id)),
   },
   namespaces: {
-    rename: withPublish(namespaces.rename, (tx, args) => projectOfNamespace(tx, args.id)),
+    // Only the name ends up in published files; icon and color changes don't need a republish.
+    update: withPublish(namespaces.update, async (tx, args) =>
+      args.name === undefined ? undefined : projectOfNamespace(tx, args.id)
+    ),
     delete: withPublish(namespaces.delete, (tx, args) => projectOfNamespace(tx, args.id)),
   },
   languages: {

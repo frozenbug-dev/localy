@@ -12,8 +12,7 @@ const resourceItem = tv({
   ],
   variants: {
     isHighlighted: {true: 'bg-muted duration-0'},
-    // A tint plus a 2px brand bar on the left edge, so selected rows stand out in long lists.
-    isSelected: {true: 'bg-primary/[0.06] shadow-[inset_2px_0_0_var(--color-primary)]'},
+    isSelected: {true: 'bg-primary/[0.06]'},
   },
   compoundVariants: [{isHighlighted: true, isSelected: true, class: 'bg-primary/10'}],
 })

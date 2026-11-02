@@ -85,6 +85,13 @@
       "when": 1793610721305,
       "tag": "0011_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793616293961,
+      "tag": "0012_namespace_appearance",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
-import type {ProjectColor} from 'server/zero/schema'
+import {appearanceColors, type AppearanceColor} from 'server/zero/schema'
 
 /** Full class strings (not interpolated) so Tailwind can see them. */
-export const projectColorStyles: Record<ProjectColor, {badge: string; swatch: string; label: string}> = {
+export const appearanceColorStyles: Record<AppearanceColor, {badge: string; swatch: string; label: string}> = {
   gray: {badge: 'bg-gray-500/15 text-gray-700 dark:text-gray-300', swatch: 'bg-gray-500', label: 'Gray'},
   red: {badge: 'bg-red-500/15 text-red-700 dark:text-red-300', swatch: 'bg-red-500', label: 'Red'},
   orange: {badge: 'bg-orange-500/15 text-orange-700 dark:text-orange-300', swatch: 'bg-orange-500', label: 'Orange'},
@@ -13,3 +13,16 @@ export const projectColorStyles: Record<ProjectColor, {badge: string; swatch: st
   violet: {badge: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', swatch: 'bg-violet-500', label: 'Violet'},
   pink: {badge: 'bg-pink-500/15 text-pink-700 dark:text-pink-300', swatch: 'bg-pink-500', label: 'Pink'},
 }
+
+export interface SwatchOption {
+  value: string
+  label: string
+  /** Background class of the swatch, e.g. `bg-blue-500`. */
+  swatchClassName: string
+}
+
+export const appearanceColorOptions: SwatchOption[] = appearanceColors.map(color => ({
+  value: color,
+  label: appearanceColorStyles[color].label,
+  swatchClassName: appearanceColorStyles[color].swatch,
+}))

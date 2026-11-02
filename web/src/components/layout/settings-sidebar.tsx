@@ -13,10 +13,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '#/components/ui/sidebar.tsx'
+import {useIsWorkspaceAdmin} from '#/lib/auth/use-is-workspace-admin'
 
 export function SettingsSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
   const {workspace} = useParams({from: '/$workspace'})
   const navigate = useNavigate()
+  const isAdmin = useIsWorkspaceAdmin()
 
   return (
     <Sidebar variant="inset" {...props}>
@@ -47,7 +49,7 @@ export function SettingsSidebar({...props}: React.ComponentProps<typeof Sidebar>
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarNavItem link={{to: '/$workspace/settings/members', params: {workspace}}} title="Members" />
-            <SidebarNavItem link={{to: '/$workspace/settings/sso', params: {workspace}}} title="SSO" />
+            {isAdmin && <SidebarNavItem link={{to: '/$workspace/settings/sso', params: {workspace}}} title="SSO" />}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

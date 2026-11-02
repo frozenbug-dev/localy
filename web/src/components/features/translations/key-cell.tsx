@@ -8,6 +8,7 @@ import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {DropdownMenuItem} from '#/components/ui/dropdown-menu'
 import {useZero} from '#/lib/zero/use-zero'
 
+import {NamespaceLabel} from '../namespaces/namespace-icon'
 import {useCurrentProject} from '../projects/current-project'
 import {keyDialog} from './key-dialog'
 import {gridCellAttributes} from './use-grid-keyboard-navigation'
@@ -22,7 +23,7 @@ export function KeyCell({translationKey, rowKey}: {translationKey: TranslationKe
     >
       <div className="min-w-0 flex-1">
         {translationKey.namespace && (
-          <p className="text-muted-foreground truncate text-[10px]/3">{translationKey.namespace.name}</p>
+          <NamespaceLabel namespace={translationKey.namespace} className="text-muted-foreground gap-1 text-[10px]/3" />
         )}
         <p className="text-foreground truncate font-mono text-xs" title={translationKey.name}>
           {translationKey.name}

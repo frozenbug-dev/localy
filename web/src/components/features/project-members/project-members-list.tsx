@@ -4,6 +4,7 @@ import {useQuery} from '@rocicorp/zero/react'
 import {queries} from 'server/zero/queries'
 import {projectRoles, type ProjectMember} from 'server/zero/schema'
 
+import {LanguageFlag} from '#/components/blocks/language-flag'
 import type {ResourceAction} from '#/components/blocks/resource-list/resource-actions'
 import {ResourceItem, ResourceItemEnd, ResourceItemName} from '#/components/blocks/resource-list/resource-item'
 import {ResourceList} from '#/components/blocks/resource-list/resource-list'
@@ -74,17 +75,17 @@ export function ProjectMembersList() {
   )
 }
 
-/** A translator's language codes; "No languages" flags one who can only read. */
+/** A translator's language flags (name on hover); "No languages" flags one who can only read. */
 function AssignedLanguages({member}: {member: ProjectMember}) {
   const languages = [...(member.assignedLanguages ?? [])].sort((first, second) => first.code.localeCompare(second.code))
   if (languages.length === 0) return <span className="text-muted-foreground text-xs">No languages</span>
 
   return (
-    <span className="flex gap-1">
+    <span className="flex items-center gap-1.5">
       {languages.map(language => (
-        <Badge key={language.id} variant="secondary" className="font-mono">
-          {language.code}
-        </Badge>
+        <span key={language.id} role="img" aria-label={language.name} title={language.name} className="flex">
+          <LanguageFlag code={language.code} />
+        </span>
       ))}
     </span>
   )
