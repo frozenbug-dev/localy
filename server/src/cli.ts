@@ -22,7 +22,7 @@ const worker = defineCommand({
 
 await runMain(
   defineCommand({
-    meta: {name: 'server', description: 'Server CLI.'},
+    meta: {name: 'localy', description: 'Localy server CLI.'},
     subCommands: {serve, worker},
   })
 )

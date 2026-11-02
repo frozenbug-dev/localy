@@ -16,7 +16,8 @@ export const db = drizzle({
 
 export async function runMigrations() {
   await migrate(db, {
-    migrationsFolder: join(process.cwd(), 'drizzle'),
+    // Relative to this file (src/db or dist/db), so `localy serve` works from any directory.
+    migrationsFolder: join(import.meta.dirname, '..', '..', 'drizzle'),
   })
 
   log.info({event: 'migrations_complete'})
