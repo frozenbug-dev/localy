@@ -13,13 +13,13 @@ interface CellCommentsProps {
 }
 
 /**
- * Sits in the top-right corner of a translation cell (a `group/cell`): a yellow dot while the cell has an open thread,
+ * Goes in the top-right corner of a translation cell (a `group/cell`): a yellow dot while the cell has an open thread,
  * otherwise a button to start one that appears on hover or focus. Either opens the cell's comments.
  */
 export function CellComments({keyId, languageId, label, hasOpenThread}: CellCommentsProps) {
   return (
     // Clicks inside the popover bubble through React's tree to the cell, which would start editing it.
-    <div className="absolute top-0 right-0" onClick={event => event.stopPropagation()}>
+    <div onClick={event => event.stopPropagation()}>
       <CommentsPopover keyId={keyId} languageId={languageId} label={label} placement="right top">
         <ButtonPrimitive
           aria-label={commentsButtonLabel(label, hasOpenThread)}

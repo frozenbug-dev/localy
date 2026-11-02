@@ -95,7 +95,7 @@ async function assignLanguages(
     languageAssignments: LanguageAssignment[]
   }
 ) {
-  await assertLanguagesInProject(tx, {
+  await assertAssignableLanguages(tx, {
     projectId: membership.projectId,
     languageIds: languageAssignments.map(assignment => assignment.languageId),
   })
@@ -111,14 +111,17 @@ async function assignLanguages(
   }
 }
 
-async function assertLanguagesInProject(
+/** Translators can be assigned the project's languages except the base one, which is the source text. */
+async function assertAssignableLanguages(
   tx: Transaction,
   {projectId, languageIds}: {projectId: string; languageIds: string[]}
 ) {
   if (tx.location !== 'server' || languageIds.length === 0) return
-  const languages = await tx.run(zql.language.where('projectId', projectId).where('id', 'IN', languageIds))
+  const languages = await tx.run(
+    zql.language.where('projectId', projectId).where('isBase', false).where('id', 'IN', languageIds)
+  )
   if (languages.length !== new Set(languageIds).size)
-    throw new ZeroError('Some languages are not part of this project.')
+    throw new ZeroError('Some languages are not part of this project, or are its base language.')
 }
 
 async function assertIsWorkspaceMember(

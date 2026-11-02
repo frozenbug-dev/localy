@@ -1,8 +1,6 @@
 import {useNavigate, useSearch} from '@tanstack/react-router'
-import {useMemo} from 'react'
 
 import {useCurrentProject} from '../projects/current-project'
-import {defaultQueueLanguages} from '../translations/default-languages'
 
 const route = '/$workspace/queue'
 
@@ -18,22 +16,17 @@ export function useTranslationQueueSearch() {
   return {search, updateSearch}
 }
 
-/** Non-base languages the queue can list, and the ones it lists now (`?langs=`, or the role's defaults). */
+/** Non-base languages the user may translate (all for maintainers, assigned ones for translators), and the ones listed now (`?langs=`, or all of them). */
 export function useQueueLanguages() {
   const {search} = useTranslationQueueSearch()
-  const {project, role, assignedLanguageIds} = useCurrentProject()
+  const {project, canTranslate} = useCurrentProject()
 
-  const queueableLanguages = useMemo(() => project.languages.filter(language => !language.isBase), [project.languages])
+  const queueableLanguages = project.languages.filter(language => !language.isBase && canTranslate(language.id))
+  const defaultSelectedLanguages = queueableLanguages
 
-  const defaultSelectedLanguages = useMemo(
-    () => defaultQueueLanguages({languages: project.languages, role, assignedLanguageIds}),
-    [project.languages, role, assignedLanguageIds]
-  )
-
-  const selectedLanguages = useMemo(() => {
-    if (!search.langs?.length) return defaultSelectedLanguages
-    return queueableLanguages.filter(language => search.langs!.includes(language.code))
-  }, [queueableLanguages, search.langs, defaultSelectedLanguages])
+  const requestedLanguages = queueableLanguages.filter(language => search.langs?.includes(language.code))
+  // Codes the user can't translate (e.g. from a shared URL) are dropped; with none left, fall back to the defaults.
+  const selectedLanguages = requestedLanguages.length > 0 ? requestedLanguages : defaultSelectedLanguages
 
   return {queueableLanguages, selectedLanguages, defaultSelectedLanguages}
 }

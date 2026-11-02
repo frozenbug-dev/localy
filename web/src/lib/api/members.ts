@@ -1,4 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query'
+import type {WorkspaceRole} from 'server/zero/schema'
 import {toast} from 'sonner'
 
 import {importMembers} from '#/lib/api-sdk'
@@ -29,15 +30,7 @@ export function useResendInvitation() {
   const queryClient = useQueryClient()
 
   const {mutate: resendInvitation, ...mutation} = useMutation({
-    async mutationFn({
-      email,
-      role,
-      organizationId,
-    }: {
-      email: string
-      role: 'owner' | 'admin' | 'member'
-      organizationId: string
-    }) {
+    async mutationFn({email, role, organizationId}: {email: string; role: WorkspaceRole; organizationId: string}) {
       const {data, error} = await authClient.organization.inviteMember({
         email,
         role,
@@ -78,6 +71,62 @@ export function useCancelInvitation() {
 
   return {
     cancelInvitation,
+    ...mutation,
+  }
+}
+
+export function useInviteMember() {
+  const queryClient = useQueryClient()
+
+  const {mutateAsync: inviteMember, ...mutation} = useMutation({
+    async mutationFn({email, role}: {email: string; role: WorkspaceRole}) {
+      const {data, error} = await authClient.organization.inviteMember({email, role})
+      // Rethrown as an `Error` so the invite form can show it through `FormError`.
+      if (error) throw new Error(error.message ?? 'Failed to send invitation')
+      return data
+    },
+    onSuccess() {
+      void queryClient.invalidateQueries({queryKey: queries.invitations.all.queryKey})
+      toast.success('Invitation sent')
+    },
+  })
+
+  return {
+    inviteMember,
+    ...mutation,
+  }
+}
+
+export function useRemoveMember() {
+  const {mutate: removeMember, ...mutation} = useMutation({
+    async mutationFn(memberId: string) {
+      const {data, error} = await authClient.organization.removeMember({memberIdOrEmail: memberId})
+      if (error) throw error
+      return data
+    },
+    onSuccess: () => toast.success('Member removed'),
+    onError: error => toast.error(error.message ?? 'Failed to remove member'),
+  })
+
+  return {
+    removeMember,
+    ...mutation,
+  }
+}
+
+export function useUpdateMemberRole() {
+  const {mutate: updateMemberRole, ...mutation} = useMutation({
+    async mutationFn({memberId, role}: {memberId: string; role: WorkspaceRole}) {
+      const {data, error} = await authClient.organization.updateMemberRole({memberId, role})
+      if (error) throw error
+      return data
+    },
+    onSuccess: () => toast.success('Role updated'),
+    onError: error => toast.error(error.message ?? 'Failed to update role'),
+  })
+
+  return {
+    updateMemberRole,
     ...mutation,
   }
 }

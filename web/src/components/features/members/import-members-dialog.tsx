@@ -1,4 +1,4 @@
-import {Upload02Icon} from '@hugeicons/core-free-icons'
+import {Download04Icon, Upload02Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useRef, type ChangeEvent} from 'react'
 
@@ -8,6 +8,7 @@ import {useImportMembers} from '#/lib/api/members'
 
 import {Button} from '../../ui/button'
 import {Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from '../../ui/dialog'
+import {downloadMemberImportTemplate} from './member-import-template'
 
 const ACCEPTED_EXTENSIONS = ['.csv', '.xlsx']
 
@@ -32,10 +33,7 @@ function ImportMembersDialog({open, onOpenChange, onExitComplete}: CreateOverlay
           <p>
             Required columns: <code>Full Name</code>, <code>Email</code>.
           </p>
-          <p>
-            Members with an existing account are added immediately; others receive an invitation. Username and Nickname
-            columns are optional.
-          </p>
+          <p>Members with an existing account are added immediately; others receive an invitation.</p>
         </DialogDescription>
       </DialogHeader>
 
@@ -46,6 +44,8 @@ function ImportMembersDialog({open, onOpenChange, onExitComplete}: CreateOverlay
         className="hidden"
         onChange={handleFileChange}
       />
+
+      <DownloadTemplateButton />
 
       {!data && !error && (
         <div className="flex items-center justify-center rounded-md border border-dashed p-8">
@@ -118,6 +118,19 @@ function ImportMembersDialog({open, onOpenChange, onExitComplete}: CreateOverlay
         </Button>
       </DialogFooter>
     </Dialog>
+  )
+}
+
+function DownloadTemplateButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => void downloadMemberImportTemplate()}
+      className="text-foreground inline-flex w-fit items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+    >
+      <HugeiconsIcon icon={Download04Icon} strokeWidth={2} className="size-3.5" />
+      Download template
+    </button>
   )
 }
 

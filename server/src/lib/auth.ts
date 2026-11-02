@@ -16,11 +16,12 @@ import {
   multiSession,
   jwt,
 } from 'better-auth/plugins'
-import {eq} from 'drizzle-orm'
+import {and, eq} from 'drizzle-orm'
 
 import {db} from '../db/client'
 import * as schema from '../db/schema'
 import {organization as organizationTable} from '../db/tables/auth'
+import {projectMember} from '../db/tables/projects'
 import {ENV} from '../env'
 import {sendEmail} from './email-sender'
 import {ChangeEmailTemplate} from './email-templates/change-email'
@@ -91,6 +92,17 @@ export const auth = betterAuth({
     organization({
       teams: {
         enabled: true,
+      },
+      organizationHooks: {
+        // Project memberships reference the user rather than the workspace member, so they would
+        // otherwise outlive the removal and keep granting access to the workspace's projects.
+        async afterRemoveMember({member}) {
+          await db
+            .delete(projectMember)
+            .where(
+              and(eq(projectMember.organizationId, member.organizationId), eq(projectMember.userId, member.userId))
+            )
+        },
       },
       async sendInvitationEmail({email, organization, inviter, invitation}) {
         await sendEmail({

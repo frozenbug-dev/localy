@@ -3,6 +3,7 @@ import {pgTable, text, timestamp, boolean, integer, index, uniqueIndex, uuid} fr
 
 import {oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken} from './oauth'
 import {timestamps, uuidv7} from './util'
+import type {WorkspaceRole} from './workspace-roles'
 
 export const user = pgTable('user', {
   id: uuidv7('id').primaryKey(),
@@ -159,7 +160,7 @@ export const member = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => user.id, {onDelete: 'cascade'}),
-    role: text('role').notNull(),
+    role: text('role').$type<WorkspaceRole>().notNull(),
     onboardingCompletedAt: timestamp('onboarding_completed_at'),
     ...timestamps(),
   },

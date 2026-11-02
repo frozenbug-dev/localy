@@ -14,8 +14,3 @@ export function defaultLanguages({languages, role, assignedLanguageIds}: Default
   if (role !== 'translator' || assignedLanguageIds.length === 0) return languages
   return languages.filter(language => language.isBase || assignedLanguageIds.includes(language.id))
 }
-
-/** The languages the translation queue lists by default: the same as the grid's, minus the base language (the source). */
-export function defaultQueueLanguages(input: DefaultLanguagesInput) {
-  return defaultLanguages(input).filter(language => !language.isBase)
-}

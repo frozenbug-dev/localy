@@ -1,9 +1,7 @@
-import {createFileRoute} from '@tanstack/react-router'
+import {createFileRoute, redirect} from '@tanstack/react-router'
 
 export const Route = createFileRoute('/$workspace/settings/')({
-  component: RouteComponent,
+  beforeLoad({params}) {
+    throw redirect({to: '/$workspace/settings/profile', params})
+  },
 })
-
-function RouteComponent() {
-  return <div>Select a settings page from the sidebar.</div>
-}

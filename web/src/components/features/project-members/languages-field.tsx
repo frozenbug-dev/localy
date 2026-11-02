@@ -13,13 +13,14 @@ interface LanguagesFieldProps {
   helpText?: string
 }
 
-/** Multi-select of the current project's languages; the field value holds language ids. */
+/** Multi-select of the current project's non-base languages (the base is the source, not translated); the field value holds language ids. */
 export function LanguagesField({label, helpText}: LanguagesFieldProps) {
   const id = useId()
   const field = useFieldContext<string[]>()
   const {project} = useCurrentProject()
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-  const selectedLanguages = project.languages.filter(language => field.state.value.includes(language.id))
+  const assignableLanguages = project.languages.filter(language => !language.isBase)
+  const selectedLanguages = assignableLanguages.filter(language => field.state.value.includes(language.id))
 
   return (
     <Field data-invalid={isInvalid}>
@@ -45,7 +46,7 @@ export function LanguagesField({label, helpText}: LanguagesFieldProps) {
           </SelectValue>
         </SelectTrigger>
         <SelectSearchContent className="min-w-56" searchPlaceholder="Search languages…">
-          {project.languages.map(language => (
+          {assignableLanguages.map(language => (
             <SelectItem key={language.id} id={language.id} textValue={`${language.name} ${language.code}`}>
               {language.name}
               <span className="text-muted-foreground ml-auto self-center font-mono text-xs">{language.code}</span>

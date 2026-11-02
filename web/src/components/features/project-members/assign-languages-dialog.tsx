@@ -19,7 +19,10 @@ function AssignLanguagesDialog({
   const {mutators, attemptMutation} = useZero()
 
   const form = useAppForm({
-    defaultValues: {languageIds: member.assignedLanguages?.map(language => language.id) ?? []},
+    // The base language is not assignable; an older assignment of it is dropped on save.
+    defaultValues: {
+      languageIds: member.assignedLanguages?.filter(language => !language.isBase).map(language => language.id) ?? [],
+    },
     validators: {onSubmit: AssignLanguagesSchema},
     async onSubmit({value}) {
       const saved = await attemptMutation(

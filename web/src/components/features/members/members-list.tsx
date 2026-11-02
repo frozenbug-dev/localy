@@ -1,4 +1,13 @@
-import {Cancel01Icon, Link01Icon, Mail01Icon, MailSend01Icon, UserMultiple02Icon} from '@hugeicons/core-free-icons'
+import {
+  Add01Icon,
+  Cancel01Icon,
+  Delete02Icon,
+  Link01Icon,
+  Mail01Icon,
+  MailSend01Icon,
+  UserMultiple02Icon,
+  UserSwitchIcon,
+} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {
   rowAttributes,
@@ -7,21 +16,35 @@ import {
   type GetPageQueryOptions,
   type GetSingleQueryOptions,
 } from '@rocicorp/zero-virtual/react'
+import {useRouteContext} from '@tanstack/react-router'
 import {useCallback, useRef, type CSSProperties} from 'react'
 import {queries, type MemberStart} from 'server/zero/queries'
-import type {Member} from 'server/zero/schema'
+import type {Member, WorkspaceRole} from 'server/zero/schema'
 
 import {EmptyState} from '#/components/blocks/empty-state'
 import {RowActionsMenu} from '#/components/blocks/row-actions-menu'
 import {confirmDialog} from '#/components/shared/confirm-dialog'
 import {Badge} from '#/components/ui/badge'
 import {Button} from '#/components/ui/button'
-import {DropdownMenuItem} from '#/components/ui/dropdown-menu'
-import {useCancelInvitation, useResendInvitation, copyInvitationLink} from '#/lib/api/members'
+import {
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from '#/components/ui/dropdown-menu'
+import {
+  copyInvitationLink,
+  useCancelInvitation,
+  useRemoveMember,
+  useResendInvitation,
+  useUpdateMemberRole,
+} from '#/lib/api/members'
 import {useOrganizationInvitations} from '#/lib/api/workspaces'
 import {useIsWorkspaceAdmin} from '#/lib/auth/use-is-workspace-admin'
 
 import {importMembersDialog} from './import-members-dialog'
+import {inviteMemberDialog} from './invite-member-dialog'
+import {canManageWorkspaceRole, getAssignableWorkspaceRoles, workspaceRoleLabels} from './workspace-role-options'
 
 function getRowKey(member: Member) {
   return member.id
@@ -46,7 +69,7 @@ export function MembersList() {
   const parentRef = useRef<HTMLDivElement>(null)
   const [scrollState, onScrollStateChange] = useHistoryScrollState<MemberStart>()
 
-  const canImport = useIsWorkspaceAdmin()
+  const canManageMembers = useIsWorkspaceAdmin()
 
   const {items, spaceBefore, spaceAfter, rowsEmpty, complete} = useZeroVirtualizer({
     listContextParams,
@@ -84,13 +107,19 @@ export function MembersList() {
         <span className="text-muted-foreground text-sm">
           {!complete ? `~${items.length} members` : `${items.length} members`}
         </span>
-        {canImport && (
-          <Button variant="outline" size="sm" onClick={() => void importMembersDialog.open('import-members', {})}>
-            Import from CSV
-          </Button>
+        {canManageMembers && (
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => void importMembersDialog.open('import-members', {})}>
+              Import from CSV
+            </Button>
+            <Button size="sm" onPress={() => void inviteMemberDialog.open('invite-member', {})}>
+              <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+              Invite member
+            </Button>
+          </div>
         )}
       </div>
-      {canImport && <PendingInvitations />}
+      {canManageMembers && <PendingInvitations />}
       <div ref={parentRef} style={{overflow: 'auto', height: 'calc(100dvh - 280px)'}}>
         <div>
           <div style={{height: spaceBefore}} />
@@ -107,11 +136,13 @@ export function MembersList() {
         </div>
       </div>
       <importMembersDialog.Viewport />
+      <inviteMemberDialog.Viewport />
     </div>
   )
 }
 
 function PendingInvitations() {
+  const {session} = useRouteContext({from: '/$workspace'})
   const {invitations} = useOrganizationInvitations()
   const {resendInvitation, isPending: isResending} = useResendInvitation()
   const {cancelInvitation, isPending: isCancelling} = useCancelInvitation()
@@ -143,6 +174,8 @@ function PendingInvitations() {
             invitation={invitation}
             isResending={isResending}
             isCancelling={isCancelling}
+            // better-auth only lets owners (re)invite owners.
+            canResend={canManageWorkspaceRole(session.organization.role, invitation.role)}
             onResend={() =>
               resendInvitation({
                 email: invitation.email,
@@ -162,7 +195,7 @@ function PendingInvitations() {
 interface PendingInvitation {
   id: string
   email: string
-  role: 'owner' | 'admin' | 'member'
+  role: WorkspaceRole
   organizationId: string
 }
 
@@ -170,6 +203,7 @@ function InvitationRow({
   invitation,
   isResending,
   isCancelling,
+  canResend,
   onResend,
   onCopy,
   onCancel,
@@ -177,6 +211,7 @@ function InvitationRow({
   invitation: PendingInvitation
   isResending: boolean
   isCancelling: boolean
+  canResend: boolean
   onResend: () => void
   onCopy: () => void
   onCancel: () => void
@@ -190,10 +225,12 @@ function InvitationRow({
       </div>
       <RoleBadge role={invitation.role} />
       <RowActionsMenu label={`Actions for ${invitation.email}`}>
-        <DropdownMenuItem disabled={isResending} onClick={onResend}>
-          <HugeiconsIcon icon={MailSend01Icon} />
-          Resend invite
-        </DropdownMenuItem>
+        {canResend && (
+          <DropdownMenuItem disabled={isResending} onClick={onResend}>
+            <HugeiconsIcon icon={MailSend01Icon} />
+            Resend invite
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={onCopy}>
           <HugeiconsIcon icon={Link01Icon} />
           Copy invite link
@@ -218,6 +255,7 @@ function MemberRow({member, style}: {member: Member | undefined; style?: CSSProp
             <div className="text-muted-foreground truncate">{member.user?.email}</div>
           </div>
           <RoleBadge role={member.role} />
+          <MemberActionsMenu member={member} />
         </>
       ) : (
         <>
@@ -233,12 +271,60 @@ function MemberRow({member, style}: {member: Member | undefined; style?: CSSProp
   )
 }
 
-function RoleBadge({role}: {role: string}) {
+/** Row menu to change a member's role or remove them; hidden on your own row and on rows you can't manage. */
+function MemberActionsMenu({member}: {member: Member}) {
+  const {session} = useRouteContext({from: '/$workspace'})
+  const {updateMemberRole} = useUpdateMemberRole()
+  const {removeMember, isPending: isRemoving} = useRemoveMember()
+
+  const currentRole = session.organization.role
+  const isOwnRow = member.userId === session.user.id
+  if (isOwnRow || !canManageWorkspaceRole(currentRole, member.role)) return null
+
+  const displayName = member.user?.name ?? member.user?.email ?? 'this member'
+  const otherRoles = getAssignableWorkspaceRoles(currentRole).filter(role => role !== member.role)
+
+  async function handleRemove() {
+    const result = await confirmDialog.open('remove-member', {
+      title: 'Remove member',
+      description: `Remove ${displayName} from this workspace? They will lose access to all of its projects.`,
+      confirmLabel: 'Remove',
+      variant: 'destructive',
+    })
+    if (result === 'confirmed') {
+      removeMember(member.id)
+    }
+  }
+
+  return (
+    <RowActionsMenu label={`Actions for ${displayName}`}>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <HugeiconsIcon icon={UserSwitchIcon} />
+          Change role
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          {otherRoles.map(role => (
+            <DropdownMenuItem key={role} onClick={() => updateMemberRole({memberId: member.id, role})}>
+              {workspaceRoleLabels[role]}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <DropdownMenuItem variant="destructive" disabled={isRemoving} onClick={() => void handleRemove()}>
+        <HugeiconsIcon icon={Delete02Icon} />
+        Remove from workspace
+      </DropdownMenuItem>
+    </RowActionsMenu>
+  )
+}
+
+function RoleBadge({role}: {role: WorkspaceRole}) {
   const variant = role === 'owner' ? undefined : role === 'admin' ? 'secondary' : 'outline'
 
   return (
     <Badge variant={variant} className="shrink-0">
-      {role}
+      {workspaceRoleLabels[role]}
     </Badge>
   )
 }

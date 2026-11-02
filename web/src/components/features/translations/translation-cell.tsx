@@ -1,3 +1,5 @@
+import {LockedIcon} from '@hugeicons/core-free-icons'
+import {HugeiconsIcon} from '@hugeicons/react'
 import type {RowKey} from '@rocicorp/zero-virtual/react'
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react'
 import {useTheme} from 'next-themes'
@@ -6,6 +8,7 @@ import type {Language, TranslationKey} from 'server/zero/schema'
 import {cn} from 'tailwind-variants'
 import {uuidv7} from 'uuidv7'
 
+import {Hint} from '#/components/blocks/hint'
 import {IcuEditor} from '#/components/blocks/icu-editor'
 import {IcuMessage} from '#/components/blocks/icu-message'
 import {resizeTransitionFor} from '#/lib/motion'
@@ -69,12 +72,15 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
       ) : (
         <span className="text-muted-foreground/70 text-xs">Missing</span>
       )}
-      <CellComments
-        keyId={translationKey.id}
-        languageId={language.id}
-        label={`${translationKey.name} in ${language.name}`}
-        hasOpenThread={hasOpenThreadIn(translationKey, language.id)}
-      />
+      <div className="absolute top-0 right-0 flex">
+        <CellComments
+          keyId={translationKey.id}
+          languageId={language.id}
+          label={`${translationKey.name} in ${language.name}`}
+          hasOpenThread={hasOpenThreadIn(translationKey, language.id)}
+        />
+        {readOnly && <ReadOnlyLock />}
+      </div>
       <AnimatePresence>
         {isEditing && (
           <FloatingEditor cellHeight={cellHeight}>
@@ -89,6 +95,17 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+/** Marks a cell the user can't edit; out of the tab order, since the cell itself is `aria-readonly`. */
+function ReadOnlyLock() {
+  return (
+    <Hint label="You can't edit this language">
+      <span role="img" aria-label="Read-only" tabIndex={-1} className="flex p-1.5">
+        <HugeiconsIcon icon={LockedIcon} className="text-muted-foreground/70 size-3.5" />
+      </span>
+    </Hint>
   )
 }
 

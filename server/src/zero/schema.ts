@@ -4,6 +4,8 @@ declare module '@rocicorp/zero' {
   }
 }
 
+import type {WorkspaceRole} from '../db/tables/workspace-roles'
+
 export interface AdminAuthContext {
   role: 'admin'
   user: {
@@ -23,7 +25,7 @@ export interface UserAuthContext {
   organization: {
     id: string
     slug: string
-    role: 'owner' | 'admin' | 'member'
+    role: WorkspaceRole
   }
 }
 
@@ -53,6 +55,7 @@ export type {
   TranslationKey as TranslationKeyRow,
 } from './schema.gen'
 export {hasProjectRole, projectRoles, type ProjectRole} from '../db/tables/project-roles'
+export {workspaceRoles, type WorkspaceRole} from '../db/tables/workspace-roles'
 export {DEFAULT_PROJECT_COLOR, projectColors, type ProjectColor} from '../db/tables/project-appearance'
 export {publishPathPresets, type PublishPathPreset} from '../db/tables/publish-presets'
 export {describeLocale, isLanguageCode, languageFieldsFor, type LocaleOption} from '../db/tables/locales'

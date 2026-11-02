@@ -1,4 +1,4 @@
-import {FolderLibraryIcon} from '@hugeicons/core-free-icons'
+import {FolderLibraryIcon, LanguageSkillIcon, ViewIcon} from '@hugeicons/core-free-icons'
 import {useQuery} from '@rocicorp/zero/react'
 import {queries} from 'server/zero/queries'
 import type {ProjectListItem} from 'server/zero/schema'
@@ -6,6 +6,7 @@ import type {ProjectListItem} from 'server/zero/schema'
 import {EmptyState} from '#/components/blocks/empty-state'
 import {Spinner} from '#/components/ui/spinner'
 
+import {useCurrentProject} from '../projects/current-project'
 import {LoadCurrentProject} from '../projects/load-current-project'
 import {QueueToolbar} from './queue-toolbar'
 import {TranslationQueueList} from './translation-queue-list'
@@ -41,20 +42,48 @@ export function TranslationQueuePage() {
 }
 
 function ProjectQueue({projects}: {projects: readonly ProjectListItem[]}) {
-  const {selectedLanguages} = useQueueLanguages()
+  const {queueableLanguages, selectedLanguages} = useQueueLanguages()
   const {items, isLoading, isLoadingMore, hasMore, loadMore} = useTranslationQueue(selectedLanguages)
 
   return (
     <>
       <QueueToolbar projects={projects} itemCount={items.length} hasMore={hasMore} />
-      <TranslationQueueList
-        items={items}
-        isLoading={isLoading}
-        isLoadingMore={isLoadingMore}
-        hasMore={hasMore}
-        onLoadMore={loadMore}
-      />
+      {queueableLanguages.length === 0 ? (
+        <NoQueueableLanguages />
+      ) : (
+        <TranslationQueueList
+          items={items}
+          isLoading={isLoading}
+          isLoadingMore={isLoadingMore}
+          hasMore={hasMore}
+          onLoadMore={loadMore}
+        />
+      )}
     </>
+  )
+}
+
+/** Shown when the user may not translate any language of the project. */
+function NoQueueableLanguages() {
+  const {role} = useCurrentProject()
+
+  if (role === 'translator') {
+    return (
+      <EmptyState
+        icon={LanguageSkillIcon}
+        title="No languages assigned"
+        description="You don't have any languages assigned in this project. Ask an administrator to assign you a language."
+        className="flex-1"
+      />
+    )
+  }
+  return (
+    <EmptyState
+      icon={ViewIcon}
+      title="View-only access"
+      description="You can view this project but not translate it. Ask an administrator for translator access."
+      className="flex-1"
+    />
   )
 }
 
