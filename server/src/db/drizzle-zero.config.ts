@@ -19,6 +19,8 @@ export default drizzleZeroConfig(drizzleSchema, {
     namespace: true,
     translationKey: true,
     translation: true,
+    commentThread: true,
+    comment: true,
     // Omitted on purpose: config (holds encrypted secrets) and publishedFiles (internal job state).
     publishTarget: {
       id: true,

@@ -41,6 +41,8 @@ export interface Member extends MemberRow {
 }
 
 export type {
+  Comment as CommentRow,
+  CommentThread as CommentThreadRow,
   Language,
   Namespace,
   Project,
@@ -56,6 +58,8 @@ export {publishPathPresets, type PublishPathPreset} from '../db/tables/publish-p
 export {describeLocale, isLanguageCode, languageFieldsFor, type LocaleOption} from '../db/tables/locales'
 
 import type {
+  Comment as CommentBaseRow,
+  CommentThread as CommentThreadBaseRow,
   Language as LanguageRow,
   Namespace as NamespaceRow,
   Project as ProjectRow,
@@ -83,4 +87,15 @@ export interface ProjectWithRelations extends ProjectRow {
 export interface TranslationKey extends TranslationKeyBaseRow {
   namespace?: NamespaceRow
   translations: readonly TranslationRow[]
+  /** Only the open threads (one at most per language), loaded by the translations grid and queue. */
+  commentThreads?: readonly CommentThreadBaseRow[]
+}
+
+export interface Comment extends CommentBaseRow {
+  author?: UserRow
+}
+
+export interface CommentThread extends CommentThreadBaseRow {
+  resolvedBy?: UserRow
+  comments: readonly Comment[]
 }

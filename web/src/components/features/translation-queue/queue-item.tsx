@@ -1,5 +1,7 @@
+import {Comment01Icon} from '@hugeicons/core-free-icons'
+import {HugeiconsIcon} from '@hugeicons/react'
 import {useState, type ReactNode} from 'react'
-import type {Language} from 'server/zero/schema'
+import type {Language, TranslationKey} from 'server/zero/schema'
 import {tv} from 'tailwind-variants'
 
 import {IcuEditor} from '#/components/blocks/icu-editor'
@@ -10,6 +12,7 @@ import {Button} from '#/components/ui/button'
 import {Kbd} from '#/components/ui/kbd'
 import {useZero} from '#/lib/zero/use-zero'
 
+import {commentsButtonLabel, CommentsPopover, hasOpenThreadIn, OpenThreadDot} from '../comments/comments-popover'
 import {useCurrentProject} from '../projects/current-project'
 import type {QueueItem as QueueItemData} from './use-translation-queue'
 
@@ -70,6 +73,7 @@ export function QueueItem({item, onApplied}: QueueItemProps) {
           </div>
           {translationKey.description && <p className="text-muted-foreground text-xs">{translationKey.description}</p>}
         </div>
+        <QueueItemComments translationKey={translationKey} language={language} />
         {isEditable && (
           <Button variant="ghost" size="xs" onPress={apply} isDisabled={!canApply}>
             Apply
@@ -105,6 +109,28 @@ export function QueueItem({item, onApplied}: QueueItemProps) {
         </LanguageColumn>
       </div>
     </article>
+  )
+}
+
+function QueueItemComments({translationKey, language}: {translationKey: TranslationKey; language: Language}) {
+  const hasOpenThread = hasOpenThreadIn(translationKey, language.id)
+  const label = `${translationKey.name} in ${language.name}`
+
+  return (
+    <CommentsPopover keyId={translationKey.id} languageId={language.id} label={label}>
+      <Button
+        variant="ghost"
+        size="xs"
+        aria-label={commentsButtonLabel(label, hasOpenThread)}
+        className="group/comments"
+      >
+        <span className="relative">
+          <HugeiconsIcon icon={Comment01Icon} className="size-3.5" />
+          {hasOpenThread && <OpenThreadDot className="ring-card absolute -top-0.5 -right-0.5 size-1.5 ring-1" />}
+        </span>
+        {hasOpenThread ? 'Comments' : 'Comment'}
+      </Button>
+    </CommentsPopover>
   )
 }
 

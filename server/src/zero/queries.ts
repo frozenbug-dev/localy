@@ -1,5 +1,6 @@
 import {defineQueries} from '@rocicorp/zero'
 
+import {commentQueries} from './queries/comment.queries'
 import {memberQueries, type MemberStart} from './queries/member.queries'
 import {namespaceQueries} from './queries/namespace.queries'
 import {projectMemberQueries} from './queries/project-member.queries'
@@ -16,6 +17,7 @@ export const queries = defineQueries({
   namespaceQueries,
   projectMemberQueries,
   publishTargetQueries,
+  commentQueries,
 })
 
 export type {MemberStart, KeyStart}

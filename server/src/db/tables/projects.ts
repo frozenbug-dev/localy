@@ -2,6 +2,7 @@ import {relations} from 'drizzle-orm'
 import {boolean, index, integer, pgTable, text, unique, uniqueIndex, uuid} from 'drizzle-orm/pg-core'
 
 import {member, organization, user} from './auth'
+import {commentThread} from './comments'
 import {DEFAULT_PROJECT_COLOR, type ProjectColor} from './project-appearance'
 import type {ProjectRole} from './project-roles'
 import {publishTarget} from './publish-targets'
@@ -231,6 +232,7 @@ export const translationKeyRelations = relations(translationKey, ({one, many}) =
     references: [namespace.id],
   }),
   translations: many(translation),
+  commentThreads: many(commentThread),
 }))
 
 export const translationRelations = relations(translation, ({one}) => ({

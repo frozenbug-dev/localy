@@ -4,6 +4,7 @@ import * as z from 'zod'
 import {zql} from '../schema.gen'
 import {assertIsUser} from '../util/assertions'
 import {isOrganizationAdmin, visibleProjectFilter} from '../util/project-access'
+import {openThreadsIn} from './comment.queries'
 
 const ListUntranslatedParams = z.object({
   projectId: z.uuid(),
@@ -32,6 +33,7 @@ export const translationQueries = {
         key
           .related('namespace')
           .related('translations', translations => translations.where('languageId', args.baseLanguageId))
+          .related('commentThreads', openThreadsIn(args.languageIds))
       )
   }),
 

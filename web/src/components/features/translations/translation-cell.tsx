@@ -8,8 +8,11 @@ import {uuidv7} from 'uuidv7'
 
 import {IcuEditor} from '#/components/blocks/icu-editor'
 import {IcuMessage} from '#/components/blocks/icu-message'
+import {resizeTransitionFor} from '#/lib/motion'
 import {useZero} from '#/lib/zero/use-zero'
 
+import {CellComments} from '../comments/cell-comments'
+import {hasOpenThreadIn} from '../comments/comments-popover'
 import {cellInputClassName, floatingEditorClassName} from './grid-cell-styles'
 import {gridCellAttributes} from './use-grid-keyboard-navigation'
 
@@ -55,7 +58,7 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
       onClick={startEditing}
       onKeyDown={onCellKeyDown}
       className={cn(
-        'focus-visible:ring-ring/60 relative min-w-0 border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset',
+        'group/cell focus-visible:ring-ring/60 relative min-w-0 border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset',
         readOnly ? 'cursor-default' : 'hover:bg-muted/40 cursor-text',
         // Missing translations get a faint tint so gaps stand out while scanning a column.
         value === null && 'bg-muted/25'
@@ -66,6 +69,12 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
       ) : (
         <span className="text-muted-foreground/70 text-xs">Missing</span>
       )}
+      <CellComments
+        keyId={translationKey.id}
+        languageId={language.id}
+        label={`${translationKey.name} in ${language.name}`}
+        hasOpenThread={hasOpenThreadIn(translationKey, language.id)}
+      />
       <AnimatePresence>
         {isEditing && (
           <FloatingEditor cellHeight={cellHeight}>
@@ -98,7 +107,7 @@ function FloatingEditor({cellHeight, children}: PropsWithChildren<{cellHeight: n
       initial={collapsed}
       animate={expanded}
       exit={collapsed}
-      transition={prefersReducedMotion ? {duration: 0} : {type: 'spring', bounce: 0, duration: 0.22}}
+      transition={resizeTransitionFor(prefersReducedMotion)}
     >
       {children}
     </motion.div>

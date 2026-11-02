@@ -5,6 +5,7 @@ import type {UserAuthContext} from '../schema'
 import {zql} from '../schema.gen'
 import {assertIsUser} from '../util/assertions'
 import {visibleProjectFilter} from '../util/project-access'
+import {openThreadsIn} from './comment.queries'
 
 const KeyStart = z.object({
   id: z.string(),
@@ -71,6 +72,7 @@ function withGridRelations(keys: typeof zql.translationKey, languageIds: string[
   return keys
     .related('namespace')
     .related('translations', translations => translations.where('languageId', 'IN', languageIds))
+    .related('commentThreads', openThreadsIn(languageIds))
 }
 
 function escapeLikePattern(value: string) {
