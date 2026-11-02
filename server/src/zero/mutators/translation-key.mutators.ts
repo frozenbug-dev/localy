@@ -5,6 +5,7 @@ import {zql} from '../schema.gen'
 import {assertIsUser} from '../util/assertions'
 import {assertProjectRole} from '../util/project-access'
 import {orNotFound} from '../util/rows'
+import {writeTranslation} from '../util/translations'
 
 export const KeyName = z.string().trim().min(1).max(255).regex(/^\S+$/, 'Keys cannot contain spaces.')
 
@@ -43,13 +44,9 @@ export const translationKeys = {
       description: args.description ?? null,
     })
 
+    // On the server, triggers already created an untranslated row per language; these fill in the initial values.
     for (const translation of args.translations) {
-      await tx.mutate.translation.insert({
-        ...translation,
-        organizationId,
-        projectId: args.projectId,
-        keyId: args.id,
-      })
+      await writeTranslation({tx, ...translation, organizationId, projectId: args.projectId, keyId: args.id})
     }
   }),
 

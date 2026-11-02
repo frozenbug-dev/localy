@@ -26,6 +26,8 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
   const [cellHeight, setCellHeight] = useState(0)
   const cellRef = useRef<HTMLDivElement>(null)
   const translation = translationKey.translations.find(item => item.languageId === language.id)
+  // Untranslated keys have a row with a null value.
+  const value = translation?.value ?? null
 
   function startEditing() {
     if (readOnly) return
@@ -56,11 +58,11 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
         'focus-visible:ring-ring/60 relative min-w-0 border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset',
         readOnly ? 'cursor-default' : 'hover:bg-muted/40 cursor-text',
         // Missing translations get a faint tint so gaps stand out while scanning a column.
-        !translation && 'bg-muted/25'
+        value === null && 'bg-muted/25'
       )}
     >
-      {translation ? (
-        <IcuMessage value={translation.value} className="line-clamp-3 break-words whitespace-pre-wrap" />
+      {value !== null ? (
+        <IcuMessage value={value} className="line-clamp-3 break-words whitespace-pre-wrap" />
       ) : (
         <span className="text-muted-foreground/70 text-xs">Missing</span>
       )}
@@ -70,7 +72,7 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
             <TranslationEditor
               translationKey={translationKey}
               language={language}
-              initialValue={translation?.value ?? ''}
+              initialValue={value ?? ''}
               translationId={translation?.id}
               onDone={stopEditing}
             />

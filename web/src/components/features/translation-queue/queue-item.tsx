@@ -1,0 +1,121 @@
+import {useState, type ReactNode} from 'react'
+import type {Language} from 'server/zero/schema'
+import {tv} from 'tailwind-variants'
+
+import {IcuEditor} from '#/components/blocks/icu-editor'
+import {IcuMessage} from '#/components/blocks/icu-message'
+import {LanguageFlag} from '#/components/blocks/language-flag'
+import {Badge} from '#/components/ui/badge'
+import {Button} from '#/components/ui/button'
+import {Kbd} from '#/components/ui/kbd'
+import {useZero} from '#/lib/zero/use-zero'
+
+import {useCurrentProject} from '../projects/current-project'
+import type {QueueItem as QueueItemData} from './use-translation-queue'
+
+const APPLY_HOTKEY = 'Mod+Enter'
+
+/** The source text and the translation editor share one input look, so the two sides read as a pair. */
+const translationField = tv({
+  base: [
+    'min-h-16 flex-1 rounded-lg border border-input px-3 py-2 text-sm',
+    'break-words whitespace-pre-wrap shadow-xs shadow-black/3',
+  ],
+  variants: {
+    editable: {
+      true: [
+        'max-h-60 overflow-y-auto bg-background dark:bg-input/30',
+        // The editor fills the whole box (stretched to the source text's height), so clicking anywhere in it focuses.
+        'flex flex-col *:flex-1 [&_.cm-scroller]:flex-1',
+        'transition-colors hover:border-input-hover',
+        'focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+      ],
+      false: 'bg-muted/50 dark:bg-input/10',
+    },
+  },
+})
+
+interface QueueItemProps {
+  item: QueueItemData
+  /** Called right after the translation is saved (optimistically), before the item leaves the queue. */
+  onApplied: () => void
+}
+
+/** One missing translation: the key, then its base-language text next to the target language's editor. */
+export function QueueItem({item, onApplied}: QueueItemProps) {
+  const {project, canTranslate} = useCurrentProject()
+  const {mutators, attemptMutation} = useZero()
+  const [draft, setDraft] = useState('')
+  const {translationId, translationKey, language, sourceText} = item
+  const baseLanguage = project.languages.find(projectLanguage => projectLanguage.isBase)
+  const isEditable = canTranslate(language.id)
+  const canApply = draft.trim() !== ''
+
+  function apply() {
+    if (!canApply) return
+    void attemptMutation(
+      mutators.translations.set({id: translationId, keyId: translationKey.id, languageId: language.id, value: draft}),
+      async () => undefined
+    )
+    onApplied()
+  }
+
+  return (
+    <article data-queue-item={translationId} className="bg-card space-y-3 rounded-lg border p-3">
+      <header className="flex items-start gap-2">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center gap-1.5">
+            <h2 className="truncate font-mono text-xs font-medium">{translationKey.name}</h2>
+            {translationKey.namespace && <Badge variant="outline">{translationKey.namespace.name}</Badge>}
+          </div>
+          {translationKey.description && <p className="text-muted-foreground text-xs">{translationKey.description}</p>}
+        </div>
+        {isEditable && (
+          <Button variant="ghost" size="xs" onPress={apply} isDisabled={!canApply}>
+            Apply
+            <Kbd hotkey={APPLY_HOTKEY} />
+          </Button>
+        )}
+      </header>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {baseLanguage && (
+          <LanguageColumn language={baseLanguage}>
+            {sourceText ? (
+              <IcuMessage value={sourceText} className={translationField({editable: false})} />
+            ) : (
+              <p className={translationField({editable: false, className: 'text-muted-foreground'})}>No source text</p>
+            )}
+          </LanguageColumn>
+        )}
+
+        <LanguageColumn language={language}>
+          {isEditable ? (
+            <IcuEditor
+              aria-label={`${translationKey.name} in ${language.name}`}
+              placeholder={`Translate to ${language.name}…`}
+              defaultValue=""
+              onChange={setDraft}
+              onSubmit={apply}
+              className={translationField({editable: true})}
+            />
+          ) : (
+            <p className={translationField({editable: false, className: 'text-muted-foreground'})}>Missing</p>
+          )}
+        </LanguageColumn>
+      </div>
+    </article>
+  )
+}
+
+function LanguageColumn({language, children}: {language: Language; children: ReactNode}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+        <LanguageFlag code={language.code} />
+        {language.name}
+      </span>
+      {children}
+    </div>
+  )
+}

@@ -1,4 +1,4 @@
-import {eq, sql} from 'drizzle-orm'
+import {and, eq, isNotNull, sql} from 'drizzle-orm'
 import prettyBytes from 'pretty-bytes'
 import * as z from 'zod'
 
@@ -190,7 +190,8 @@ async function upsertTranslations({tx, organizationId, projectId}: ImportScope, 
   const existing = await tx
     .select({keyId: translation.keyId, languageId: translation.languageId, value: translation.value})
     .from(translation)
-    .where(eq(translation.projectId, projectId))
+    // Untranslated rows (null values) count as missing: filling them in creates a translation.
+    .where(and(eq(translation.projectId, projectId), isNotNull(translation.value)))
   const existingValues = new Map(existing.map(row => [translationIdentity(row), row.value]))
 
   const changed = values.filter(value => existingValues.get(translationIdentity(value)) !== value.value)

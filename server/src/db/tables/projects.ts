@@ -152,7 +152,11 @@ export const translation = pgTable(
     languageId: uuid('language_id')
       .notNull()
       .references(() => language.id, {onDelete: 'cascade'}),
-    value: text('value').notNull(),
+    /**
+     * `null` means untranslated. Every key has a row per language of its project (created by triggers, see the
+     * `0010` migration), so missing translations can be queried as rows, which Zero supports, instead of `NOT EXISTS`.
+     */
+    value: text('value'),
     ...timestamps(),
   },
   table => [
@@ -206,6 +210,7 @@ export const languageRelations = relations(language, ({one, many}) => ({
     references: [project.id],
   }),
   translations: many(translation),
+  memberAssignments: many(projectMemberLanguage),
 }))
 
 export const namespaceRelations = relations(namespace, ({one, many}) => ({

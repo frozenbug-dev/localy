@@ -1,6 +1,6 @@
 import {faker} from '@faker-js/faker'
 import {defineCommand, runMain} from 'citty'
-import {eq} from 'drizzle-orm'
+import {eq, sql} from 'drizzle-orm'
 
 import {db} from '../client'
 import * as t from '../schema'
@@ -116,7 +116,14 @@ async function insertKeysWithTranslations({project, languages, namespaces, keyCo
         .map(language => ({...scope, keyId: key.id, languageId: language.id, value: randomTranslationText()}))
     )
     for (let translationStart = 0; translationStart < translations.length; translationStart += BATCH_SIZE) {
-      await db.insert(t.translation).values(translations.slice(translationStart, translationStart + BATCH_SIZE))
+      // Triggers already created an untranslated row per key and language; this fills in the values.
+      await db
+        .insert(t.translation)
+        .values(translations.slice(translationStart, translationStart + BATCH_SIZE))
+        .onConflictDoUpdate({
+          target: [t.translation.keyId, t.translation.languageId],
+          set: {value: sql`excluded.value`},
+        })
     }
 
     inserted += keys.length

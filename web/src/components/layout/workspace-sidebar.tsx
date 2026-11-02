@@ -1,4 +1,4 @@
-import {Add01Icon, Home01Icon} from '@hugeicons/core-free-icons'
+import {Add01Icon, Home01Icon, TaskDone01Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useParams} from '@tanstack/react-router'
 
@@ -18,6 +18,7 @@ import {useIsWorkspaceAdmin} from '#/lib/auth/use-is-workspace-admin'
 
 import {ProjectsMenu} from './workspace-sidebar/projects-menu.tsx'
 import {SettingsMenu} from './workspace-sidebar/settings-menu.tsx'
+import {TranslationQueueIndicator} from './workspace-sidebar/translation-queue-indicator.tsx'
 
 export function WorkspaceSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
   const {workspace} = useParams({from: '/$workspace'})
@@ -40,6 +41,12 @@ export function WorkspaceSidebar({...props}: React.ComponentProps<typeof Sidebar
               link={{to: '/$workspace', params: {workspace}, activeOptions: {exact: true}}}
               title="Home"
               icon={Home01Icon}
+            />
+            <SidebarNavItem
+              link={{to: '/$workspace/queue', params: {workspace}}}
+              title="Translation Queue"
+              icon={TaskDone01Icon}
+              end={<TranslationQueueIndicator />}
             />
           </SidebarMenu>
         </SidebarGroup>

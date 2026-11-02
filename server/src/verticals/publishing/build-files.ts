@@ -1,4 +1,4 @@
-import {and, asc, eq, isNull, type SQL} from 'drizzle-orm'
+import {and, asc, eq, isNotNull, isNull, type SQL} from 'drizzle-orm'
 
 import {db} from '../../db/client'
 import {language, namespace, translation, translationKey} from '../../db/schema'
@@ -30,10 +30,15 @@ export async function buildProjectFiles(projectId: string, {preset, ...filters}:
     .innerJoin(translationKey, eq(translation.keyId, translationKey.id))
     .innerJoin(language, eq(translation.languageId, language.id))
     .leftJoin(namespace, eq(translationKey.namespaceId, namespace.id))
-    .where(and(eq(translation.projectId, projectId), ...fileFilterConditions(filters)))
+    .where(and(eq(translation.projectId, projectId), isNotNull(translation.value), ...fileFilterConditions(filters)))
     .orderBy(asc(translationKey.name))
 
-  return groupIntoFiles(rows, preset)
+  return groupIntoFiles(rows.filter(isTranslated), preset)
+}
+
+/** Narrows the type after the `isNotNull` filter in SQL, which drizzle can't infer. */
+function isTranslated<Row extends {value: string | null}>(row: Row): row is Row & {value: string} {
+  return row.value !== null
 }
 
 function fileFilterConditions({languageCode, namespaceName}: Omit<ProjectFileOptions, 'preset'>) {

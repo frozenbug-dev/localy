@@ -1,4 +1,4 @@
-import {and, asc, eq, gt, isNull, notExists, or, type SQL} from 'drizzle-orm'
+import {and, asc, eq, gt, isNotNull, isNull, notExists, or, type SQL} from 'drizzle-orm'
 import {alias} from 'drizzle-orm/pg-core'
 
 import {db} from '../../db/client'
@@ -18,7 +18,7 @@ interface MissingTranslationsFilter {
 
 const baseTranslation = alias(translation, 'base_translation')
 
-/** Keys with no translation in a language, by name. The caller checks the user can see the project. */
+/** Keys with no translation (no row, or a null value) in a language, by name. The caller checks the user can see the project. */
 export async function listMissingTranslations(filter: MissingTranslationsFilter) {
   return db
     .select({
@@ -41,7 +41,13 @@ export async function listMissingTranslations(filter: MissingTranslationsFilter)
           db
             .select({id: translation.id})
             .from(translation)
-            .where(and(eq(translation.keyId, translationKey.id), eq(translation.languageId, filter.languageId)))
+            .where(
+              and(
+                eq(translation.keyId, translationKey.id),
+                eq(translation.languageId, filter.languageId),
+                isNotNull(translation.value)
+              )
+            )
         ),
         ...namespaceCondition(filter.namespaceId),
         ...afterCondition(filter.after)

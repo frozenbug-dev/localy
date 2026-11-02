@@ -5,7 +5,7 @@ interface KeyWithTranslations {
   name: string
   namespaceId: string | null
   description: string | null
-  translations: readonly {languageId: string; value: string}[]
+  translations: readonly {languageId: string; value: string | null}[]
 }
 
 /** A key as tools return it: names instead of ids, translations by language code. */
@@ -18,7 +18,7 @@ export function presentKey(project: ProjectWithRelations, key: KeyWithTranslatio
     translations: Object.fromEntries(
       key.translations.flatMap(translation => {
         const code = codeById.get(translation.languageId)
-        return code ? [[code, translation.value]] : []
+        return code && translation.value !== null ? [[code, translation.value]] : []
       })
     ),
   }

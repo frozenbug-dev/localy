@@ -50,7 +50,7 @@ describe('projects', () => {
         baseLanguage: {id: baseLanguageId, code: 'en', name: 'English'},
       },
     })
-    await addProjectMember(translator, 'translator')
+    await addProjectMember(translator, {role: 'translator', languageIds: [baseLanguageId]})
   })
 
   test('creating a project makes the creator its maintainer and adds the base language', async () => {
@@ -108,7 +108,7 @@ describe('projects', () => {
     expect(rows.map(row => row.value)).toEqual(['Hello'])
   })
 
-  test('an empty value removes the translation', async () => {
+  test('an empty value marks the translation untranslated again', async () => {
     const keyId = randomUUID()
     await runMutator(admin, {
       name: 'translationKeys.create',
@@ -126,7 +126,95 @@ describe('projects', () => {
     })
 
     const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
-    expect(rows).toEqual([])
+    expect(rows.map(row => row.value)).toEqual([null])
+  })
+
+  test('keys and languages get an untranslated row for every pair', async () => {
+    const keyId = randomUUID()
+    const languageId = randomUUID()
+    await runMutator(admin, {
+      name: 'translationKeys.create',
+      args: {
+        id: keyId,
+        projectId,
+        name: 'settings.title',
+        translations: [{id: randomUUID(), languageId: baseLanguageId, value: 'Settings'}],
+      },
+    })
+
+    await runMutator(admin, {name: 'languages.create', args: {id: languageId, projectId, code: 'de', name: 'German'}})
+
+    const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
+    expect(Object.fromEntries(rows.map(row => [row.languageId, row.value]))).toEqual({
+      [baseLanguageId]: 'Settings',
+      [languageId]: null,
+    })
+  })
+
+  test('the project counts only translated rows', async () => {
+    const keyId = randomUUID()
+    const translationCount = async () => {
+      const [project] = await db.select().from(t.project).where(eq(t.project.id, projectId))
+      return project!.translationCount
+    }
+    await runMutator(admin, {name: 'translationKeys.create', args: {id: keyId, projectId, name: 'profile.title'}})
+    const before = await translationCount()
+
+    const setValue = (value: string) =>
+      runMutator(admin, {
+        name: 'translations.set',
+        args: {id: randomUUID(), keyId, languageId: baseLanguageId, value},
+      })
+
+    await setValue('Profile')
+    expect(await translationCount()).toBe(before + 1)
+    await setValue('Your profile')
+    expect(await translationCount()).toBe(before + 1)
+    await setValue('')
+    expect(await translationCount()).toBe(before)
+  })
+
+  test('the queue lists untranslated rows with their key and source text', async () => {
+    const keyId = randomUUID()
+    const frenchId = randomUUID()
+    await runMutator(admin, {name: 'languages.create', args: {id: frenchId, projectId, code: 'fr', name: 'French'}})
+    await runMutator(admin, {
+      name: 'translationKeys.create',
+      args: {
+        id: keyId,
+        projectId,
+        name: 'queue.title',
+        translations: [{id: randomUUID(), languageId: baseLanguageId, value: 'Queue'}],
+      },
+    })
+    const rows = (await runQuery(translator, {
+      name: 'translationQueries.listUntranslated',
+      args: {projectId, languageIds: [frenchId], baseLanguageId, limit: 200},
+    })) as {languageId: string; key: {id: string; translations: {value: string | null}[]}}[]
+
+    const row = rows.find(item => item.key.id === keyId)
+    expect(row?.languageId).toBe(frenchId)
+    expect(row?.key.translations.map(translation => translation.value)).toEqual(['Queue'])
+  })
+
+  test('the queue indicator only counts languages the user may translate', async () => {
+    const languageId = randomUUID()
+    await runMutator(admin, {name: 'languages.create', args: {id: languageId, projectId, code: 'it', name: 'Italian'}})
+    await runMutator(admin, {
+      name: 'translationKeys.create',
+      args: {id: randomUUID(), projectId, name: 'indicator.key'},
+    })
+    const hasQueueItems = async (ctx: UserAuthContext) =>
+      Boolean(await runQuery(ctx, {name: 'translationQueries.firstTranslatable'}))
+
+    expect(await hasQueueItems(admin)).toBe(true)
+    // The translator is assigned only the base language, which is never part of the queue.
+    expect(await hasQueueItems(translator)).toBe(false)
+    expect(await hasQueueItems(outsider)).toBe(false)
+
+    const italianTranslator = await createWorkspaceUser('member')
+    await addProjectMember(italianTranslator, {role: 'translator', languageIds: [languageId]})
+    expect(await hasQueueItems(italianTranslator)).toBe(true)
   })
 
   test('only project members and workspace admins see the project', async () => {
@@ -174,10 +262,14 @@ describe('projects', () => {
     }
   }
 
-  async function addProjectMember(ctx: UserAuthContext, role: ProjectRole) {
+  async function addProjectMember(
+    ctx: UserAuthContext,
+    {role, languageIds}: {role: ProjectRole; languageIds: string[]}
+  ) {
+    const languageAssignments = languageIds.map(languageId => ({id: randomUUID(), languageId}))
     await runMutator(admin, {
       name: 'projectMembers.add',
-      args: {id: randomUUID(), projectId, userId: ctx.user.id, role},
+      args: {id: randomUUID(), projectId, userId: ctx.user.id, role, languageAssignments},
     })
   }
 })

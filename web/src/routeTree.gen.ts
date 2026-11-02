@@ -16,6 +16,7 @@ import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as NewRouteImport } from './routes/new'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as WorkspaceIndexRouteImport } from './routes/$workspace/index'
+import { Route as WorkspaceQueueRouteImport } from './routes/$workspace/queue'
 import { Route as WorkspaceSettingsRouteRouteImport } from './routes/$workspace/settings/route'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
@@ -67,6 +68,11 @@ const StartRoute = StartRouteImport.update({
 const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => WorkspaceRouteRoute,
+} as any)
+const WorkspaceQueueRoute = WorkspaceQueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
   getParentRoute: () => WorkspaceRouteRoute,
 } as any)
 const WorkspaceSettingsRouteRoute = WorkspaceSettingsRouteRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/new': typeof NewRoute
   '/start': typeof StartRoute
   '/$workspace/settings': typeof WorkspaceSettingsRouteRouteWithChildren
+  '/$workspace/queue': typeof WorkspaceQueueRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/new': typeof NewRoute
   '/start': typeof StartRoute
+  '/$workspace/queue': typeof WorkspaceQueueRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/new': typeof NewRoute
   '/start': typeof StartRoute
   '/$workspace/settings': typeof WorkspaceSettingsRouteRouteWithChildren
+  '/$workspace/queue': typeof WorkspaceQueueRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/start'
     | '/$workspace/settings'
+    | '/$workspace/queue'
     | '/auth/register'
     | '/auth/verify'
     | '/oauth/consent'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/'
     | '/new'
     | '/start'
+    | '/$workspace/queue'
     | '/auth/register'
     | '/auth/verify'
     | '/oauth/consent'
@@ -295,6 +306,7 @@ export interface FileRouteTypes {
     | '/new'
     | '/start'
     | '/$workspace/settings'
+    | '/$workspace/queue'
     | '/auth/register'
     | '/auth/verify'
     | '/oauth/consent'
@@ -373,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$workspace/'
       preLoaderRoute: typeof WorkspaceIndexRouteImport
+      parentRoute: typeof WorkspaceRouteRoute
+    }
+    '/$workspace/queue': {
+      id: '/$workspace/queue'
+      path: '/queue'
+      fullPath: '/$workspace/queue'
+      preLoaderRoute: typeof WorkspaceQueueRouteImport
       parentRoute: typeof WorkspaceRouteRoute
     }
     '/$workspace/settings': {
@@ -546,12 +565,14 @@ const WorkspaceProjectsProjectRouteRouteWithChildren =
 
 interface WorkspaceRouteRouteChildren {
   WorkspaceSettingsRouteRoute: typeof WorkspaceSettingsRouteRouteWithChildren
+  WorkspaceQueueRoute: typeof WorkspaceQueueRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
   WorkspaceProjectsProjectRouteRoute: typeof WorkspaceProjectsProjectRouteRouteWithChildren
 }
 
 const WorkspaceRouteRouteChildren: WorkspaceRouteRouteChildren = {
   WorkspaceSettingsRouteRoute: WorkspaceSettingsRouteRouteWithChildren,
+  WorkspaceQueueRoute: WorkspaceQueueRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
   WorkspaceProjectsProjectRouteRoute:
     WorkspaceProjectsProjectRouteRouteWithChildren,

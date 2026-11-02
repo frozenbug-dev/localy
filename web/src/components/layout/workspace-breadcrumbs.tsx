@@ -18,6 +18,10 @@ const projectPageTitles: Record<string, string> = {
   '/$workspace/projects/$project/settings': 'Settings',
 }
 
+const workspacePageTitles: Record<string, string> = {
+  '/$workspace/queue': 'Translation Queue',
+}
+
 export function WorkspaceBreadcrumbs() {
   const crumbs = useBreadcrumbs()
 
@@ -44,7 +48,7 @@ function useBreadcrumbs() {
   const projectSlug = (leaf?.params as {project?: string} | undefined)?.project
   const [project] = useQuery(projectSlug && queries.projectQueries.getProject({slug: projectSlug}))
 
-  if (!projectSlug) return ['Projects']
+  if (!projectSlug) return [(leaf && workspacePageTitles[leaf.routeId]) ?? 'Projects']
 
   const projectName = project?.name ?? projectSlug
   const pageTitle = leaf ? projectPageTitles[leaf.routeId] : undefined
