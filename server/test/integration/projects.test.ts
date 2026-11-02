@@ -30,6 +30,8 @@ describe('projects', () => {
   const organizationId = randomUUID()
   const projectId = randomUUID()
   const baseLanguageId = randomUUID()
+  /** The translator's language: translators can't be assigned the base language, which is the source text. */
+  const spanishId = randomUUID()
   let admin: UserAuthContext
   let translator: UserAuthContext
   let outsider: UserAuthContext
@@ -50,7 +52,8 @@ describe('projects', () => {
         baseLanguage: {id: baseLanguageId, code: 'en', name: 'English'},
       },
     })
-    await addProjectMember(translator, {role: 'translator', languageIds: [baseLanguageId]})
+    await runMutator(admin, {name: 'languages.create', args: {id: spanishId, projectId, code: 'es', name: 'Spanish'}})
+    await addProjectMember(translator, {role: 'translator', languageIds: [spanishId]})
   })
 
   test('creating a project makes the creator its maintainer and adds the base language', async () => {
@@ -73,8 +76,8 @@ describe('projects', () => {
       args: {
         id: randomUUID(),
         keyId,
-        languageId: baseLanguageId,
-        value: 'Pay',
+        languageId: spanishId,
+        value: 'Pagar',
       },
     })
 
@@ -92,20 +95,20 @@ describe('projects', () => {
 
     await runMutator(translator, {
       name: 'translations.set',
-      args: {id: randomUUID(), keyId, languageId: baseLanguageId, value: 'Hi'},
+      args: {id: randomUUID(), keyId, languageId: spanishId, value: 'Hola'},
     })
     await runMutator(translator, {
       name: 'translations.set',
       args: {
         id: randomUUID(),
         keyId,
-        languageId: baseLanguageId,
-        value: 'Hello',
+        languageId: spanishId,
+        value: 'Hola!',
       },
     })
 
-    const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
-    expect(rows.map(row => row.value)).toEqual(['Hello'])
+    const rows = await spanishRowsOf(keyId)
+    expect(rows.map(row => row.value)).toEqual(['Hola!'])
   })
 
   test('an empty value marks the translation untranslated again', async () => {
@@ -116,16 +119,16 @@ describe('projects', () => {
         id: keyId,
         projectId,
         name: 'home.subtitle',
-        translations: [{id: randomUUID(), languageId: baseLanguageId, value: 'Welcome'}],
+        translations: [{id: randomUUID(), languageId: spanishId, value: 'Bienvenido'}],
       },
     })
 
     await runMutator(translator, {
       name: 'translations.set',
-      args: {id: randomUUID(), keyId, languageId: baseLanguageId, value: ''},
+      args: {id: randomUUID(), keyId, languageId: spanishId, value: ''},
     })
 
-    const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
+    const rows = await spanishRowsOf(keyId)
     expect(rows.map(row => row.value)).toEqual([null])
   })
 
@@ -147,6 +150,7 @@ describe('projects', () => {
     const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
     expect(Object.fromEntries(rows.map(row => [row.languageId, row.value]))).toEqual({
       [baseLanguageId]: 'Settings',
+      [spanishId]: null,
       [languageId]: null,
     })
   })
@@ -208,8 +212,9 @@ describe('projects', () => {
       Boolean(await runQuery(ctx, {name: 'translationQueries.firstTranslatable'}))
 
     expect(await hasQueueItems(admin)).toBe(true)
-    // The translator is assigned only the base language, which is never part of the queue.
-    expect(await hasQueueItems(translator)).toBe(false)
+    const translatorWithoutLanguages = await createWorkspaceUser('member')
+    await addProjectMember(translatorWithoutLanguages, {role: 'translator', languageIds: []})
+    expect(await hasQueueItems(translatorWithoutLanguages)).toBe(false)
     expect(await hasQueueItems(outsider)).toBe(false)
 
     const italianTranslator = await createWorkspaceUser('member')
@@ -250,6 +255,13 @@ describe('projects', () => {
       'A project needs at least one maintainer.'
     )
   })
+
+  function spanishRowsOf(keyId: string) {
+    return db
+      .select()
+      .from(t.translation)
+      .where(and(eq(t.translation.keyId, keyId), eq(t.translation.languageId, spanishId)))
+  }
 
   async function createWorkspaceUser(role: UserAuthContext['organization']['role']): Promise<UserAuthContext> {
     const user: TestUser = await createTestUser()

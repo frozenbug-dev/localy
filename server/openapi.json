@@ -21,7 +21,9 @@
       "post": {
         "summary": "Upload profile picture",
         "operationId": "uploadProfilePicture",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "requestBody": {
           "description": "Multipart form with image file",
           "content": {
@@ -51,7 +53,9 @@
                       "type": "string"
                     }
                   },
-                  "required": ["image"]
+                  "required": [
+                    "image"
+                  ]
                 }
               }
             }
@@ -63,7 +67,9 @@
       "post": {
         "summary": "Import members",
         "operationId": "importMembers",
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "requestBody": {
           "description": "Multipart form with the member import file",
           "content": {
@@ -113,11 +119,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["row", "reason"]
+                        "required": [
+                          "row",
+                          "reason"
+                        ]
                       }
                     }
                   },
-                  "required": ["imported", "invited", "skipped", "errors"]
+                  "required": [
+                    "imported",
+                    "invited",
+                    "skipped",
+                    "errors"
+                  ]
                 }
               }
             }
@@ -129,7 +143,9 @@
       "post": {
         "summary": "Upload project logo",
         "operationId": "uploadProjectLogo",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "parameters": [
           {
             "schema": {
@@ -170,7 +186,9 @@
                       "type": "string"
                     }
                   },
-                  "required": ["logo"]
+                  "required": [
+                    "logo"
+                  ]
                 }
               }
             }
@@ -183,7 +201,9 @@
         "summary": "Create publish target",
         "description": "Checks that the storage is writable, saves the target and schedules a first publish.",
         "operationId": "createPublishTarget",
-        "tags": ["Publishing"],
+        "tags": [
+          "Publishing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -210,11 +230,15 @@
                       },
                       "pathPreset": {
                         "type": "string",
-                        "enum": ["tolgee"]
+                        "enum": [
+                          "tolgee"
+                        ]
                       },
                       "provider": {
                         "type": "string",
-                        "enum": ["s3"]
+                        "enum": [
+                          "s3"
+                        ]
                       },
                       "config": {
                         "type": "object",
@@ -248,10 +272,20 @@
                             "minLength": 1
                           }
                         },
-                        "required": ["region", "bucket", "accessKeyId", "secretAccessKey"]
+                        "required": [
+                          "region",
+                          "bucket",
+                          "accessKeyId",
+                          "secretAccessKey"
+                        ]
                       }
                     },
-                    "required": ["name", "pathPreset", "provider", "config"]
+                    "required": [
+                      "name",
+                      "pathPreset",
+                      "provider",
+                      "config"
+                    ]
                   }
                 ]
               }
@@ -271,7 +305,9 @@
                       "format": "uuid"
                     }
                   },
-                  "required": ["id"]
+                  "required": [
+                    "id"
+                  ]
                 }
               }
             }
@@ -284,7 +320,9 @@
         "summary": "Get publish target",
         "description": "Returns the target with its config. Secret fields are left out.",
         "operationId": "getPublishTarget",
-        "tags": ["Publishing"],
+        "tags": [
+          "Publishing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -322,7 +360,9 @@
                         },
                         "pathPreset": {
                           "type": "string",
-                          "enum": ["tolgee"]
+                          "enum": [
+                            "tolgee"
+                          ]
                         },
                         "id": {
                           "type": "string",
@@ -333,7 +373,9 @@
                         },
                         "provider": {
                           "type": "string",
-                          "enum": ["s3"]
+                          "enum": [
+                            "s3"
+                          ]
                         },
                         "config": {
                           "type": "object",
@@ -363,10 +405,21 @@
                               "minLength": 1
                             }
                           },
-                          "required": ["region", "bucket", "accessKeyId"]
+                          "required": [
+                            "region",
+                            "bucket",
+                            "accessKeyId"
+                          ]
                         }
                       },
-                      "required": ["name", "pathPreset", "id", "enabled", "provider", "config"]
+                      "required": [
+                        "name",
+                        "pathPreset",
+                        "id",
+                        "enabled",
+                        "provider",
+                        "config"
+                      ]
                     }
                   ]
                 }
@@ -379,7 +432,9 @@
         "summary": "Update publish target",
         "description": "Secret fields that are left out keep their stored values. Republishes every file.",
         "operationId": "updatePublishTarget",
-        "tags": ["Publishing"],
+        "tags": [
+          "Publishing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -415,11 +470,15 @@
                       },
                       "pathPreset": {
                         "type": "string",
-                        "enum": ["tolgee"]
+                        "enum": [
+                          "tolgee"
+                        ]
                       },
                       "provider": {
                         "type": "string",
-                        "enum": ["s3"]
+                        "enum": [
+                          "s3"
+                        ]
                       },
                       "config": {
                         "type": "object",
@@ -453,10 +512,19 @@
                             "minLength": 1
                           }
                         },
-                        "required": ["region", "bucket", "accessKeyId"]
+                        "required": [
+                          "region",
+                          "bucket",
+                          "accessKeyId"
+                        ]
                       }
                     },
-                    "required": ["name", "pathPreset", "provider", "config"]
+                    "required": [
+                      "name",
+                      "pathPreset",
+                      "provider",
+                      "config"
+                    ]
                   }
                 ]
               }
@@ -475,7 +543,9 @@
         "summary": "Publish project",
         "description": "Publishes the translations to every enabled target right away, without waiting for the debounce.",
         "operationId": "publishProject",
-        "tags": ["Publishing"],
+        "tags": [
+          "Publishing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -499,7 +569,9 @@
         "summary": "Download translations import example",
         "description": "A zip of example files laid out the way the import expects them; it imports unchanged.",
         "operationId": "downloadTranslationImportExample",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "responses": {
           "200": {
             "description": "The example archive",
@@ -520,7 +592,9 @@
         "summary": "Import translations",
         "description": "Imports JSON files laid out like the published files (`en.json`, `common/en.json`), loose or in zip archives. Missing languages, namespaces and keys are created; imported values overwrite existing translations.",
         "operationId": "importTranslations",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "parameters": [
           {
             "schema": {
@@ -619,7 +693,10 @@
                             "type": "string"
                           }
                         },
-                        "required": ["file", "reason"]
+                        "required": [
+                          "file",
+                          "reason"
+                        ]
                       }
                     }
                   },
