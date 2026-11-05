@@ -3,8 +3,8 @@ import type {Row} from '@rocicorp/zero'
 import {queries} from '../../zero/queries'
 import type {ProjectWithRelations, UserAuthContext} from '../../zero/schema'
 import {zql} from '../../zero/schema'
+import {runQuery} from '../zero/zero-access'
 import {listForHint, McpToolError} from './errors'
-import {runQuery} from './zero-access'
 
 // Tools take the names people and agents use (project slug, language code, namespace name, key
 // name) and resolve them to ids here, with errors that say what exists instead.

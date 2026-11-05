@@ -30,6 +30,7 @@ import { Route as WorkspaceSettingsProfileRouteImport } from './routes/$workspac
 import { Route as WorkspaceSettingsSecurityRouteImport } from './routes/$workspace/settings/security'
 import { Route as WorkspaceSettingsSsoRouteImport } from './routes/$workspace/settings/sso'
 import { Route as WorkspaceProjectsProjectIndexRouteImport } from './routes/$workspace/projects/$project/index'
+import { Route as WorkspaceProjectsProjectDeveloperRouteImport } from './routes/$workspace/projects/$project/developer'
 import { Route as WorkspaceProjectsProjectMembersRouteImport } from './routes/$workspace/projects/$project/members'
 import { Route as WorkspaceProjectsProjectNamespacesRouteImport } from './routes/$workspace/projects/$project/namespaces'
 import { Route as WorkspaceProjectsProjectSettingsRouteImport } from './routes/$workspace/projects/$project/settings'
@@ -145,6 +146,12 @@ const WorkspaceProjectsProjectIndexRoute =
     path: '/',
     getParentRoute: () => WorkspaceProjectsProjectRouteRoute,
   } as any)
+const WorkspaceProjectsProjectDeveloperRoute =
+  WorkspaceProjectsProjectDeveloperRouteImport.update({
+    id: '/developer',
+    path: '/developer',
+    getParentRoute: () => WorkspaceProjectsProjectRouteRoute,
+  } as any)
 const WorkspaceProjectsProjectMembersRoute =
   WorkspaceProjectsProjectMembersRouteImport.update({
     id: '/members',
@@ -191,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/security': typeof WorkspaceSettingsSecurityRoute
   '/$workspace/settings/sso': typeof WorkspaceSettingsSsoRoute
   '/$workspace/settings/': typeof WorkspaceSettingsIndexRoute
+  '/$workspace/projects/$project/developer': typeof WorkspaceProjectsProjectDeveloperRoute
   '/$workspace/projects/$project/members': typeof WorkspaceProjectsProjectMembersRoute
   '/$workspace/projects/$project/namespaces': typeof WorkspaceProjectsProjectNamespacesRoute
   '/$workspace/projects/$project/settings': typeof WorkspaceProjectsProjectSettingsRoute
@@ -213,6 +221,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings/security': typeof WorkspaceSettingsSecurityRoute
   '/$workspace/settings/sso': typeof WorkspaceSettingsSsoRoute
   '/$workspace/settings': typeof WorkspaceSettingsIndexRoute
+  '/$workspace/projects/$project/developer': typeof WorkspaceProjectsProjectDeveloperRoute
   '/$workspace/projects/$project/members': typeof WorkspaceProjectsProjectMembersRoute
   '/$workspace/projects/$project/namespaces': typeof WorkspaceProjectsProjectNamespacesRoute
   '/$workspace/projects/$project/settings': typeof WorkspaceProjectsProjectSettingsRoute
@@ -241,6 +250,7 @@ export interface FileRoutesById {
   '/$workspace/settings/security': typeof WorkspaceSettingsSecurityRoute
   '/$workspace/settings/sso': typeof WorkspaceSettingsSsoRoute
   '/$workspace/settings/': typeof WorkspaceSettingsIndexRoute
+  '/$workspace/projects/$project/developer': typeof WorkspaceProjectsProjectDeveloperRoute
   '/$workspace/projects/$project/members': typeof WorkspaceProjectsProjectMembersRoute
   '/$workspace/projects/$project/namespaces': typeof WorkspaceProjectsProjectNamespacesRoute
   '/$workspace/projects/$project/settings': typeof WorkspaceProjectsProjectSettingsRoute
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/security'
     | '/$workspace/settings/sso'
     | '/$workspace/settings/'
+    | '/$workspace/projects/$project/developer'
     | '/$workspace/projects/$project/members'
     | '/$workspace/projects/$project/namespaces'
     | '/$workspace/projects/$project/settings'
@@ -292,6 +303,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/security'
     | '/$workspace/settings/sso'
     | '/$workspace/settings'
+    | '/$workspace/projects/$project/developer'
     | '/$workspace/projects/$project/members'
     | '/$workspace/projects/$project/namespaces'
     | '/$workspace/projects/$project/settings'
@@ -319,6 +331,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/security'
     | '/$workspace/settings/sso'
     | '/$workspace/settings/'
+    | '/$workspace/projects/$project/developer'
     | '/$workspace/projects/$project/members'
     | '/$workspace/projects/$project/namespaces'
     | '/$workspace/projects/$project/settings'
@@ -485,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceProjectsProjectIndexRouteImport
       parentRoute: typeof WorkspaceProjectsProjectRouteRoute
     }
+    '/$workspace/projects/$project/developer': {
+      id: '/$workspace/projects/$project/developer'
+      path: '/developer'
+      fullPath: '/$workspace/projects/$project/developer'
+      preLoaderRoute: typeof WorkspaceProjectsProjectDeveloperRouteImport
+      parentRoute: typeof WorkspaceProjectsProjectRouteRoute
+    }
     '/$workspace/projects/$project/members': {
       id: '/$workspace/projects/$project/members'
       path: '/members'
@@ -539,6 +559,7 @@ const WorkspaceSettingsRouteRouteWithChildren =
   )
 
 interface WorkspaceProjectsProjectRouteRouteChildren {
+  WorkspaceProjectsProjectDeveloperRoute: typeof WorkspaceProjectsProjectDeveloperRoute
   WorkspaceProjectsProjectMembersRoute: typeof WorkspaceProjectsProjectMembersRoute
   WorkspaceProjectsProjectNamespacesRoute: typeof WorkspaceProjectsProjectNamespacesRoute
   WorkspaceProjectsProjectSettingsRoute: typeof WorkspaceProjectsProjectSettingsRoute
@@ -548,6 +569,8 @@ interface WorkspaceProjectsProjectRouteRouteChildren {
 
 const WorkspaceProjectsProjectRouteRouteChildren: WorkspaceProjectsProjectRouteRouteChildren =
   {
+    WorkspaceProjectsProjectDeveloperRoute:
+      WorkspaceProjectsProjectDeveloperRoute,
     WorkspaceProjectsProjectMembersRoute: WorkspaceProjectsProjectMembersRoute,
     WorkspaceProjectsProjectNamespacesRoute:
       WorkspaceProjectsProjectNamespacesRoute,

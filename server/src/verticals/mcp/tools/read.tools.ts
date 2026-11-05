@@ -4,13 +4,13 @@ import {queries} from '../../../zero/queries'
 import type {ProjectWithRelations, UserAuthContext} from '../../../zero/schema'
 import {isOrganizationAdmin} from '../../../zero/util/project-access'
 import {Publishing} from '../../publishing'
+import {runQuery} from '../../zero/zero-access'
 import {defineAccountTool, defineTool} from '../define-tool'
 import {listMissingTranslations} from '../missing-translations'
 import {Cursor, decodeCursor, nextCursor} from '../pagination'
 import {presentKey} from '../present'
 import {findKeys, resolveLanguage, resolveNamespaceId, resolveProject} from '../resolve'
 import {listUserWorkspaces} from '../workspace-context'
-import {runQuery} from '../zero-access'
 
 const readOnly = {readOnlyHint: true, openWorldHint: false}
 

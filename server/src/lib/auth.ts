@@ -1,3 +1,4 @@
+import {apiKey} from '@better-auth/api-key'
 import {cimd} from '@better-auth/cimd'
 import {fetchClientMetadataResource} from '@better-auth/cimd/node'
 import {mcp} from '@better-auth/mcp'
@@ -23,6 +24,11 @@ import * as schema from '../db/schema'
 import {organization as organizationTable} from '../db/tables/auth'
 import {projectMember} from '../db/tables/projects'
 import {ENV} from '../env'
+import {
+  API_KEY_PREFIX,
+  assertCanCreateProjectApiKey,
+  assertProjectApiKeyBindingUnchanged,
+} from '../verticals/api-keys/key-binding'
 import {sendEmail} from './email-sender'
 import {ChangeEmailTemplate} from './email-templates/change-email'
 import {ConfirmEmailTemplate} from './email-templates/confirm-email'
@@ -139,6 +145,15 @@ export const auth = betterAuth({
       clientRegistrationDefaultApplicationType: 'infer',
     }),
     cimd({fetchClientMetadataResource, metadataProfile: 'mcp-2026-07-28'}),
+    // Project-bound keys for the Tolgee-compatible API (see verticals/api-keys). They don't create sessions,
+    // so a key only works on the routes that verify it explicitly.
+    apiKey({
+      defaultPrefix: API_KEY_PREFIX,
+      requireName: true,
+      enableMetadata: true,
+      // The in-context editor sends a burst of requests per dialog; the global rate limit still applies.
+      rateLimit: {enabled: false},
+    }),
   ],
 
   account: {
@@ -225,6 +240,8 @@ export const auth = betterAuth({
 
   hooks: {
     before: createAuthMiddleware(async ctx => {
+      if (ctx.path === '/api-key/create') return assertCanCreateProjectApiKey(ctx)
+      if (ctx.path === '/api-key/update') return assertProjectApiKeyBindingUnchanged(ctx)
       if (ctx.path !== '/sso/register') return
 
       const providerId = ctx.body?.providerId

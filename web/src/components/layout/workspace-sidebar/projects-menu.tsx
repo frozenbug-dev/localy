@@ -1,4 +1,10 @@
-import {FolderLibraryIcon, Settings02Icon, TranslateIcon, UserGroupIcon} from '@hugeicons/core-free-icons'
+import {
+  FolderLibraryIcon,
+  Settings02Icon,
+  SourceCodeIcon,
+  TranslateIcon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons'
 import {useQuery} from '@rocicorp/zero/react'
 import {useParams} from '@tanstack/react-router'
 import {useState} from 'react'
@@ -77,6 +83,12 @@ function projectMenuItems(workspace: string, project: Project): SidebarSubMenuIt
       title: 'Members',
       icon: UserGroupIcon,
       link: {to: '/$workspace/projects/$project/members', params},
+    },
+    {
+      key: 'developer',
+      title: 'Developer',
+      icon: SourceCodeIcon,
+      link: {to: '/$workspace/projects/$project/developer', params},
     },
     {
       key: 'settings',

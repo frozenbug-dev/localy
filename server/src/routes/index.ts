@@ -9,6 +9,7 @@ import {importMembers} from './members/import.route'
 import {importTranslations} from './projects/import-translations.route'
 import {uploadProjectLogo} from './projects/upload-logo.route'
 import {publishTargets} from './publish-targets/publish-targets.route'
+import {tolgeePlatformLinks, tolgeeRouter} from './tolgee/tolgee.route'
 import {serveUserMedia} from './user-media/serve.route'
 import {uploadProfilePicture} from './users/upload-profile-picture.route'
 import {zeroRouter} from './zero/zero.routes'
@@ -30,3 +31,6 @@ export const router = createHono()
   .route('/api/projects', publishTargets)
   .route('/api/projects', importTranslations)
   .route(USER_MEDIA_PREFIX, serveUserMedia)
+  // The Tolgee SDK appends `/v2/...` to its `apiUrl`, which users set to `<origin>/api/tolgee`.
+  .route('/api/tolgee/v2', tolgeeRouter)
+  .route('/api/tolgee', tolgeePlatformLinks)

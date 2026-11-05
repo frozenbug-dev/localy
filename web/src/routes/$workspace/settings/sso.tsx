@@ -1,16 +1,14 @@
-import {ClipboardCopyIcon} from '@hugeicons/core-free-icons'
-import {HugeiconsIcon} from '@hugeicons/react'
 import {createFileRoute, redirect, useRouteContext} from '@tanstack/react-router'
 import {useState} from 'react'
 import {toast} from 'sonner'
 import * as z from 'zod'
 
+import {CopyField} from '#/components/blocks/copy-field'
 import {useAppForm, useFormErrors} from '#/components/form'
 import {SettingsCard} from '#/components/layout/settings-card'
 import {SettingsHeader} from '#/components/layout/settings-header'
 import {SettingsPage} from '#/components/layout/settings-page'
 import {Button} from '#/components/ui/button'
-import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from '#/components/ui/input-group'
 import {
   useDeleteSsoProvider,
   useRegisterSsoProvider,
@@ -87,20 +85,7 @@ function RouteComponent() {
         title="For your IdP"
         description="Use the following callback URL below in your Identity Provider dashboard."
       >
-        <InputGroup>
-          <InputGroupInput readOnly value={callbackUrl} />
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              onClick={() => {
-                void navigator.clipboard.writeText(callbackUrl)
-                toast.success('Copied to clipboard')
-              }}
-            >
-              <HugeiconsIcon icon={ClipboardCopyIcon} strokeWidth={2} className="size-4" />
-              Copy
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
+        <CopyField value={callbackUrl} label="Callback URL" />
       </SettingsCard>
 
       <SettingsCard
@@ -270,39 +255,13 @@ function DomainVerification({
 
             <div className="flex flex-col gap-y-1">
               <span className="text-muted-foreground text-xs font-medium">Name/Host</span>
-              <InputGroup>
-                <InputGroupInput readOnly value={dnsHost} />
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton
-                    onClick={() => {
-                      void navigator.clipboard.writeText(dnsHost)
-                      toast.success('Copied to clipboard')
-                    }}
-                  >
-                    <HugeiconsIcon icon={ClipboardCopyIcon} strokeWidth={2} className="size-4" />
-                    Copy
-                  </InputGroupButton>
-                </InputGroupAddon>
-              </InputGroup>
+              <CopyField value={dnsHost} label="DNS record name" />
             </div>
 
             {verificationToken && (
               <div className="flex flex-col gap-y-1">
                 <span className="text-muted-foreground text-xs font-medium">Value</span>
-                <InputGroup>
-                  <InputGroupInput readOnly value={dnsValue} />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      onClick={() => {
-                        void navigator.clipboard.writeText(dnsValue)
-                        toast.success('Copied to clipboard')
-                      }}
-                    >
-                      <HugeiconsIcon icon={ClipboardCopyIcon} strokeWidth={2} className="size-4" />
-                      Copy
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
+                <CopyField value={dnsValue} label="DNS record value" />
               </div>
             )}
 

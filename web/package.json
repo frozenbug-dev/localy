@@ -17,6 +17,7 @@
     "sdk:generate": "node --watch sdk-generate.ts"
   },
   "dependencies": {
+    "@better-auth/api-key": "catalog:",
     "@better-auth/oauth-provider": "catalog:",
     "@better-auth/sso": "catalog:",
     "@codemirror/commands": "^6.11.1",

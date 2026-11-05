@@ -22,6 +22,9 @@ export const queries = createQueryKeyStore({
   oauth: {
     client: (clientId: string) => [clientId],
   },
+  apiKeys: {
+    all: null,
+  },
   publishTargets: {
     detail: (targetId: string) => [targetId],
   },
