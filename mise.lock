@@ -78,10 +78,13 @@ url = "https://nodejs.org/dist/v26.5.1/node-v26.5.1-darwin-x64.tar.gz"
 checksum = "sha256:c432c996b95cbf7568f13a0fbb37526de84a27e3a5c520c3be15f05a9a168212"
 url = "https://nodejs.org/dist/v26.5.1/node-v26.5.1-win-x64.zip"
 
+[[tools.nub]]
+version = "0.6.0"
+backend = "npm:@nubjs/nub"
+
 [[tools.pnpm]]
 version = "11.18.0"
 backend = "aqua:pnpm/pnpm"
-unsupported_platforms = ["macos-x64"]
 
 [tools.pnpm."platforms.linux-arm64"]
 checksum = "sha256:f9c09bb564421d9d39dfff60af41df88a4864af5637afdabe5f54d12853f8426"
