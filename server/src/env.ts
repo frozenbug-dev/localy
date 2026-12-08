@@ -50,7 +50,7 @@ export const ENV = defineEnvironment($ => ({
     PORT: $('SMTP_PORT', Port(1025)),
     USER: $('SMTP_USER', z.string().optional()),
     PASS: $('SMTP_PASS', z.string().optional()),
-    FROM: $('SMTP_FROM', z.string().default('noreply@webamboos.dev')),
+    FROM: $('SMTP_FROM', z.string().default('noreply@frozenbug.dev')),
   },
 
   STORAGE: {
