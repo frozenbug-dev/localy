@@ -8,6 +8,9 @@ import {Bool, defineEnvironment, Host, Port, Url} from './lib/util/env-builder'
 //
 // The application MUST start with the default env vars.
 
+/** Public (the repository is open source), so it must never be used in production. */
+const DEVELOPMENT_AUTH_SECRET = 'changeme_71acfb87ea601a1fb9c69546d16a729f'
+
 export const ENV = defineEnvironment($ => ({
   HOST: $('HOST', Host('127.0.0.1')),
   PORT: $('PORT', Port(4000)),
@@ -32,7 +35,7 @@ export const ENV = defineEnvironment($ => ({
   },
 
   AUTH: {
-    SECRET: $('AUTH_SECRET', z.string().default('changeme_71acfb87ea601a1fb9c69546d16a729f')),
+    SECRET: $('AUTH_SECRET', z.string().default(DEVELOPMENT_AUTH_SECRET)),
   },
 
   SOCIAL_PROVIDERS: {
@@ -79,3 +82,13 @@ export const ENV = defineEnvironment($ => ({
     CONCURRENCY: $('WORKERS_CONCURRENCY', z.coerce.number().int().min(1).default(2)),
   },
 }))
+
+assertAuthSecretIsSetInProduction()
+
+/** The auth secret signs sessions and encrypts stored credentials, so production can't run on the public default. */
+function assertAuthSecretIsSetInProduction() {
+  if (ENV.NODE_ENV === 'production' && ENV.AUTH.SECRET === DEVELOPMENT_AUTH_SECRET) {
+    console.error('AUTH_SECRET must be set in production, e.g. to the output of `openssl rand -hex 32`.')
+    process.exit(1)
+  }
+}
