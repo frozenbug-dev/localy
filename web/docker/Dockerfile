@@ -11,7 +11,7 @@ FROM base AS setup
 WORKDIR /build
 COPY . .
 
-RUN pnpm dlx turbo@2.11.10 prune web --docker
+RUN pnpm dlx turbo@2.11.14 prune web --docker
 
 #
 #

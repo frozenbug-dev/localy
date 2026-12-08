@@ -6,7 +6,7 @@ import {assertIsUser} from '../util/assertions'
 import {visibleProjectFilter} from '../util/project-access'
 
 export const namespaceQueries = {
-  /** Zero has no count aggregate, so key counts are derived from the (translation-less) key rows. */
+  /** Each namespace carries its number of keys in `keys`, so the key rows themselves aren't synced. */
   listNamespaces: defineQuery(z.object({projectId: z.uuid()}), ({args, ctx}) => {
     assertIsUser(ctx)
 
@@ -15,10 +15,10 @@ export const namespaceQueries = {
       .where('organizationId', ctx.organization.id)
       .whereExists('project', visibleProjectFilter(ctx))
       .orderBy('name', 'asc')
-      .related('keys', keys => keys.orderBy('id', 'asc'))
+      .related('keys', keys => keys.count())
   }),
 
-  listKeysWithoutNamespace: defineQuery(z.object({projectId: z.uuid()}), ({args, ctx}) => {
+  countKeysWithoutNamespace: defineQuery(z.object({projectId: z.uuid()}), ({args, ctx}) => {
     assertIsUser(ctx)
 
     return zql.translationKey
@@ -26,5 +26,6 @@ export const namespaceQueries = {
       .where('organizationId', ctx.organization.id)
       .where('namespaceId', 'IS', null)
       .whereExists('project', visibleProjectFilter(ctx))
+      .count()
   }),
 }

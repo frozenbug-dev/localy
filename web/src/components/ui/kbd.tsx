@@ -1,10 +1,10 @@
-import {formatForDisplay} from '@tanstack/react-hotkeys'
+import {formatForDisplay, type DisplayHotkey} from '@tanstack/react-hotkeys'
 import type {ComponentProps} from 'react'
 import {cn} from 'tailwind-variants'
 
 interface KbdProps extends Omit<ComponentProps<'kbd'>, 'children'> {
   /** A TanStack hotkey such as `C` or `Mod+Enter`, shown with the platform's symbols (⌘ on Mac, Ctrl elsewhere). */
-  hotkey: string
+  hotkey: DisplayHotkey
 }
 
 /**

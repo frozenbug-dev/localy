@@ -11,7 +11,7 @@ The backend is built with:
 - **[Scalar](https://scalar.com/)** — interactive API documentation
 - **[Zero](https://zero.rocicorp.dev/)** — sync engine for most CRUD operations
 
-Most data operations go through Zero (see [Realtime Support with Zero](./realtime-with-zero.md)). Endpoints are built for actions Zero does not support: file uploads, aggregations, webhooks, etc.
+Most data operations go through Zero (see [Realtime Support with Zero](./realtime-with-zero.md)). Endpoints are built for actions Zero does not support: file uploads, webhooks, etc.
 
 ## Defining Endpoints
 

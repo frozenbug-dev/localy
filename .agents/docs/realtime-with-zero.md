@@ -170,12 +170,23 @@ export const namespaceQueries = {
       .where('organizationId', ctx.organization.id)
       .whereExists('project', visibleProjectFilter(ctx))
       .orderBy('name', 'asc')
-      .related('keys')
+      .related('keys', keys => keys.count())
   }),
 }
 ```
 
 Register query groups in `server/src/zero/queries.ts` with `defineQueries({..., namespaceQueries})`. For paginated lists, see [Infinite Scrolling](./infinite-scrolling.md).
+
+### Aggregates and JSON Filters
+
+When a component only needs a number, sync the number instead of the rows ([ZQL docs](https://zero.rocicorp.dev/docs/zql#aggregates)):
+
+- `count()`, `sum()`, `avg()`, `min()`, `max()` end a query and make it return a single value, e.g. `zql.translationKey.where(...).count()`.
+- Inside `related()` they replace the related rows with the value: `.related('keys', keys => keys.count())` gives each namespace `keys: number`.
+- `groupBy('column').count()` returns one row per group; `distinct('column')` returns the distinct values. Neither can be combined with `limit()`, `related()` or another aggregate yet.
+- `where(({cmp, json}) => cmp(json('config', 'region'), 'eu'))` filters on a value inside a `jsonb` column.
+
+Put the aggregate inside the `defineQuery()` definition; calling `.count()` on the query it returns throws.
 
 ## Client: Provider & Hook
 

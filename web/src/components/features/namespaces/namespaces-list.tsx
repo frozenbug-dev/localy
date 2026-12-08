@@ -19,8 +19,8 @@ import {useCurrentProject} from '../projects/current-project'
 import {namespaceDialog} from './namespace-dialog'
 import {NamespaceIcon} from './namespace-icon'
 
-interface NamespaceWithKeys extends Namespace {
-  keys: readonly unknown[]
+interface NamespaceWithKeyCount extends Namespace {
+  keys: number
 }
 
 export function NamespacesList() {
@@ -29,7 +29,9 @@ export function NamespacesList() {
   const navigate = useNavigate()
   const actions = useNamespaceActions()
   const [namespaces] = useQuery(queries.namespaceQueries.listNamespaces({projectId: project.id}))
-  const [keysWithoutNamespace] = useQuery(queries.namespaceQueries.listKeysWithoutNamespace({projectId: project.id}))
+  const [keyCountWithoutNamespace] = useQuery(
+    queries.namespaceQueries.countKeysWithoutNamespace({projectId: project.id})
+  )
 
   function openTranslations(namespaceFilter: string) {
     void navigate({to: '/$workspace/projects/$project/translations', params, search: {ns: namespaceFilter}})
@@ -46,7 +48,7 @@ export function NamespacesList() {
         </HeaderActions>
       )}
 
-      <ResourceList<NamespaceWithKeys>
+      <ResourceList<NamespaceWithKeyCount>
         label="Namespaces"
         items={namespaces}
         getId={getNamespaceId}
@@ -57,7 +59,7 @@ export function NamespacesList() {
             <NamespaceIcon namespace={null} />
             <ResourceItemName title="Default" description="Keys without a namespace" />
             <ResourceItemEnd>
-              <KeyCount count={keysWithoutNamespace.length} />
+              <KeyCount count={keyCountWithoutNamespace} />
               <span className="w-12" />
             </ResourceItemEnd>
           </ResourceItem>
@@ -67,7 +69,7 @@ export function NamespacesList() {
             <NamespaceIcon namespace={namespace} />
             <ResourceItemName title={<span className="font-mono">{namespace.name}</span>} />
             <ResourceItemEnd>
-              <KeyCount count={namespace.keys.length} />
+              <KeyCount count={namespace.keys} />
               <ShortDate value={namespace.createdAt} />
             </ResourceItemEnd>
           </ResourceItem>
@@ -79,7 +81,7 @@ export function NamespacesList() {
   )
 }
 
-function getNamespaceId(namespace: NamespaceWithKeys) {
+function getNamespaceId(namespace: NamespaceWithKeyCount) {
   return namespace.id
 }
 
@@ -87,10 +89,10 @@ function KeyCount({count}: {count: number}) {
   return <span className="w-20 text-right tabular-nums">{pluralize(count, 'key')}</span>
 }
 
-function useNamespaceActions(): ResourceAction<NamespaceWithKeys>[] {
+function useNamespaceActions(): ResourceAction<NamespaceWithKeyCount>[] {
   const {mutators, attemptMutation} = useZero()
 
-  async function deleteNamespaces(namespaces: NamespaceWithKeys[]) {
+  async function deleteNamespaces(namespaces: NamespaceWithKeyCount[]) {
     const result = await confirmDialog.open('delete-namespaces', {
       title: `Delete ${pluralize(namespaces.length, 'namespace')}`,
       description: `Delete ${namespaces.map(namespace => namespace.name).join(', ')}? Their keys move to the default namespace.`,

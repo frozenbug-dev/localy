@@ -228,7 +228,7 @@ The virtualizer automatically manages `overflow-anchor` on the scroll container 
 ## Other Capabilities (v0.7)
 
 - **Dynamic row heights** — rows are measured, so they can wrap text or expand into an inline editor. Keep `estimateSize` close to the typical height.
-- **`count`** — pass the exact total for a stable scrollbar. Zero has no count aggregate, so only do this when the total is cheap to get; otherwise show an approximate count (`~N items`) like the members list.
+- **`count`** — pass the exact total for a stable scrollbar. Get it from a separate `count()` query (see [Aggregates](./realtime-with-zero.md#aggregates-and-json-filters)) or a stored counter, and show an approximate count (`~N items`) while it loads.
 - **`scrollToItem(id, {align})`** — brings a row into view, loading its page if needed. Combine with `firstVisibleItem()` / `lastVisibleItem()` for keyboard navigation (see `use-grid-keyboard-navigation.ts`). Set `scroll-padding-top` on the scroll container when it has a sticky header.
 - **`onSettled`** — fires when scrolling stops; useful for deferred side effects such as syncing state to the URL.
 - **Multiple lists on a page** — pass a distinct key to `useHistoryScrollState('myList')`.
