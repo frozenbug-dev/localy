@@ -21,6 +21,7 @@ import { Route as WorkspaceSettingsRouteRouteImport } from './routes/$workspace/
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
+import { Route as AuthSsoRouteImport } from './routes/auth/sso'
 import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
 import { Route as OauthConsentRouteImport } from './routes/oauth/consent'
 import { Route as WorkspaceProjectsProjectRouteRouteImport } from './routes/$workspace/projects/$project/route'
@@ -94,6 +95,11 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSsoRoute = AuthSsoRouteImport.update({
+  id: '/sso',
+  path: '/sso',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthVerifyRoute = AuthVerifyRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings': typeof WorkspaceSettingsRouteRouteWithChildren
   '/$workspace/queue': typeof WorkspaceQueueRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/sso': typeof AuthSsoRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/$workspace/': typeof WorkspaceIndexRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/start': typeof StartRoute
   '/$workspace/queue': typeof WorkspaceQueueRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/sso': typeof AuthSsoRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/$workspace': typeof WorkspaceIndexRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/$workspace/settings': typeof WorkspaceSettingsRouteRouteWithChildren
   '/$workspace/queue': typeof WorkspaceQueueRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/sso': typeof AuthSsoRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/$workspace/': typeof WorkspaceIndexRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings'
     | '/$workspace/queue'
     | '/auth/register'
+    | '/auth/sso'
     | '/auth/verify'
     | '/oauth/consent'
     | '/$workspace/'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/$workspace/queue'
     | '/auth/register'
+    | '/auth/sso'
     | '/auth/verify'
     | '/oauth/consent'
     | '/$workspace'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings'
     | '/$workspace/queue'
     | '/auth/register'
+    | '/auth/sso'
     | '/auth/verify'
     | '/oauth/consent'
     | '/$workspace/'
@@ -433,6 +445,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/auth/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/auth/sso': {
+      id: '/auth/sso'
+      path: '/sso'
+      fullPath: '/auth/sso'
+      preLoaderRoute: typeof AuthSsoRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/auth/verify': {
@@ -619,12 +638,14 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 
 interface AuthRouteRouteChildren {
   AuthRegisterRoute: typeof AuthRegisterRoute
+  AuthSsoRoute: typeof AuthSsoRoute
   AuthVerifyRoute: typeof AuthVerifyRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthRegisterRoute: AuthRegisterRoute,
+  AuthSsoRoute: AuthSsoRoute,
   AuthVerifyRoute: AuthVerifyRoute,
   AuthIndexRoute: AuthIndexRoute,
 }

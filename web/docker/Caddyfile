@@ -15,6 +15,14 @@
 		reverse_proxy {$UPSTREAM_ZERO}
 	}
 
+	# Runtime configuration for the web app, so one image can be configured per deployment.
+	# AUTH_METHODS: comma-separated sign-in methods to offer, from email, google and sso.
+	handle /config.js {
+		header Content-Type "text/javascript; charset=utf-8"
+		header Cache-Control "no-cache"
+		respond `window.LOCALY_CONFIG = {authMethods: "{$AUTH_METHODS:email,google,sso}"}`
+	}
+
 	handle {
 		root * /var/www
 

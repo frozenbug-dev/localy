@@ -17,6 +17,8 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- Runtime configuration, served by Caddy from its environment in production (see web/docker/Caddyfile). -->
+    <script src="/config.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

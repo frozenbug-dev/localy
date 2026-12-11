@@ -2,10 +2,12 @@ import {createFileRoute, Link, useNavigate, useRouteContext, useSearch} from '@t
 import {waitFor} from 'xstate'
 import * as z from 'zod'
 
-import {GoogleSignIn} from '#/components/features/auth/google-sign-in'
+import {ProviderSignIn} from '#/components/features/auth/provider-sign-in'
 import {useAppForm, useFormErrors} from '#/components/form'
 import {AuthPageFooter, AuthPageHeader} from '#/components/layout/auth-shell'
+import {toApiError} from '#/lib/api/api-error'
 import {authClient} from '#/lib/auth/client'
+import {isAuthMethodEnabled} from '#/lib/runtime-config'
 
 export const Route = createFileRoute('/auth/')({
   component: RouteComponent,
@@ -35,7 +37,7 @@ function RouteComponent() {
       })
 
       if (error) {
-        return forwardErrorToForm(formApi)(error)
+        return forwardErrorToForm(formApi)(toApiError(error))
       }
 
       // Signing in for an MCP client: better-auth answers with the next step of its OAuth authorization.
@@ -62,38 +64,40 @@ function RouteComponent() {
     <>
       <AuthPageHeader title="Welcome back" description="Sign in to your Localy account." />
 
-      <GoogleSignIn callbackURL={redirect || '/'} />
+      <ProviderSignIn callbackURL={redirect || '/'} />
 
-      <form
-        ref={formElement}
-        noValidate
-        onSubmit={e => {
-          e.preventDefault()
-          void form.handleSubmit(e)
-        }}
-        className="flex flex-col gap-y-4"
-      >
-        <form.AppForm>
-          <form.AppField name="email">
-            {field => (
-              <field.TextField
-                type="email"
-                label="Email"
-                placeholder="you@company.com"
-                autoComplete="email"
-                autoFocus
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="password">
-            {field => <field.TextField type="password" label="Password" autoComplete="current-password" />}
-          </form.AppField>
+      {isAuthMethodEnabled('email') && (
+        <form
+          ref={formElement}
+          noValidate
+          onSubmit={e => {
+            e.preventDefault()
+            void form.handleSubmit(e)
+          }}
+          className="flex flex-col gap-y-4"
+        >
+          <form.AppForm>
+            <form.AppField name="email">
+              {field => (
+                <field.TextField
+                  type="email"
+                  label="Email"
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  autoFocus
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="password">
+              {field => <field.TextField type="password" label="Password" autoComplete="current-password" />}
+            </form.AppField>
 
-          <form.FormError />
+            <form.FormError />
 
-          <form.SubmitButton>Sign in</form.SubmitButton>
-        </form.AppForm>
-      </form>
+            <form.SubmitButton>Sign in</form.SubmitButton>
+          </form.AppForm>
+        </form>
+      )}
 
       <AuthPageFooter>
         No account yet?{' '}
