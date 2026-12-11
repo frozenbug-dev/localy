@@ -36,6 +36,11 @@ import {DeleteAccountTemplate} from './email-templates/delete-account'
 import {OrganizationInvitationTemplate} from './email-templates/organization-invitation'
 import {MCP_RESOURCE, MCP_SCOPES} from './mcp-resource'
 import {hash, verify} from './password'
+import {
+  assertPublicIdentityProvider,
+  isSsoRegistrationRequest,
+  SSO_REGISTRATION_TRUSTED_ORIGIN,
+} from './sso-registration'
 
 export const auth = betterAuth({
   appName: ENV.APP_NAME,
@@ -55,8 +60,8 @@ export const auth = betterAuth({
   trustedOrigins: async request => {
     const origins = [ENV.PUBLIC_URL, ...ENV.ALLOWED_ORIGINS]
 
-    if (request?.url.includes('/sso/register')) {
-      return ['*']
+    if (isSsoRegistrationRequest(request)) {
+      return [...origins, SSO_REGISTRATION_TRUSTED_ORIGIN]
     }
 
     return origins
@@ -269,6 +274,8 @@ export const auth = betterAuth({
           message: `Provider ID must match the workspace slug: ${org.slug}`,
         })
       }
+
+      await assertPublicIdentityProvider(ctx.body ?? {})
     }),
   },
 })
