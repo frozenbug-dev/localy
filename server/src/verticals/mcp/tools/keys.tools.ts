@@ -86,6 +86,11 @@ export const updateKey = defineTool({
     description: z.string().max(500).nullish().describe('New description; null removes it; omit to keep it.'),
   }),
   async run(args, ctx) {
+    const hasChanges = args.new_name !== undefined || args.new_namespace !== undefined || args.description !== undefined
+    if (!hasChanges) {
+      throw new McpToolError('Nothing to change: pass new_name, new_namespace or description.')
+    }
+
     const project = await resolveProject(ctx, args.project)
     const target: KeyReference = {
       key: args.new_name ?? args.key,
