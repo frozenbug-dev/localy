@@ -32,6 +32,21 @@ export async function assertPublicIdentityProvider(body: {
   }
 }
 
+/**
+ * Whether an SSO user's email is on a domain its provider proved to own (a DNS record, see the SSO settings page).
+ * The identity provider vouches for such addresses, so they need no confirmation email; the SSO plugin's own
+ * check isn't exported, so this mirrors it, comma-separated domains and subdomains included.
+ */
+export function isEmailOnVerifiedDomain(email: string, provider: {domain: string; domainVerified?: boolean}) {
+  const emailDomain = email.split('@')[1]?.trim().toLowerCase()
+  if (!emailDomain || provider.domainVerified !== true) return false
+
+  return provider.domain
+    .split(',')
+    .map(domain => domain.trim().toLowerCase())
+    .some(domain => domain && (emailDomain === domain || emailDomain.endsWith(`.${domain}`)))
+}
+
 async function assertPublicHttpsUrl(value: unknown) {
   const url = URL.parse(String(value))
 

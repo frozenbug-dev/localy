@@ -21,7 +21,7 @@ import {and, eq} from 'drizzle-orm'
 
 import {db} from '../db/client'
 import * as schema from '../db/schema'
-import {organization as organizationTable} from '../db/tables/auth'
+import {organization as organizationTable, user as userTable} from '../db/tables/auth'
 import {projectMember} from '../db/tables/projects'
 import {ENV} from '../env'
 import {
@@ -38,9 +38,10 @@ import {MCP_RESOURCE, MCP_SCOPES} from './mcp-resource'
 import {hash, verify} from './password'
 import {
   assertPublicIdentityProvider,
+  isEmailOnVerifiedDomain,
   isSsoRegistrationRequest,
   SSO_REGISTRATION_TRUSTED_ORIGIN,
-} from './sso-registration'
+} from './sso'
 
 export const auth = betterAuth({
   appName: ENV.APP_NAME,
@@ -132,6 +133,14 @@ export const auth = betterAuth({
       domainVerification: {
         enabled: true,
         tokenPrefix: `${ENV.APP_NAME}_token`,
+      },
+      // The plugin only marks emails verified when told to trust the IdP's `email_verified` claim, which many IdPs
+      // leave out. Sign-ins on a verified domain are vouched for by the IdP, so they skip the confirmation email.
+      // Every login, so users created before their workspace verified its domain are covered too.
+      provisionUserOnEveryLogin: true,
+      async provisionUser({user, provider}) {
+        if (user.emailVerified || !isEmailOnVerifiedDomain(user.email, provider)) return
+        await db.update(userTable).set({emailVerified: true}).where(eq(userTable.id, user.id))
       },
     }),
     multiSession(),

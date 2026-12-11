@@ -1,6 +1,6 @@
 import {describe, expect, test} from 'vitest'
 
-import {assertPublicIdentityProvider, isSsoRegistrationRequest} from './sso-registration'
+import {assertPublicIdentityProvider, isEmailOnVerifiedDomain, isSsoRegistrationRequest} from './sso'
 
 describe('isSsoRegistrationRequest', () => {
   test('matches a POST to the registration endpoint', () => {
@@ -44,5 +44,28 @@ describe('assertPublicIdentityProvider', () => {
         oidcConfig: {discoveryEndpoint: 'https://127.0.0.1/.well-known/openid-configuration'},
       })
     ).rejects.toThrow()
+  })
+})
+
+describe('isEmailOnVerifiedDomain', () => {
+  const provider = {domain: 'acme.com', domainVerified: true}
+
+  test('accepts the domain and its subdomains, ignoring case', () => {
+    expect(isEmailOnVerifiedDomain('jane@acme.com', provider)).toBe(true)
+    expect(isEmailOnVerifiedDomain('Jane@EU.Acme.com', provider)).toBe(true)
+  })
+
+  test('accepts any of several comma-separated domains', () => {
+    expect(isEmailOnVerifiedDomain('jane@acme.io', {domain: 'acme.com, acme.io', domainVerified: true})).toBe(true)
+  })
+
+  test('rejects other domains, including ones that only end the same way', () => {
+    expect(isEmailOnVerifiedDomain('jane@gmail.com', provider)).toBe(false)
+    expect(isEmailOnVerifiedDomain('jane@notacme.com', provider)).toBe(false)
+  })
+
+  test('rejects everything while the domain is unverified', () => {
+    expect(isEmailOnVerifiedDomain('jane@acme.com', {domain: 'acme.com', domainVerified: false})).toBe(false)
+    expect(isEmailOnVerifiedDomain('jane@acme.com', {domain: 'acme.com'})).toBe(false)
   })
 })
