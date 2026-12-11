@@ -203,7 +203,8 @@ async function upsertTranslations({tx, organizationId, projectId}: ImportScope, 
       .values(batch.map(value => ({organizationId, projectId, ...value})))
       .onConflictDoUpdate({
         target: [translation.keyId, translation.languageId],
-        set: {value: sql`excluded.value`, updatedAt: new Date()},
+        // Imported values still need a person's review, like every other machine write.
+        set: {value: sql`excluded.value`, isVerified: false, updatedAt: new Date()},
       })
   }
 

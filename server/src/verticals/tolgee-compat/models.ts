@@ -47,7 +47,7 @@ interface KeyWithTranslations {
   key: {id: string; name: string; namespaceId: string | null; description: string | null; createdAt: Date}
   namespaceName: string | null
   languages: ProjectLanguage[]
-  translations: {id: string; languageId: string; value: string | null}[]
+  translations: {id: string; languageId: string; value: string | null; isVerified: boolean}[]
 }
 
 export function toKeyWithTranslationsModel({key, namespaceName, languages, translations}: KeyWithTranslations) {
@@ -74,11 +74,11 @@ export function toKeyWithTranslationsModel({key, namespaceName, languages, trans
   }
 }
 
-function toTranslationViewModel(row: {id: string; value: string | null} | undefined) {
+function toTranslationViewModel(row: {id: string; value: string | null; isVerified: boolean} | undefined) {
   return {
     id: row?.id,
     text: row?.value ?? undefined,
-    state: row?.value ? 'TRANSLATED' : 'UNTRANSLATED',
+    state: translationState(row),
     auto: false,
     outdated: false,
     fromTranslationMemory: false,
@@ -107,4 +107,10 @@ function limitedLanguageIds({translatableLanguageIds}: ApiKeyPrincipal) {
   return translatableLanguageIds === 'all' || translatableLanguageIds.length === 0
     ? undefined
     : [...translatableLanguageIds]
+}
+
+/** Tolgee's review states: a verified translation is what Tolgee calls reviewed. */
+function translationState(row: {value: string | null; isVerified: boolean} | undefined) {
+  if (!row?.value) return 'UNTRANSLATED'
+  return row.isVerified ? 'REVIEWED' : 'TRANSLATED'
 }

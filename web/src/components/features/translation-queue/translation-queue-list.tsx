@@ -49,7 +49,7 @@ export function TranslationQueueList({
       <EmptyState
         icon={CheckmarkCircle02Icon}
         title="All caught up"
-        description="There are no missing translations in these languages."
+        description="Every translation in these languages is verified."
         className="flex-1"
       />
     )

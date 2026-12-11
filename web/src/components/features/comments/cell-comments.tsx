@@ -24,7 +24,7 @@ export function CellComments({keyId, languageId, label, hasOpenThread}: CellComm
         <ButtonPrimitive
           aria-label={commentsButtonLabel(label, hasOpenThread)}
           className={cn(
-            'group/comments flex size-8 items-start justify-end p-1.5 outline-none',
+            'group/comments focus-visible:bg-muted flex size-8 items-start justify-end rounded-sm p-1.5 outline-none',
             !hasOpenThread &&
               'opacity-0 group-hover/cell:opacity-100 group-focus-within/cell:opacity-100 aria-expanded:opacity-100'
           )}

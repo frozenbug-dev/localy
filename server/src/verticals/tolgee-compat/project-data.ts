@@ -62,7 +62,12 @@ export async function listKeyTranslations({keyId, languageIds}: {keyId: string; 
   if (languageIds.length === 0) return []
 
   return db
-    .select({id: translation.id, languageId: translation.languageId, value: translation.value})
+    .select({
+      id: translation.id,
+      languageId: translation.languageId,
+      value: translation.value,
+      isVerified: translation.isVerified,
+    })
     .from(translation)
     .where(and(eq(translation.keyId, keyId), inArray(translation.languageId, languageIds)))
 }

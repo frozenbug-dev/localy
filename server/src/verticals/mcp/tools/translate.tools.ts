@@ -10,7 +10,7 @@ export const setTranslations = defineTool({
   name: 'set_translations',
   title: 'Set translations',
   description:
-    'Writes translations, up to 100 per call. An empty value removes a translation. Translators can only write their assigned languages (see get_project); each item reports whether it was saved.',
+    'Writes translations, up to 100 per call. An empty value removes a translation. Translators can only write their assigned languages (see get_project); each item reports whether it was saved. Saved translations stay unverified until a person reviews them in Localy.',
   scope: 'localy:write',
   annotations: {idempotentHint: true, openWorldHint: false},
   input: z.object({
@@ -41,6 +41,7 @@ export const setTranslations = defineTool({
             keyId: keys.get(item).id,
             languageId: resolveLanguage(project, item.language).id,
             value: item.value,
+            source: 'integration',
           },
         }),
     })

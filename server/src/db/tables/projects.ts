@@ -28,10 +28,9 @@ export const project = pgTable(
     /** Public URL of the uploaded logo (see the projects vertical); null shows the colored initials. */
     logo: text('logo'),
     ownerMemberId: uuid('owner_member_id').references(() => member.id, {onDelete: 'set null'}),
-    // Maintained by database triggers (see the project_counters migration) so lists can show
-    // translation progress without loading every key and translation; Zero has no count aggregate.
+    // Maintained by database triggers (see the project_counters migration): the translations grid sizes its virtual
+    // list with it before any key has loaded. Translation progress uses Zero's count aggregates instead.
     keyCount: integer('key_count').default(0).notNull(),
-    translationCount: integer('translation_count').default(0).notNull(),
     ...timestamps(),
   },
   table => [uniqueIndex('project_organizationId_slug_idx').on(table.organizationId, table.slug)]
@@ -166,11 +165,17 @@ export const translation = pgTable(
      * `0010` migration), so missing translations can be queried as rows, which Zero supports, instead of `NOT EXISTS`.
      */
     value: text('value'),
+    /**
+     * Whether a person reviewed the value (see `verificationAfterWrite`). Unverified non-base rows make up the
+     * translation queue. A changed base-language value unverifies the key's other languages (trigger, `0013`).
+     */
+    isVerified: boolean('is_verified').notNull().default(false),
     ...timestamps(),
   },
   table => [
     uniqueIndex('translation_keyId_languageId_idx').on(table.keyId, table.languageId),
     index('translation_projectId_languageId_idx').on(table.projectId, table.languageId),
+    index('translation_projectId_isVerified_idx').on(table.projectId, table.isVerified),
   ]
 )
 

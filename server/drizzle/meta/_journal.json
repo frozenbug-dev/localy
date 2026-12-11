@@ -92,6 +92,20 @@
       "when": 1793616293961,
       "tag": "0012_namespace_appearance",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797003462102,
+      "tag": "0013_verified_translations",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797004269006,
+      "tag": "0014_translation_progress_counts",
+      "breakpoints": true
     }
   ]
 }

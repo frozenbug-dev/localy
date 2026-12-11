@@ -49,6 +49,17 @@ export async function assertCanTranslate({tx, ctx, projectId, languageId}: Trans
   if (!assignment) throw new ZeroForbidden()
 }
 
+/**
+ * The user's project role, or `workspace-admin`. Unlike the assertions it also runs on the client, so optimistic
+ * results match the server's; there it's `undefined` while the membership hasn't synced.
+ */
+export async function findProjectRole({tx, ctx, projectId}: Omit<ProjectRoleCheck, 'required'>) {
+  if (isOrganizationAdmin(ctx)) return 'workspace-admin'
+
+  const membership = await tx.run(zql.projectMember.where('projectId', projectId).where('userId', ctx.user.id).one())
+  return membership?.role
+}
+
 /** The user's membership of a workspace project; workspace admins have full access without one. */
 async function findMembership({tx, ctx, projectId}: Omit<ProjectRoleCheck, 'required'>) {
   const project = await tx.run(zql.project.where('id', projectId).one())

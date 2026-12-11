@@ -16,6 +16,7 @@ import {useZero} from '#/lib/zero/use-zero'
 
 import {CellComments} from '../comments/cell-comments'
 import {hasOpenThreadIn} from '../comments/comments-popover'
+import {CellVerification, showsVerifiedCheck} from './cell-verification'
 import {cellInputClassName, floatingEditorClassName} from './grid-cell-styles'
 import {gridCellAttributes} from './use-grid-keyboard-navigation'
 
@@ -23,11 +24,13 @@ interface TranslationCellProps {
   translationKey: TranslationKey
   language: Language
   readOnly: boolean
+  /** Whether the user may mark the translation verified or unverified (everyone but viewers). */
+  canVerify: boolean
   rowKey: RowKey
   column: number
 }
 
-export function TranslationCell({translationKey, language, readOnly, rowKey, column}: TranslationCellProps) {
+export function TranslationCell({translationKey, language, readOnly, canVerify, rowKey, column}: TranslationCellProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [cellHeight, setCellHeight] = useState(0)
   const cellRef = useRef<HTMLDivElement>(null)
@@ -61,10 +64,12 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
       onClick={startEditing}
       onKeyDown={onCellKeyDown}
       className={cn(
-        'group/cell focus-visible:ring-ring/60 relative min-w-0 border-l px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset',
+        'group/cell focus-within:ring-ring/60 relative min-w-0 border-l px-3 py-2 outline-none focus-within:ring-2 focus-within:ring-inset',
         readOnly ? 'cursor-default' : 'hover:bg-muted/40 cursor-text',
         // Missing translations get a faint tint so gaps stand out while scanning a column.
-        value === null && 'bg-muted/25'
+        value === null && 'bg-muted/25',
+        // Keeps the text clear of the always-shown icons in the top-right corner: the check, and the lock if read-only.
+        showsVerifiedCheck(translation, language) && (readOnly ? 'pr-14' : 'pr-8')
       )}
     >
       {value !== null ? (
@@ -80,6 +85,8 @@ export function TranslationCell({translationKey, language, readOnly, rowKey, col
           hasOpenThread={hasOpenThreadIn(translationKey, language.id)}
         />
         {readOnly && <ReadOnlyLock />}
+        {/* Rightmost, as the verified check is always shown; the cell's right padding keeps text clear of it. */}
+        <CellVerification translation={translation} language={language} canVerify={canVerify} />
       </div>
       <AnimatePresence>
         {isEditing && (
@@ -162,6 +169,7 @@ function TranslationEditor({translationKey, language, initialValue, translationI
           keyId: translationKey.id,
           languageId: language.id,
           value: draft,
+          source: 'table',
         }),
         async () => undefined
       )

@@ -78,6 +78,7 @@ describe('projects', () => {
         keyId,
         languageId: spanishId,
         value: 'Pagar',
+        source: 'table',
       },
     })
 
@@ -95,7 +96,7 @@ describe('projects', () => {
 
     await runMutator(translator, {
       name: 'translations.set',
-      args: {id: randomUUID(), keyId, languageId: spanishId, value: 'Hola'},
+      args: {id: randomUUID(), keyId, languageId: spanishId, value: 'Hola', source: 'table'},
     })
     await runMutator(translator, {
       name: 'translations.set',
@@ -104,6 +105,7 @@ describe('projects', () => {
         keyId,
         languageId: spanishId,
         value: 'Hola!',
+        source: 'table',
       },
     })
 
@@ -125,7 +127,7 @@ describe('projects', () => {
 
     await runMutator(translator, {
       name: 'translations.set',
-      args: {id: randomUUID(), keyId, languageId: spanishId, value: ''},
+      args: {id: randomUUID(), keyId, languageId: spanishId, value: '', source: 'table'},
     })
 
     const rows = await spanishRowsOf(keyId)
@@ -155,30 +157,36 @@ describe('projects', () => {
     })
   })
 
-  test('the project counts only translated rows', async () => {
+  test('progress counts translated and verified rows of non-base languages', async () => {
     const keyId = randomUUID()
-    const translationCount = async () => {
-      const [project] = await db.select().from(t.project).where(eq(t.project.id, projectId))
-      return project!.translationCount
+    const countOf = async (name: string, ctx: UserAuthContext = admin) => {
+      const rows = (await runQuery(ctx, {name})) as {projectId: string; count: number}[]
+      return rows.find(row => row.projectId === projectId)?.count ?? 0
     }
+    const progress = async () => ({
+      translated: await countOf('translationQueries.countTranslatedByProject'),
+      verified: await countOf('translationQueries.countVerifiedByProject'),
+    })
+    const setValue = ({languageId, value, source = 'table'}: {languageId: string; value: string; source?: string}) =>
+      runMutator(admin, {name: 'translations.set', args: {id: randomUUID(), keyId, languageId, value, source}})
+
     await runMutator(admin, {name: 'translationKeys.create', args: {id: keyId, projectId, name: 'profile.title'}})
-    const before = await translationCount()
+    const before = await progress()
 
-    const setValue = (value: string) =>
-      runMutator(admin, {
-        name: 'translations.set',
-        args: {id: randomUUID(), keyId, languageId: baseLanguageId, value},
-      })
+    await setValue({languageId: baseLanguageId, value: 'Profile'})
+    expect(await progress()).toEqual(before)
 
-    await setValue('Profile')
-    expect(await translationCount()).toBe(before + 1)
-    await setValue('Your profile')
-    expect(await translationCount()).toBe(before + 1)
-    await setValue('')
-    expect(await translationCount()).toBe(before)
+    await setValue({languageId: spanishId, value: 'Perfil'})
+    expect(await progress()).toEqual({translated: before.translated + 1, verified: before.verified})
+    await setValue({languageId: spanishId, value: 'Tu perfil', source: 'queue'})
+    expect(await progress()).toEqual({translated: before.translated + 1, verified: before.verified + 1})
+    await setValue({languageId: spanishId, value: ''})
+    expect(await progress()).toEqual(before)
+
+    expect(await countOf('translationQueries.countTranslatedByProject', outsider)).toBe(0)
   })
 
-  test('the queue lists untranslated rows with their key and source text', async () => {
+  test('the queue lists unverified rows with their key and source text', async () => {
     const keyId = randomUUID()
     const frenchId = randomUUID()
     await runMutator(admin, {name: 'languages.create', args: {id: frenchId, projectId, code: 'fr', name: 'French'}})
@@ -192,7 +200,7 @@ describe('projects', () => {
       },
     })
     const rows = (await runQuery(translator, {
-      name: 'translationQueries.listUntranslated',
+      name: 'translationQueries.listUnverified',
       args: {projectId, languageIds: [frenchId], baseLanguageId, limit: 200},
     })) as {languageId: string; key: {id: string; translations: {value: string | null}[]}}[]
 
@@ -209,7 +217,7 @@ describe('projects', () => {
       args: {id: randomUUID(), projectId, name: 'indicator.key'},
     })
     const hasQueueItems = async (ctx: UserAuthContext) =>
-      Boolean(await runQuery(ctx, {name: 'translationQueries.firstTranslatable'}))
+      Boolean(await runQuery(ctx, {name: 'translationQueries.firstReviewable'}))
 
     expect(await hasQueueItems(admin)).toBe(true)
     const translatorWithoutLanguages = await createWorkspaceUser('member')
@@ -254,6 +262,132 @@ describe('projects', () => {
     await expect(runMutator(admin, {name: 'projectMembers.remove', args: {id: membership!.id}})).rejects.toThrow(
       'A project needs at least one maintainer.'
     )
+  })
+
+  describe('verification', () => {
+    async function createKey(translations: {languageId: string; value: string}[] = []) {
+      const keyId = randomUUID()
+      await runMutator(admin, {
+        name: 'translationKeys.create',
+        args: {
+          id: keyId,
+          projectId,
+          name: `verification.${keyId}`,
+          translations: translations.map(translation => ({id: randomUUID(), ...translation})),
+        },
+      })
+      return keyId
+    }
+
+    function setSpanish(ctx: UserAuthContext, {keyId, value, source}: {keyId: string; value: string; source: string}) {
+      return runMutator(ctx, {
+        name: 'translations.set',
+        args: {id: randomUUID(), keyId, languageId: spanishId, value, source},
+      })
+    }
+
+    async function spanishRowOf(keyId: string) {
+      const [row] = await spanishRowsOf(keyId)
+      return row!
+    }
+
+    test('translations start unverified', async () => {
+      const keyId = await createKey([{languageId: spanishId, value: 'Hola'}])
+      expect((await spanishRowOf(keyId)).isVerified).toBe(false)
+    })
+
+    test('a queue edit verifies, whoever makes it', async () => {
+      const keyId = await createKey()
+      await setSpanish(admin, {keyId, value: 'Hola', source: 'queue'})
+      expect((await spanishRowOf(keyId)).isVerified).toBe(true)
+    })
+
+    test("a translator's table edit verifies; anyone else's unverifies", async () => {
+      const keyId = await createKey()
+      await setSpanish(translator, {keyId, value: 'Hola', source: 'table'})
+      expect((await spanishRowOf(keyId)).isVerified).toBe(true)
+
+      await setSpanish(admin, {keyId, value: 'Hola!', source: 'table'})
+      expect((await spanishRowOf(keyId)).isVerified).toBe(false)
+    })
+
+    test('integrations always write unverified, even for translators', async () => {
+      const keyId = await createKey()
+      await setSpanish(translator, {keyId, value: 'Hola', source: 'queue'})
+      await setSpanish(translator, {keyId, value: 'Hola!', source: 'integration'})
+      expect((await spanishRowOf(keyId)).isVerified).toBe(false)
+    })
+
+    test('changing the base text unverifies the other languages', async () => {
+      const keyId = await createKey([{languageId: baseLanguageId, value: 'Hello'}])
+      await setSpanish(translator, {keyId, value: 'Hola', source: 'queue'})
+
+      await runMutator(admin, {
+        name: 'translations.set',
+        args: {id: randomUUID(), keyId, languageId: baseLanguageId, value: 'Hello!', source: 'queue'},
+      })
+
+      const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
+      expect(rows.every(row => !row.isVerified)).toBe(true)
+    })
+
+    test('non-viewers can verify any language, viewers none', async () => {
+      const keyId = await createKey([{languageId: spanishId, value: 'Hola'}])
+      const {id} = await spanishRowOf(keyId)
+      const viewer = await createWorkspaceUser('member')
+      await addProjectMember(viewer, {role: 'viewer', languageIds: []})
+      const otherTranslator = await createWorkspaceUser('member')
+      await addProjectMember(otherTranslator, {role: 'translator', languageIds: []})
+
+      await expect(
+        runMutator(viewer, {name: 'translations.setVerified', args: {id, isVerified: true}})
+      ).rejects.toThrow(ZeroForbidden)
+
+      await runMutator(otherTranslator, {name: 'translations.setVerified', args: {id, isVerified: true}})
+      expect((await spanishRowOf(keyId)).isVerified).toBe(true)
+    })
+
+    test('missing and base-language translations cannot be verified', async () => {
+      const keyId = await createKey([{languageId: baseLanguageId, value: 'Hello'}])
+      const rows = await db.select().from(t.translation).where(eq(t.translation.keyId, keyId))
+      const verify = (id: string) => runMutator(admin, {name: 'translations.setVerified', args: {id, isVerified: true}})
+
+      for (const row of rows) await expect(verify(row.id)).rejects.toThrow()
+    })
+
+    test("counts per project what's reviewable in the user's languages", async () => {
+      const portugueseId = randomUUID()
+      await runMutator(admin, {
+        name: 'languages.create',
+        args: {id: portugueseId, projectId, code: 'pt', name: 'Portuguese'},
+      })
+      const portugueseTranslator = await createWorkspaceUser('member')
+      await addProjectMember(portugueseTranslator, {role: 'translator', languageIds: [portugueseId]})
+      const keyCount = (await db.select().from(t.translationKey).where(eq(t.translationKey.projectId, projectId)))
+        .length
+
+      const counts = (await runQuery(portugueseTranslator, {
+        name: 'translationQueries.countReviewableByProject',
+      })) as {projectId: string; count: number}[]
+
+      // Every key has a new, unverified Portuguese row; the translator's other projects and languages don't count.
+      expect(counts).toEqual([{projectId, count: keyCount}])
+    })
+
+    test('verified rows leave the queue', async () => {
+      const keyId = await createKey([{languageId: spanishId, value: 'Hola'}])
+      const queuedKeyIds = async () => {
+        const rows = (await runQuery(translator, {
+          name: 'translationQueries.listUnverified',
+          args: {projectId, languageIds: [spanishId], baseLanguageId, limit: 1000},
+        })) as {keyId: string}[]
+        return rows.map(row => row.keyId)
+      }
+
+      expect(await queuedKeyIds()).toContain(keyId)
+      await setSpanish(translator, {keyId, value: 'Hola', source: 'queue'})
+      expect(await queuedKeyIds()).not.toContain(keyId)
+    })
   })
 
   function spanishRowsOf(keyId: string) {

@@ -6,7 +6,8 @@ import {
   type GetPageQueryOptions,
   type GetSingleQueryOptions,
 } from '@rocicorp/zero-virtual/react'
-import {useCallback, useMemo, useRef, type CSSProperties} from 'react'
+import {matchesKeyboardEvent} from '@tanstack/react-hotkeys'
+import {useCallback, useMemo, useRef, type CSSProperties, type KeyboardEvent} from 'react'
 import {queries, type KeyStart} from 'server/zero/queries'
 import type {Language, TranslationKey} from 'server/zero/schema'
 
@@ -17,7 +18,9 @@ import {Skeleton} from '#/components/ui/skeleton'
 
 import {useCurrentProject} from '../projects/current-project'
 import {KeyCell} from './key-cell'
+import {keyDialog} from './key-dialog'
 import {TranslationCell} from './translation-cell'
+import {translationHotkeys} from './translation-hotkeys'
 import {useGridKeyboardNavigation} from './use-grid-keyboard-navigation'
 import {useTranslationsSearch} from './use-translations-search'
 
@@ -52,7 +55,7 @@ function getQueryOptions(settled: boolean) {
 }
 
 export function TranslationsGrid() {
-  const {project, canTranslate} = useCurrentProject()
+  const {project, can, canTranslate} = useCurrentProject()
   const {search, visibleLanguages} = useTranslationsSearch()
   const parentRef = useRef<HTMLDivElement>(null)
   const [scrollState, onScrollStateChange] = useHistoryScrollState<KeyStart>('translations')
@@ -103,6 +106,23 @@ export function TranslationsGrid() {
     containerRef: parentRef,
   })
 
+  /** The edit-key hotkey works from any cell of the row, but not while typing in a cell's editor. */
+  function editKeyOfFocusedRow(event: KeyboardEvent<HTMLElement>) {
+    const cell = event.target as HTMLElement
+    if (!can('maintainer') || !cell.matches('[data-grid-cell]')) return
+    if (!matchesKeyboardEvent(event.nativeEvent, translationHotkeys.editKey)) return
+
+    const translationKey = items.find(item => String(item.key) === cell.dataset.rowKey)?.row
+    if (!translationKey) return
+    event.preventDefault()
+    void keyDialog.open(`edit-key-${translationKey.id}`, {translationKey})
+  }
+
+  function onGridKeyDown(event: KeyboardEvent<HTMLElement>) {
+    onKeyDown(event)
+    editKeyOfFocusedRow(event)
+  }
+
   const gridStyle: CSSProperties = {
     gridTemplateColumns: `minmax(220px, 280px) repeat(${visibleLanguages.length}, minmax(220px, 1fr))`,
   }
@@ -112,7 +132,7 @@ export function TranslationsGrid() {
       ref={parentRef}
       role="grid"
       aria-rowcount={-1}
-      onKeyDown={onKeyDown}
+      onKeyDown={onGridKeyDown}
       className="min-h-0 flex-1 overflow-auto scroll-pt-9 text-sm"
     >
       <div role="row" className="bg-background sticky top-0 z-20 grid border-b" style={gridStyle}>
@@ -152,6 +172,7 @@ export function TranslationsGrid() {
                     translationKey={row}
                     language={language}
                     readOnly={!canTranslate(language.id)}
+                    canVerify={can('translator')}
                     rowKey={key}
                     column={languageIndex + 1}
                   />

@@ -1,33 +1,60 @@
+import {useQuery} from '@rocicorp/zero/react'
+import {useMemo} from 'react'
+import {queries} from 'server/zero/queries'
+import {translationProgress, type ProjectListItem, type TranslationProgress} from 'server/zero/schema'
 import {cn} from 'tailwind-variants'
 
 import {Hint} from '#/components/blocks/hint'
 
-interface ProjectProgressProps {
-  keyCount: number | null
-  translationCount: number | null
-  languageCount: number
+/**
+ * Progress of every project the user can see, from Zero count aggregates: only the numbers sync, never the
+ * translation rows. Returns a lookup, `null` for projects with nothing to translate.
+ */
+export function useProjectProgress() {
+  const [translatedRows] = useQuery(queries.translationQueries.countTranslatedByProject())
+  const [verifiedRows] = useQuery(queries.translationQueries.countVerifiedByProject())
+
+  return useMemo(() => {
+    const translatedByProject = new Map(translatedRows.map(row => [row.projectId, row.count]))
+    const verifiedByProject = new Map(verifiedRows.map(row => [row.projectId, row.count]))
+
+    return (project: ProjectListItem) =>
+      translationProgress({
+        keyCount: project.keyCount,
+        languages: project.languages,
+        translatedCount: translatedByProject.get(project.id) ?? 0,
+        verifiedCount: verifiedByProject.get(project.id) ?? 0,
+      })
+  }, [translatedRows, verifiedRows])
 }
 
-/** Share of key × language cells that have a translation, as a small bar and percentage. */
-export function ProjectProgress({keyCount, translationCount, languageCount}: ProjectProgressProps) {
-  const keys = keyCount ?? 0
-  const translations = translationCount ?? 0
-  const totalCells = keys * languageCount
-  if (totalCells === 0) return <span className="w-24 text-right">No keys</span>
+/**
+ * A bar of the key × non-base-language cells, verified first, then translated but not yet verified, with the
+ * translated share as a percentage. The base language is the source text, so it isn't counted.
+ */
+export function ProjectProgress({progress}: {progress: TranslationProgress | null}) {
+  if (!progress) return <span className="w-24 text-right">Nothing to translate</span>
 
-  const percentage = Math.min(100, Math.round((translations / totalCells) * 100))
-  const label = `${translations.toLocaleString()} of ${totalCells.toLocaleString()} translated · ${keys.toLocaleString()} keys × ${languageCount} languages`
+  const {totalCells, translatedCount, verifiedCount, translatedPercent, verifiedPercent} = progress
+  const label = [
+    `${translatedCount.toLocaleString()} of ${totalCells.toLocaleString()} translated`,
+    `${verifiedCount.toLocaleString()} verified`,
+  ].join(' · ')
 
   return (
     <Hint label={label}>
-      <span className="flex w-24 items-center gap-2" aria-label={`${percentage}% translated`}>
-        <span className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
+      <span
+        className="flex w-24 items-center gap-2"
+        aria-label={`${translatedPercent}% translated, ${verifiedPercent}% verified`}
+      >
+        <span className="bg-muted flex h-1.5 flex-1 overflow-hidden rounded-full">
           <span
-            className={cn('block h-full rounded-full', percentage === 100 ? 'bg-emerald-500' : 'bg-primary')}
-            style={{width: `${percentage}%`}}
+            className={cn('h-full', verifiedPercent === 100 ? 'bg-emerald-500' : 'bg-primary')}
+            style={{width: `${verifiedPercent}%`}}
           />
+          <span className="bg-primary/35 h-full" style={{width: `${translatedPercent - verifiedPercent}%`}} />
         </span>
-        <span className="text-foreground w-8 text-right tabular-nums">{percentage}%</span>
+        <span className="text-foreground w-8 text-right tabular-nums">{translatedPercent}%</span>
       </span>
     </Hint>
   )

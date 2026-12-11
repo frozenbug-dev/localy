@@ -1,7 +1,7 @@
 import * as z from 'zod'
 
 import {queries} from '../../../zero/queries'
-import type {ProjectWithRelations, UserAuthContext} from '../../../zero/schema'
+import {translationProgress, type ProjectWithRelations, type UserAuthContext} from '../../../zero/schema'
 import {isOrganizationAdmin} from '../../../zero/util/project-access'
 import {Publishing} from '../../publishing'
 import {runQuery} from '../../zero/zero-access'
@@ -34,12 +34,14 @@ export const listWorkspaces = defineAccountTool({
 export const listProjects = defineTool({
   name: 'list_projects',
   title: 'List projects',
-  description: 'Lists the projects you can see, with their languages and how much is translated.',
+  description:
+    'Lists the projects you can see, with their languages and how much is translated and verified (percent of keys × non-base languages).',
   scope: 'localy:read',
   annotations: readOnly,
   input: z.object({}),
   async run(_args, ctx) {
     const projects = await runQuery(tx => tx.run(queries.projectQueries.listProjects.fn({args: undefined, ctx})))
+    const progressOf = await loadProgress(ctx)
     return {
       projects: projects.map(project => ({
         slug: project.slug,
@@ -48,11 +50,7 @@ export const listProjects = defineTool({
         languages: project.languages.map(language => language.code),
         base_language: project.languages.find(language => language.isBase)?.code ?? null,
         key_count: project.keyCount,
-        translated_percent: translatedPercent({
-          keyCount: project.keyCount,
-          translationCount: project.translationCount,
-          languageCount: project.languages.length,
-        }),
+        ...progressOf(project),
       })),
     }
   },
@@ -69,6 +67,7 @@ export const getProject = defineTool({
   async run(args, ctx) {
     const project = await resolveProject(ctx, args.project)
     const role = roleIn(ctx, project)
+    const progressOf = await loadProgress(ctx)
     return {
       slug: project.slug,
       name: project.name,
@@ -81,11 +80,7 @@ export const getProject = defineTool({
       })),
       namespaces: project.namespaces.map(namespace => namespace.name),
       key_count: project.keyCount,
-      translated_percent: translatedPercent({
-        keyCount: project.keyCount,
-        translationCount: project.translationCount,
-        languageCount: project.languages.length,
-      }),
+      ...progressOf(project),
       your_role: role,
       languages_you_can_translate: translatableLanguages(project, role),
     }
@@ -96,7 +91,7 @@ export const searchKeys = defineTool({
   name: 'search_keys',
   title: 'Search keys',
   description:
-    'Finds keys whose name contains `query`, with their description and translations. Use it before creating keys, to reuse existing ones.',
+    'Finds keys whose name contains `query`, with their description, translations and `unverified` languages (translated but not yet reviewed by a person). Use it before creating keys, to reuse existing ones.',
   scope: 'localy:read',
   annotations: readOnly,
   input: z.object({
@@ -138,7 +133,8 @@ export const searchKeys = defineTool({
 export const getKeys = defineTool({
   name: 'get_keys',
   title: 'Get keys',
-  description: 'Looks up keys by exact name, with their translations. Reports which ones don’t exist yet.',
+  description:
+    'Looks up keys by exact name, with their translations and `unverified` languages (translated but not yet reviewed by a person). Reports which ones don’t exist yet.',
   scope: 'localy:read',
   annotations: readOnly,
   input: z.object({
@@ -243,18 +239,29 @@ function translatableLanguages(project: ProjectWithRelations, role: string | nul
   return (project.members[0]?.assignedLanguages ?? []).map(language => language.code)
 }
 
-/** Same share as the app's project progress bar. */
-function translatedPercent({
-  keyCount,
-  translationCount,
-  languageCount,
-}: {
-  keyCount: number | null
-  translationCount: number | null
-  languageCount: number
-}) {
-  const totalCells = (keyCount ?? 0) * languageCount
-  return totalCells === 0 ? null : Math.min(100, Math.round(((translationCount ?? 0) / totalCells) * 100))
+type ProjectForProgress = Pick<ProjectWithRelations, 'id' | 'keyCount' | 'languages'>
+
+/** The same numbers as the app's project progress bar, for every project the user can see. */
+async function loadProgress(ctx: UserAuthContext) {
+  const [translated, verified] = await runQuery(async tx => [
+    await tx.run(queries.translationQueries.countTranslatedByProject.fn({args: undefined, ctx})),
+    await tx.run(queries.translationQueries.countVerifiedByProject.fn({args: undefined, ctx})),
+  ])
+  const translatedByProject = new Map(translated.map(row => [row.projectId, row.count]))
+  const verifiedByProject = new Map(verified.map(row => [row.projectId, row.count]))
+
+  return (project: ProjectForProgress) => {
+    const progress = translationProgress({
+      keyCount: project.keyCount,
+      languages: project.languages,
+      translatedCount: translatedByProject.get(project.id) ?? 0,
+      verifiedCount: verifiedByProject.get(project.id) ?? 0,
+    })
+    return {
+      translated_percent: progress?.translatedPercent ?? null,
+      verified_percent: progress?.verifiedPercent ?? null,
+    }
+  }
 }
 
 export const readTools = [

@@ -56,6 +56,7 @@ export type {
 } from './schema.gen'
 export {hasProjectRole, projectRoles, type ProjectRole} from '../db/tables/project-roles'
 export {workspaceRoles, type WorkspaceRole} from '../db/tables/workspace-roles'
+export {translationProgress, type TranslationProgress} from './util/translation-progress'
 export {
   appearanceColors,
   type AppearanceColor,

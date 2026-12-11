@@ -8,15 +8,17 @@ import {pluralize} from '#/lib/utils'
 import {useCurrentProject} from '../projects/current-project'
 import {ProjectAvatar} from '../projects/project-avatar'
 import {isSameSelection} from '../translations/language-filter'
+import type {ReviewableCounts} from './translation-queue-page'
 import {useQueueLanguages, useTranslationQueueSearch} from './use-translation-queue-search'
 
 interface QueueToolbarProps {
   projects: readonly ProjectListItem[]
+  reviewableCounts: ReviewableCounts
   itemCount: number
   hasMore: boolean
 }
 
-export function QueueToolbar({projects, itemCount, hasMore}: QueueToolbarProps) {
+export function QueueToolbar({projects, reviewableCounts, itemCount, hasMore}: QueueToolbarProps) {
   const {project} = useCurrentProject()
   const {updateSearch} = useTranslationQueueSearch()
   const {queueableLanguages, selectedLanguages, defaultSelectedLanguages} = useQueueLanguages()
@@ -30,7 +32,7 @@ export function QueueToolbar({projects, itemCount, hasMore}: QueueToolbarProps) 
     <PageToolbar
       actions={
         <span className="text-muted-foreground text-xs tabular-nums">
-          {pluralize(itemCount, 'missing translation')}
+          {pluralize(itemCount, 'translation')} to review
           {hasMore && '+'}
         </span>
       }
@@ -55,6 +57,11 @@ export function QueueToolbar({projects, itemCount, hasMore}: QueueToolbarProps) 
             <SelectItem key={item.id} id={item.slug} textValue={item.name}>
               <ProjectAvatar project={item} className="self-center" />
               <span className="self-center">{item.name}</span>
+              {reviewableCounts.has(item.id) && (
+                <span className="text-muted-foreground ml-auto self-center text-xs tabular-nums">
+                  {reviewableCounts.get(item.id)}
+                </span>
+              )}
             </SelectItem>
           ))}
         </SelectContent>

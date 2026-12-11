@@ -45,8 +45,16 @@ export const translationKeys = {
     })
 
     // On the server, triggers already created an untranslated row per language; these fill in the initial values.
+    // Only maintainers create keys, and their values still need a translator's review.
     for (const translation of args.translations) {
-      await writeTranslation({tx, ...translation, organizationId, projectId: args.projectId, keyId: args.id})
+      await writeTranslation({
+        tx,
+        ...translation,
+        organizationId,
+        projectId: args.projectId,
+        keyId: args.id,
+        isVerified: false,
+      })
     }
   }),
 

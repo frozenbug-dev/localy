@@ -71,7 +71,7 @@ export async function updateKey(principal: ApiKeyPrincipal, {keyId, body}: {keyI
     for (const [code, value] of Object.entries(body.translations)) {
       await run({
         mutator: mutators => mutators.translations.set,
-        args: {id: crypto.randomUUID(), keyId, languageId: languageIdOf(languages, code), value},
+        args: {id: crypto.randomUUID(), keyId, languageId: languageIdOf(languages, code), value, source: 'integration'},
       })
     }
   })

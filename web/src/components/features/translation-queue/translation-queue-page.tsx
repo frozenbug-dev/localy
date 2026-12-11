@@ -1,5 +1,6 @@
 import {FolderLibraryIcon, LanguageSkillIcon, ViewIcon} from '@hugeicons/core-free-icons'
 import {useQuery} from '@rocicorp/zero/react'
+import {useMemo} from 'react'
 import {queries} from 'server/zero/queries'
 import type {ProjectListItem} from 'server/zero/schema'
 
@@ -13,10 +14,11 @@ import {TranslationQueueList} from './translation-queue-list'
 import {useTranslationQueue} from './use-translation-queue'
 import {useQueueLanguages, useTranslationQueueSearch} from './use-translation-queue-search'
 
-/** Missing translations of one project (picked in the toolbar), to fill in one by one. */
+/** Unverified translations of one project (picked in the toolbar), to translate or review one by one. */
 export function TranslationQueuePage() {
   const {search} = useTranslationQueueSearch()
   const [projects, result] = useQuery(queries.projectQueries.listProjects())
+  const reviewableCounts = useReviewableCounts()
 
   if (projects.length === 0) {
     if (result.type === 'unknown') {
@@ -29,25 +31,35 @@ export function TranslationQueuePage() {
     return <EmptyState icon={FolderLibraryIcon} title="No projects yet" className="flex-1" />
   }
 
-  const slug = search.project ?? defaultQueueProject(projects).slug
+  const slug = search.project ?? defaultQueueProject(projects, reviewableCounts).slug
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Keyed so paging restarts when switching projects. */}
       <LoadCurrentProject key={slug} slug={slug}>
-        <ProjectQueue projects={projects} />
+        <ProjectQueue projects={projects} reviewableCounts={reviewableCounts} />
       </LoadCurrentProject>
     </div>
   )
 }
 
-function ProjectQueue({projects}: {projects: readonly ProjectListItem[]}) {
+interface ProjectQueueProps {
+  projects: readonly ProjectListItem[]
+  reviewableCounts: ReviewableCounts
+}
+
+function ProjectQueue({projects, reviewableCounts}: ProjectQueueProps) {
   const {queueableLanguages, selectedLanguages} = useQueueLanguages()
   const {items, isLoading, isLoadingMore, hasMore, loadMore} = useTranslationQueue(selectedLanguages)
 
   return (
     <>
-      <QueueToolbar projects={projects} itemCount={items.length} hasMore={hasMore} />
+      <QueueToolbar
+        projects={projects}
+        reviewableCounts={reviewableCounts}
+        itemCount={items.length}
+        hasMore={hasMore}
+      />
       {queueableLanguages.length === 0 ? (
         <NoQueueableLanguages />
       ) : (
@@ -87,11 +99,15 @@ function NoQueueableLanguages() {
   )
 }
 
-/** The first project that still has missing translations, by its counters; the first project otherwise. */
-function defaultQueueProject(projects: readonly ProjectListItem[]) {
-  return projects.find(hasMissingTranslations) ?? projects[0]!
+/** Translations the user may review, by project id; projects without any are missing. */
+export type ReviewableCounts = ReadonlyMap<string, number>
+
+function useReviewableCounts(): ReviewableCounts {
+  const [rows] = useQuery(queries.translationQueries.countReviewableByProject())
+  return useMemo(() => new Map(rows.map(row => [row.projectId, row.count])), [rows])
 }
 
-function hasMissingTranslations(project: ProjectListItem) {
-  return (project.translationCount ?? 0) < (project.keyCount ?? 0) * project.languages.length
+/** The first project with something to review; the first project otherwise. */
+function defaultQueueProject(projects: readonly ProjectListItem[], reviewableCounts: ReviewableCounts) {
+  return projects.find(project => reviewableCounts.has(project.id)) ?? projects[0]!
 }

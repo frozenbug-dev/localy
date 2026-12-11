@@ -1,4 +1,5 @@
 import {keyDialog} from './key-dialog'
+import {shortcutsDialog} from './shortcuts-dialog'
 import {TranslationsGrid} from './translations-grid'
 import {TranslationsToolbar} from './translations-toolbar'
 
@@ -9,6 +10,7 @@ export function TranslationsPage() {
       <TranslationsGrid />
 
       <keyDialog.Viewport />
+      <shortcutsDialog.Viewport />
     </div>
   )
 }

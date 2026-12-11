@@ -41,16 +41,19 @@ const translationField = tv({
 
 interface QueueItemProps {
   item: QueueItemData
-  /** Called right after the translation is saved (optimistically), before the item leaves the queue. */
+  /** Called right after the translation is saved and verified (optimistically), before the item leaves the queue. */
   onApplied: () => void
 }
 
-/** One missing translation: the key, then its base-language text next to the target language's editor. */
+/**
+ * One unverified translation: the key, then its base-language text next to the target language's editor, filled with
+ * the current text. Applying saves and verifies it, so applying unchanged text is how a translation gets reviewed.
+ */
 export function QueueItem({item, onApplied}: QueueItemProps) {
   const {project, canTranslate} = useCurrentProject()
   const {mutators, attemptMutation} = useZero()
-  const [draft, setDraft] = useState('')
-  const {translationId, translationKey, language, sourceText} = item
+  const {translationId, value, translationKey, language, sourceText} = item
+  const [draft, setDraft] = useState(value ?? '')
   const baseLanguage = project.languages.find(projectLanguage => projectLanguage.isBase)
   const isEditable = canTranslate(language.id)
   const canApply = draft.trim() !== ''
@@ -58,7 +61,13 @@ export function QueueItem({item, onApplied}: QueueItemProps) {
   function apply() {
     if (!canApply) return
     void attemptMutation(
-      mutators.translations.set({id: translationId, keyId: translationKey.id, languageId: language.id, value: draft}),
+      mutators.translations.set({
+        id: translationId,
+        keyId: translationKey.id,
+        languageId: language.id,
+        value: draft,
+        source: 'queue',
+      }),
       async () => undefined
     )
     onApplied()
@@ -81,7 +90,7 @@ export function QueueItem({item, onApplied}: QueueItemProps) {
         <QueueItemComments translationKey={translationKey} language={language} />
         {isEditable && (
           <Button variant="ghost" size="xs" onPress={apply} isDisabled={!canApply}>
-            Apply
+            {draft === value ? 'Verify' : 'Apply'}
             <Kbd hotkey={APPLY_HOTKEY} />
           </Button>
         )}
@@ -103,13 +112,13 @@ export function QueueItem({item, onApplied}: QueueItemProps) {
             <IcuEditor
               aria-label={`${translationKey.name} in ${language.name}`}
               placeholder={`Translate to ${language.name}…`}
-              defaultValue=""
+              defaultValue={value ?? ''}
               onChange={setDraft}
               onSubmit={apply}
               className={translationField({editable: true})}
             />
           ) : (
-            <p className={translationField({editable: false, className: 'text-muted-foreground'})}>Missing</p>
+            <TranslationPreview value={value} />
           )}
         </LanguageColumn>
       </div>
@@ -137,6 +146,15 @@ function QueueItemComments({translationKey, language}: {translationKey: Translat
       </Button>
     </CommentsPopover>
   )
+}
+
+/** The current text, read-only, for languages the user may not translate. */
+function TranslationPreview({value}: {value: string | null}) {
+  if (!value) {
+    return <p className={translationField({editable: false, className: 'text-muted-foreground'})}>Missing</p>
+  }
+
+  return <IcuMessage value={value} className={translationField({editable: false})} />
 }
 
 function LanguageColumn({language, children}: {language: Language; children: ReactNode}) {

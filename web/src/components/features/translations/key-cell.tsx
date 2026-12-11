@@ -19,7 +19,7 @@ export function KeyCell({translationKey, rowKey}: {translationKey: TranslationKe
   return (
     <div
       {...gridCellAttributes(rowKey, 0)}
-      className="bg-background group/key focus-visible:ring-ring/60 sticky left-0 z-10 flex min-w-0 items-start gap-2 px-3 py-2 shadow-[1px_0_0_var(--color-border)] outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      className="bg-background group/key focus-within:ring-ring/60 sticky left-0 z-10 flex min-w-0 items-start gap-2 px-3 py-2 shadow-[1px_0_0_var(--color-border)] outline-none focus-within:ring-2 focus-within:ring-inset"
     >
       <div className="min-w-0 flex-1">
         {translationKey.namespace && (

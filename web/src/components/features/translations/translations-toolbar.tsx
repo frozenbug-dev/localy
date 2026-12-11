@@ -1,4 +1,4 @@
-import {Add01Icon, Search01Icon} from '@hugeicons/core-free-icons'
+import {Add01Icon, KeyboardIcon, Search01Icon} from '@hugeicons/core-free-icons'
 import {HugeiconsIcon} from '@hugeicons/react'
 import {useHotkey} from '@tanstack/react-hotkeys'
 import {useDebouncedCallback} from '@tanstack/react-pacer'
@@ -15,13 +15,13 @@ import {NamespaceLabel} from '../namespaces/namespace-icon'
 import {useCurrentProject} from '../projects/current-project'
 import {keyDialog} from './key-dialog'
 import {LanguageFilter} from './language-filter'
+import {shortcutsDialog} from './shortcuts-dialog'
+import {translationHotkeys} from './translation-hotkeys'
 import {useTranslationsSearch} from './use-translations-search'
 
 const ALL_NAMESPACES = 'all'
-const FOCUS_SEARCH_HOTKEY = 'Mod+F'
-const CREATE_KEY_HOTKEY = 'C'
 
-/** Filters in the sub-header (search on the right); "New key" goes to the page header. */
+/** Filters in the sub-header (search on the right); "Shortcuts" and "New key" go to the page header. */
 export function TranslationsToolbar() {
   const {project, can} = useCurrentProject()
   const {search, updateSearch} = useTranslationsSearch()
@@ -32,20 +32,24 @@ export function TranslationsToolbar() {
     void keyDialog.open('create-key', {defaultNamespace: search.ns === 'default' ? undefined : search.ns})
   }
 
-  useHotkey(FOCUS_SEARCH_HOTKEY, () => searchInputRef.current?.select())
-  useHotkey(CREATE_KEY_HOTKEY, openCreateKeyDialog, {enabled: can('maintainer')})
+  useHotkey(translationHotkeys.focusSearch, () => searchInputRef.current?.select())
+  useHotkey(translationHotkeys.createKey, openCreateKeyDialog, {enabled: can('maintainer')})
 
   return (
     <>
-      {can('maintainer') && (
-        <HeaderActions>
+      <HeaderActions>
+        <Button size="sm" variant="outline" onPress={() => void shortcutsDialog.open('shortcuts', {})}>
+          <HugeiconsIcon icon={KeyboardIcon} strokeWidth={2} />
+          Shortcuts
+        </Button>
+        {can('maintainer') && (
           <Button size="sm" onPress={openCreateKeyDialog}>
             <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
             New key
-            <Kbd hotkey={CREATE_KEY_HOTKEY} />
+            <Kbd hotkey={translationHotkeys.createKey} />
           </Button>
-        </HeaderActions>
-      )}
+        )}
+      </HeaderActions>
 
       <PageToolbar
         actions={
@@ -66,7 +70,7 @@ export function TranslationsToolbar() {
             />
             <InputGroupAddon align="inline-end">
               <InputGroupText>
-                <Kbd hotkey={FOCUS_SEARCH_HOTKEY} />
+                <Kbd hotkey={translationHotkeys.focusSearch} />
               </InputGroupText>
             </InputGroupAddon>
           </InputGroup>

@@ -20,7 +20,7 @@ import {useZero} from '#/lib/zero/use-zero'
 import {MemberAvatar} from '../members/member-avatar'
 import {createProjectDialog} from './create-project-dialog'
 import {ProjectAvatar} from './project-avatar'
-import {ProjectProgress} from './project-progress'
+import {ProjectProgress, useProjectProgress} from './project-progress'
 
 export function ProjectsOverview() {
   const {workspace} = useParams({from: '/$workspace'})
@@ -28,6 +28,7 @@ export function ProjectsOverview() {
   const isWorkspaceAdmin = useIsWorkspaceAdmin()
   const actions = useProjectActions()
   const [projects, result] = useQuery(queries.projectQueries.listProjects())
+  const progressOf = useProjectProgress()
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -66,11 +67,7 @@ export function ProjectsOverview() {
             <ProjectAvatar project={project} size="default" />
             <ResourceItemName title={project.name} description={project.slug} />
             <ResourceItemEnd>
-              <ProjectProgress
-                keyCount={project.keyCount}
-                translationCount={project.translationCount}
-                languageCount={project.languages.length}
-              />
+              <ProjectProgress progress={progressOf(project)} />
               <MemberAvatar memberId={project.ownerMemberId} />
               <ShortDate value={project.createdAt} />
             </ResourceItemEnd>

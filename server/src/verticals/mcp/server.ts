@@ -14,6 +14,7 @@ const instructions = `Localy manages app translations: workspaces contain projec
 - Before creating keys, look for existing ones with get_keys or search_keys and reuse them.
 - Key names are dotted paths, e.g. \`settings.profile.title\`. Give new keys a description for translators.
 - To translate, page through list_missing_translations and write results with set_translations.
+- Translations are verified by people reviewing them in Localy; keys list unverified languages in \`unverified\`. Everything you write starts unverified, and verification can't be changed here.
 - Batch tools report each item's result; retry only the failed ones.`
 
 /** A fresh server per request (stateless HTTP), with every tool bound to the calling user. */
